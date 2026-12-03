@@ -1,0 +1,108 @@
+/* Chuyển đồng bộ 7 tab từ Matrix Dark sang Modern Light SaaS */
+:root {
+  color-scheme: light !important;
+  --bg: #f8fafc !important;
+  --bg-grid: transparent !important;
+  --panel: #ffffff !important;
+  --panel-2: #f8fafc !important;
+  --panel-3: #f1f5f9 !important;
+  --line: #e2e8f0 !important;
+  --line-hi: #cbd5e1 !important;
+  --line-soft: #f1f5f9 !important;
+  --cyan: #0d9488 !important;
+  --cyan-dim: #0f766e !important;
+  --cyan-soft: #f0fdfa !important;
+  --text: #1e293b !important;
+  --text-hi: #0f172a !important;
+  --muted: #64748b !important;
+  --tk: #0d9488 !important;
+  --bt: #d97706 !important;
+  --on: #10b981 !important;
+  --ok: #059669 !important;
+  --err: #e11d48 !important;
+  --warn: #d97706 !important;
+  --font-ui: "Be Vietnam Pro", system-ui, -apple-system, sans-serif !important;
+  --font-mono: "Be Vietnam Pro", system-ui, -apple-system, sans-serif !important;
+}
+
+body {
+  background-color: #f8fafc !important;
+  background-image: none !important;
+  color: #1e293b !important;
+}
+
+.panel, .hud-box, .stat, .kpi, .term, .tcard, .cat, .chart-box, .chart-wrap, .to-row, .tw {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+}
+
+.panel::before, .panel::after,
+.hud-box::before, .hud-corner::after {
+  display: none !important;
+}
+
+.ph, .hud-header-bar {
+  background: #f8fafc !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  border-radius: 12px 12px 0 0 !important;
+}
+.ph h2, .ph h3, .hud-header-bar h2 {
+  color: #0f172a !important;
+}
+
+.stat b, .kpi .v, .term .val, .cat .v, .to-row .nm b, .who b, td.k, td.id, .metric-name, .sc b {
+  color: #0f172a !important;
+}
+.term.res {
+  background: linear-gradient(135deg, #f0fdfa, #ecfeff) !important;
+  border-color: #5eead4 !important;
+  box-shadow: none !important;
+}
+.term.res .val {
+  color: #0f766e !important;
+  text-shadow: none !important;
+}
+
+thead th {
+  background: #f1f5f9 !important;
+  color: #475569 !important;
+  border-bottom: 1px solid #cbd5e1 !important;
+}
+tbody td {
+  color: #334155 !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+}
+tbody tr:hover td {
+  background: #f8fafc !important;
+}
+tr.tot td, tr.row-total td, tfoot td {
+  background: #f0fdfa !important;
+  color: #0f766e !important;
+  border-top: 1px solid #99f6e4 !important;
+}
+
+.btn, .chip, .icon-btn {
+  border-radius: 8px !important;
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+}
+.btn:hover, .chip:hover, .icon-btn:hover {
+  background: #f0fdfa !important;
+  border-color: #0d9488 !important;
+  color: #0f766e !important;
+}
+.btn.ok, .btn.on, .btn.active {
+  background: #0d9488 !important;
+  border-color: #0d9488 !important;
+  color: #ffffff !important;
+}
+input, select, .f, .hud-input, .ns-search {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 8px !important;
+  color: #0f172a !important;
+  color-scheme: light !important;
+}

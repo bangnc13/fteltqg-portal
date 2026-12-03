@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>FTEL-TQG // Operational Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --sidebar-bg: #0f172a;
+      --sidebar-hover: #1e293b;
+      --sidebar-active: rgba(20, 184, 166, 0.16);
+      --sidebar-text: #94a3b8;
+      --sidebar-text-hi: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --brand: #0d9488;
+      --brand-hover: #0f766e;
+      --brand-soft: #f0fdfa;
+      --brand-border: #99f6e4;
+      --ok: #10b981;
+      --danger: #e11d48;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.16);
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+      --sidebar-w: 264px;
+      --sidebar-w-collapsed: 76px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell { display: flex; height: 100%; width: 100%; }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      flex: none;
+      background: var(--sidebar-bg);
+      color: var(--sidebar-text);
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid #1e293b;
+      transition: width 0.22s ease, transform 0.25s ease;
+      z-index: 40;
+    }
+    .sidebar.collapsed { width: var(--sidebar-w-collapsed); }
+
+    .sb-header {
+      height: 64px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .brand-box { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #14b8a6, #0284c7);
+      color: #fff; display: grid; place-items: center;
+      font-weight: 700; font-size: 14px; flex: none;
+      box-shadow: 0 4px 12px rgba(20, 184, 166, 0.35);
+    }
+    .brand-info { min-width: 0; overflow: hidden; }
+    .brand-title { font-size: 14px; font-weight: 700; color: var(--sidebar-text-hi); white-space: nowrap; }
+    .brand-sub { font-size: 11px; color: #64748b; white-space: nowrap; }
+    .sidebar.collapsed .brand-info,
+    .sidebar.collapsed .sb-group-label,
+    .sidebar.collapsed .nav-label,
+    .sidebar.collapsed .nav-code,
+    .sidebar.collapsed .sb-footer-text { display: none; }
+
+    .collapse-btn {
+      width: 30px; height: 30px; border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--sidebar-text); display: grid; place-items: center;
+      cursor: pointer; flex: none; transition: all 0.15s;
+    }
+    .collapse-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+    .sidebar.collapsed .collapse-btn svg { transform: rotate(180deg); }
+
+    .sb-body { flex: 1; overflow-y: auto; padding: 14px 10px; display: flex; flex-direction: column; gap: 4px; }
+    .sb-group-label {
+      padding: 4px 12px 8px; font-size: 10.5px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.06em; color: #64748b;
+    }
+
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 11px;
+      padding: 10px 12px; border: 0; border-radius: 10px;
+      background: transparent; color: var(--sidebar-text);
+      font-family: var(--font-sans); font-size: 13px; font-weight: 500;
+      text-align: left; cursor: pointer; transition: all 0.15s ease; position: relative;
+    }
+    .sidebar.collapsed .nav-item { justify-content: center; padding: 11px 0; }
+    .nav-item:hover { background: var(--sidebar-hover); color: var(--sidebar-text-hi); }
+    .nav-item.active { background: var(--sidebar-active); color: #2dd4bf; font-weight: 600; }
+    .nav-item.active::before {
+      content: ""; position: absolute; left: 0; top: 8px; bottom: 8px;
+      width: 3px; border-radius: 0 3px 3px 0; background: #2dd4bf;
+    }
+    .nav-ico { width: 20px; height: 20px; flex: none; display: grid; place-items: center; }
+    .nav-label { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-code {
+      font-family: var(--font-mono); font-size: 10.5px; padding: 2px 6px;
+      border-radius: 6px; background: rgba(255, 255, 255, 0.06); color: #94a3b8;
+    }
+    .nav-item.active .nav-code { background: rgba(45, 212, 191, 0.18); color: #5eead4; }
+
+    .sb-footer {
+      padding: 12px 14px; border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex; align-items: center; gap: 10px; font-size: 11.5px; color: #94a3b8;
+    }
+    .status-pulse {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--ok);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); flex: none;
+    }
+
+    .main-area { flex: 1; min-width: 0; display: flex; flex-direction: column; height: 100%; }
+
+    .topbar {
+      height: 64px; flex: none; padding: 0 20px;
+      background: var(--bg-surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; box-shadow: var(--shadow-sm); z-index: 20;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .mobile-menu-btn {
+      display: none; width: 36px; height: 36px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--bg-surface);
+      color: var(--text-primary); place-items: center; cursor: pointer;
+    }
+    .page-heading { display: flex; flex-direction: column; min-width: 0; }
+    .breadcrumb { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+    .page-title {
+      margin: 0; font-size: 16px; font-weight: 700; color: var(--text-primary);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .role-badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
+      border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--bg-subtle); color: var(--text-secondary); border: 1px solid var(--border);
+    }
+    .role-badge.authed { background: var(--brand-soft); color: var(--brand-hover); border-color: var(--brand-border); }
+
+    .btn {
+      height: 36px; padding: 0 14px; border-radius: var(--radius-sm);
+      font-family: var(--font-sans); font-size: 12.5px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 7px; cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn-primary { border: 1px solid var(--brand); background: var(--brand); color: #ffffff; }
+    .btn-primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
+    .btn-outline { border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-primary); }
+    .btn-outline:hover { background: var(--bg-subtle); border-color: #94a3b8; }
+
+    .viewport { position: relative; flex: 1; min-height: 0; width: 100%; background: var(--bg-app); }
+    .viewport iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bg-app); }
+    .viewport iframe[hidden] { display: none; }
+
+    .chat-fab {
+      position: fixed; right: 20px; bottom: 20px; z-index: 50;
+      height: 44px; padding: 0 18px; border-radius: 999px; border: 0;
+      background: linear-gradient(135deg, #0d9488, #0284c7); color: #ffffff;
+      font-family: var(--font-sans); font-size: 13px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 9px; cursor: pointer;
+      box-shadow: 0 10px 25px rgba(13, 148, 136, 0.35);
+    }
+    .chat-panel {
+      position: fixed; right: 20px; bottom: 74px; z-index: 50;
+      width: 380px; max-width: calc(100vw - 24px); height: 460px; max-height: calc(100vh - 100px);
+      display: none; flex-direction: column; background: var(--bg-surface);
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg); overflow: hidden;
+    }
+    .chat-panel.open { display: flex; }
+    .chat-hd {
+      padding: 13px 16px; background: #0f172a; color: #ffffff;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13.5px; font-weight: 600;
+    }
+    .chat-msgs {
+      flex: 1; overflow-y: auto; padding: 14px; background: var(--bg-subtle);
+      display: flex; flex-direction: column; gap: 10px; font-size: 13px;
+    }
+    .msg {
+      max-width: 85%; padding: 9px 13px; border-radius: 12px;
+      line-height: 1.45; white-space: pre-line; word-break: break-word;
+    }
+    .msg.u { align-self: flex-end; background: var(--brand); color: #ffffff; border-bottom-right-radius: 4px; }
+    .msg.b { align-self: flex-start; background: #ffffff; color: var(--text-primary); border: 1px solid var(--border); border-bottom-left-radius: 4px; box-shadow: var(--shadow-sm); }
+    .chat-form {
+      display: flex; gap: 8px; padding: 10px 12px;
+      background: var(--bg-surface); border-top: 1px solid var(--border);
+    }
+    .chat-form input {
+      flex: 1; min-width: 0; height: 38px; padding: 0 12px;
+      border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      background: var(--bg-subtle); color: var(--text-primary);
+      font-family: var(--font-sans); font-size: 13px; outline: none;
+    }
+    .chat-form input:focus { border-color: var(--brand); background: #ffffff; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100; display: none;
+      align-items: center; justify-content: center; padding: 16px;
+      background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 390px; padding: 24px; background: var(--bg-surface);
+      border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+    }
+    .modal-title { margin: 0 0 6px; font-size: 17px; font-weight: 700; color: var(--text-primary); }
+    .modal-sub { margin: 0 0 18px; font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .field label { font-size: 12.5px; font-weight: 600; color: var(--text-primary); }
+    .field input {
+      height: 40px; padding: 0 12px; border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm); font-family: var(--font-sans); font-size: 13.5px;
+      color: var(--text-primary); outline: none;
+    }
+    .field input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15); }
+    .modal-err { color: var(--danger); font-size: 12.5px; font-weight: 500; min-height: 18px; margin-bottom: 12px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+    .sb-scrim { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 35; }
+    .sb-scrim.open { display: block; }
+
+    @media (max-width: 900px) {
+      .sidebar { position: fixed; top: 0; bottom: 0; left: 0; transform: translateX(-100%); width: var(--sidebar-w) !important; }
+      .sidebar.mobile-open { transform: translateX(0); }
+      .collapse-btn { display: none; }
+      .mobile-menu-btn { display: grid; }
+      .role-badge { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="sb-scrim" id="sbScrim"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sb-header">
+        <div class="brand-box">
+          <div class="brand-logo">FT</div>
+          <div class="brand-info">
+            <div class="brand-title">FTEL-TQG Portal</div>
+            <div class="brand-sub">Trung tâm Kỹ thuật TQG</div>
+          </div>
+        </div>
+        <button type="button" class="collapse-btn" id="collapseBtn" title="Thu gọn menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+      </div>
+
+      <nav class="sb-body" aria-label="Danh mục phân hệ">
+        <div class="sb-group-label">Báo cáo &amp; Vận hành</div>
+        <div id="sidebarTabs"></div>
+      </nav>
+
+      <div class="sb-footer">
+        <span class="status-pulse"></span>
+        <span class="sb-footer-text">Hệ thống trực tuyến · API v1</span>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Mở menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="page-heading">
+            <span class="breadcrumb" id="breadcrumbText">FTEL-TQG / Phân hệ 01</span>
+            <h1 class="page-title" id="currentTabTitle">Chất lượng dịch vụ CSAT</h1>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <span class="role-badge" id="roleBadge">Chế độ xem công khai</span>
+          <button type="button" class="btn btn-outline" id="authBtn">Đăng nhập Export</button>
+        </div>
+      </header>
+
+      <main class="viewport" id="portalViewport"></main>
+    </div>
+  </div>
+
+  <button type="button" class="chat-fab" id="chatToggle">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span>Trợ lý Zalo Bot</span>
+  </button>
+
+  <section class="chat-panel" id="chatPanel">
+    <div class="chat-hd">
+      <span>FTEL-TQG · Zalo Bot</span>
+      <button type="button" id="chatClose" style="background:none;border:0;color:#94a3b8;font-size:16px;cursor:pointer;">✕</button>
+    </div>
+    <div class="chat-msgs" id="chatMsgs">
+      <div class="msg b">Xin chào! Bạn có thể nhập lệnh tra cứu nhanh (ví dụ: /nsld, /csat, /thuhoi, /bt, /bill) tại đây.</div>
+    </div>
+    <form class="chat-form" id="chatForm">
+      <input type="text" id="chatInput" placeholder="Nhập lệnh hoặc tin nhắn..." autocomplete="off">
+      <button type="submit" class="btn btn-primary" style="height:38px;">Gửi</button>
+    </form>
+  </section>
+
+  <div class="modal-backdrop" id="loginModal" aria-hidden="true">
+    <form class="modal-card" id="loginForm">
+      <h2 class="modal-title">Đăng nhập xuất báo cáo</h2>
+      <p class="modal-sub">Khách truy cập có thể xem tự do toàn bộ báo cáo. Vui lòng đăng nhập tài khoản được cấp quyền để xuất file Excel.</p>
+      <div class="field">
+        <label for="loginUser">Tài khoản</label>
+        <input type="text" id="loginUser" placeholder="Nhập tên đăng nhập" required autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="loginPass">Mật khẩu</label>
+        <input type="password" id="loginPass" placeholder="••••••••" required autocomplete="current-password">
+      </div>
+      <div class="modal-err" id="loginErr"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="loginCancel">Hủy</button>
+        <button type="submit" class="btn btn-primary">Xác nhận đăng nhập</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const API_BASE_URL = "https://api.fteltqg.com/api/v1";
+    const TOKEN_KEY = "fteltqg_export_token";
+    const USER_KEY = "fteltqg_export_user";
+
+    const PORTAL_TABS = [
+      { id: 'csat', code: '01', label: 'Chất lượng CSAT', title: 'Báo cáo chất lượng dịch vụ CSAT', url: '/tabs/csat.html', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>' },
+      { id: 'nsld', code: '02', label: 'Năng suất lao động', title: 'Theo dõi năng suất lao động (NSLĐ)', url: '/tabs/nsld.html', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>' },
+      { id: 'thuhoi', code: '03', label: 'Thu hồi thiết bị', title: 'Báo cáo tỉ lệ thu hồi thiết bị', url: '/tabs/thuhoi.html', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>' },
+      { id: 'baotri', code: '04', label: 'Bảo trì & CLL', title: 'Kiểm soát ca tồn & Checklist lặp', url: '/tabs/baotri.html', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>' },
+      { id: 'bill', code: '05', label: 'Quản lý Bill', title: 'Theo dõi tỷ trọng & hoàn thành Bill', url: '/tabs/bill.html', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>' },
+      { id: 'inf', code: '06', label: 'Hạ tầng INF', title: 'Vận hành, triển khai & khai thác INF', url: '/tabs/inf.html', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>' },
+      { id: 'caitao', code: '07', label: 'Cải tạo hạ tầng', title: 'Bảo trì ngoại vi & cải tạo hạ tầng', url: '/tabs/caitao.html', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>' }
+    ];
+
+    function getInitialTab() {
+      const params = new URLSearchParams(window.location.search);
+      const q = (params.get('tab') || window.location.hash.replace('#', '') || 'csat').toLowerCase().trim();
+      return PORTAL_TABS.some(t => t.id === q) ? q : PORTAL_TABS[0].id;
+    }
+
+    let activeId = getInitialTab();
+    const sidebar = document.getElementById('sidebar');
+    const sbScrim = document.getElementById('sbScrim');
+    const tabsEl = document.getElementById('sidebarTabs');
+    const viewEl = document.getElementById('portalViewport');
+
+    PORTAL_TABS.forEach(item => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'nav-item';
+      btn.dataset.id = item.id;
+      btn.title = item.label;
+      btn.innerHTML = `<span class="nav-ico">${item.icon}</span><span class="nav-label">${item.label}</span><span class="nav-code">${item.code}</span>`;
+      btn.addEventListener('click', () => { selectTab(item.id); closeMobileSidebar(); });
+      tabsEl.appendChild(btn);
+
+      const frame = document.createElement('iframe');
+      frame.id = 'frame-' + item.id;
+      frame.title = item.title;
+      frame.dataset.src = item.url;
+      frame.allow = 'clipboard-read; clipboard-write';
+      frame.hidden = true;
+      viewEl.appendChild(frame);
+    });
+
+    function selectTab(id) {
+      activeId = id;
+      const current = PORTAL_TABS.find(t => t.id === id) || PORTAL_TABS[0];
+      const url = new URL(window.location.href);
+      url.searchParams.set('tab', id);
+      history.replaceState(null, '', url.toString());
+
+      document.getElementById('breadcrumbText').textContent = `FTEL-TQG / Phân hệ ${current.code}`;
+      document.getElementById('currentTabTitle').textContent = current.title;
+
+      document.querySelectorAll('#sidebarTabs .nav-item').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+      PORTAL_TABS.forEach(item => {
+        const f = document.getElementById('frame-' + item.id);
+        if (!f) return;
+        if (item.id === id) {
+          if (!f.src && f.dataset.src) f.src = f.dataset.src;
+          f.hidden = false;
+        } else {
+          f.hidden = true;
+        }
+      });
+    }
+    selectTab(activeId);
+
+    document.getElementById('collapseBtn').addEventListener('click', () => sidebar.classList.toggle('collapsed'));
+    function closeMobileSidebar() { sidebar.classList.remove('mobile-open'); sbScrim.classList.remove('open'); }
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => { sidebar.classList.add('mobile-open'); sbScrim.classList.add('open'); });
+    sbScrim.addEventListener('click', closeMobileSidebar);
+
+    let pendingAuthCallback = null;
+    const loginModal = document.getElementById('loginModal');
+    const loginForm = document.getElementById('loginForm');
+    const loginErr = document.getElementById('loginErr');
+    const authBtn = document.getElementById('authBtn');
+    const roleBadge = document.getElementById('roleBadge');
+
+    function syncAuthUi() {
+      const token = localStorage.getItem(TOKEN_KEY);
+      const user = localStorage.getItem(USER_KEY);
+      if (token) {
+        roleBadge.textContent = `Quyền Export: ${user || 'Admin'}`;
+        roleBadge.classList.add('authed');
+        authBtn.textContent = 'Đăng xuất';
+      } else {
+        roleBadge.textContent = 'Chế độ xem công khai';
+        roleBadge.classList.remove('authed');
+        authBtn.textContent = 'Đăng nhập Export';
+      }
+    }
+    syncAuthUi();
+
+    function openLoginModal(onAuthed = null) {
+      pendingAuthCallback = typeof onAuthed === 'function' ? onAuthed : null;
+      loginErr.textContent = '';
+      loginModal.classList.add('open');
+      setTimeout(() => document.getElementById('loginUser').focus(), 40);
+    }
+    function closeLoginModal() { loginModal.classList.remove('open'); pendingAuthCallback = null; }
+
+    authBtn.addEventListener('click', () => {
+      if (localStorage.getItem(TOKEN_KEY)) {
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(USER_KEY);
+        syncAuthUi();
+      } else {
+        openLoginModal();
+      }
+    });
+    document.getElementById('loginCancel').addEventListener('click', closeLoginModal);
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginErr.textContent = 'Đang kiểm tra tài khoản...';
+      const username = document.getElementById('loginUser').value.trim();
+      const password = document.getElementById('loginPass').value;
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.access_token) {
+          throw new Error(data.detail || data.message || 'Tài khoản hoặc mật khẩu không đúng');
+        }
+        localStorage.setItem(TOKEN_KEY, data.access_token);
+        localStorage.setItem(USER_KEY, data.username || username);
+        syncAuthUi();
+        const cb = pendingAuthCallback;
+        closeLoginModal();
+        loginForm.reset();
+        if (cb) await cb(data.access_token);
+      } catch (err) {
+        loginErr.textContent = err.message || 'Lỗi xác thực';
+      }
+    });
+
+    window.addEventListener('message', (event) => {
+      if (!event.data || typeof event.data !== 'object') return;
+      if (event.data.type === 'REQUIRE_EXPORT_AUTH') {
+        const token = localStorage.getItem(TOKEN_KEY);
+        if (token) {
+          event.source?.postMessage({ type: 'EXPORT_AUTH_READY', token }, '*');
+        } else {
+          openLoginModal((newToken) => {
+            event.source?.postMessage({ type: 'EXPORT_AUTH_READY', token: newToken }, '*');
+          });
+        }
+      }
+    });
+
+    const chatPanel = document.getElementById('chatPanel');
+    document.getElementById('chatToggle').addEventListener('click', () => {
+      chatPanel.classList.toggle('open');
+      if (chatPanel.classList.contains('open')) setTimeout(() => document.getElementById('chatInput').focus(), 50);
+    });
+    document.getElementById('chatClose').addEventListener('click', () => chatPanel.classList.remove('open'));
+
+    function appendMsg(text, who) {
+      const box = document.getElementById('chatMsgs');
+      const div = document.createElement('div');
+      div.className = 'msg ' + who;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+
+    async function sendChat(text) {
+      appendMsg(text, 'u');
+      const replyEl = appendMsg('Đang xử lý...', 'b');
+      try {
+        const res = await fetch(`${API_BASE_URL}/hub/chat`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text, tab: activeId })
+        });
+        const data = await res.json();
+        replyEl.textContent = (data && (data.reply || data.message)) || 'Đã xử lý.';
+      } catch (err) {
+        replyEl.textContent = 'Lỗi kết nối: ' + (err && err.message ? err.message : String(err));
+      }
+      const box = document.getElementById('chatMsgs');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    document.getElementById('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('chatInput');
+      const val = (inp.value || '').trim();
+      if (!val) { inp.focus(); return; }
+      inp.value = '';
+      sendChat(val);
+    });
+  </script>
+</body>
+</html>

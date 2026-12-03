@@ -1,0 +1,18 @@
+# Environment & Secrets
+.env
+*.env
+backend/.env
+backend/credentials/*.json
+!backend/credentials/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
