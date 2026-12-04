@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Vận hành, triển khai &amp; khai thác INF · FTEL-TQG</title>
+  <title>Vận hành, triển khai & khai thác INF · FTEL-TQG</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -22,7 +22,6 @@
       --brand: #0d9488;
       --brand-soft: #f0fdfa;
       --brand-border: #99f6e4;
-      --blue: #0284c7;
       --warn: #d97706;
       --radius: 14px;
       --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
@@ -210,14 +209,13 @@
     tbody td.txt { font-family: var(--font-sans); white-space: normal; }
     tbody tr:hover td { background: var(--subtle); }
     th.r, td.r { text-align: right; }
-    th.c, td.c { text-align: center; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header class="hd">
       <div>
-        <h1 class="hd-title">Vận hành, triển khai &amp; khai thác hạ tầng INF</h1>
+        <h1 class="hd-title">Vận hành, triển khai & khai thác hạ tầng INF</h1>
         <p class="hd-sub" id="inf-stamp">Đang khởi tạo dữ liệu...</p>
       </div>
       <button type="button" class="btn primary" id="inf-reload">Đồng bộ dữ liệu</button>
@@ -293,17 +291,15 @@
     Chart.defaults.color = '#475569';
 
     const $ = id => document.getElementById(id);
-    let currentSub = 'overview';
     let infCharts = {};
     let STATE = {
       portsInMonth: 0,
       totalSyncedRows: 0,
-      vhHeaders: [],
-      vhRows: [],
-      tkHeaders: [],
-      tkRows: [],
-      ktHeaders: [],
-      ktRows: []
+      chartLabels: ['Vận hành (SC)', 'Triển khai (RP)', 'Tổng quan'],
+      chartValues: [0, 0, 0],
+      vh: { headers: [], rows: [] },
+      tk: { headers: [], rows: [] },
+      kt: { headers: [], rows: [] }
     };
 
     function toNum(v, fallback = 0) {
@@ -312,87 +308,133 @@
       return Number.isFinite(n) ? n : fallback;
     }
 
-    function rowsToObjects(arr) {
-      if (!Array.isArray(arr) || arr.length < 2) return { headers: [], rows: [] };
-      const headers = arr[0].map((h, i) => String(h || '').trim() || `Cột ${i + 1}`);
-      const rows = arr.slice(1)
-        .filter(r => Array.isArray(r) && r.some(c => String(c ?? '').trim() !== ''))
-        .map(r => {
-          const obj = {};
-          headers.forEach((h, idx) => { obj[h] = r[idx] ?? ''; });
-          return obj;
+    function arrayToTable(arr) {
+      if (!Array.isArray(arr) || !arr.length) return { headers: [], rows: [] };
+      if (Array.isArray(arr[0])) {
+        const headers = arr[0].map((h, i) => String(h ?? '').trim() || `Cột ${i + 1}`);
+        const rows = arr.slice(1)
+          .filter(r => Array.isArray(r) && r.some(c => String(c ?? '').trim() !== ''))
+          .map(r => {
+            const obj = {};
+            headers.forEach((h, idx) => { obj[h] = r[idx] ?? ''; });
+            return obj;
+          });
+        return { headers, rows };
+      }
+      if (typeof arr[0] === 'object' && arr[0] !== null) {
+        const keySet = new Set();
+        arr.forEach(item => {
+          if (item && typeof item === 'object') Object.keys(item).forEach(k => keySet.add(k));
         });
-      return { headers, rows };
+        const headers = [...keySet];
+        return { headers, rows: arr };
+      }
+      return { headers: [], rows: [] };
     }
 
-    function objsToTable(objs) {
-      if (!Array.isArray(objs) || !objs.length) return { headers: [], rows: [] };
-      const headers = Object.keys(objs[0]);
-      return { headers, rows: objs };
+    function findNumberByKeywords(obj, keywords) {
+      if (!obj || typeof obj !== 'object') return null;
+      for (const [k, v] of Object.entries(obj)) {
+        const kl = k.toLowerCase();
+        if (keywords.some(kw => kl.includes(kw)) && (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '' && !isNaN(Number(v.replace(/,/g, '')))))) {
+          return toNum(v, null);
+        }
+      }
+      return null;
     }
 
-    function normalizeInput(raw) {
-      const r = raw || {};
-      const nested = r.data || {};
-      const sheets = r.sheets || r.tables || nested.sheets || nested.tables || {};
+    function collectArrays(node, prefix = '', acc = []) {
+      if (!node || typeof node !== 'object') return acc;
+      if (Array.isArray(node)) {
+        acc.push({ key: prefix || 'root', value: node });
+        return acc;
+      }
+      for (const [k, v] of Object.entries(node)) {
+        const nextKey = prefix ? `${prefix}.${k}` : k;
+        if (Array.isArray(v)) {
+          acc.push({ key: nextKey, value: v });
+        } else if (v && typeof v === 'object') {
+          collectArrays(v, nextKey, acc);
+        }
+      }
+      return acc;
+    }
+
+    function parseInfPayload(raw) {
+      const r = raw && typeof raw === 'object' ? raw : {};
+      const root = r.data && typeof r.data === 'object' && !Array.isArray(r.data) ? r.data : r;
+      const arrays = collectArrays(root);
 
       let vh = { headers: [], rows: [] };
-      const rawVh = r.vh || r.vanHanh || r.van_hanh || nested.vh || sheets['Vận hành'] || sheets['I. Vận hành'] || sheets['VH'] || r.items || r.rows;
-      if (Array.isArray(rawVh) && rawVh.length) {
-        vh = Array.isArray(rawVh[0]) ? rowsToObjects(rawVh) : objsToTable(rawVh);
-      }
-
       let tk = { headers: [], rows: [] };
-      const rawTk = r.tk || r.trienKhai || r.trien_khai || nested.tk || sheets['Triển khai'] || sheets['II. Triển khai'] || sheets['TK'] || sheets['Mở port'];
-      if (Array.isArray(rawTk) && rawTk.length) {
-        tk = Array.isArray(rawTk[0]) ? rowsToObjects(rawTk) : objsToTable(rawTk);
-      }
-
       let kt = { headers: [], rows: [] };
-      const rawKt = r.kt || r.khaiThac || r.khai_thac || nested.kt || sheets['Khai thác'] || sheets['III. Khai thác'] || sheets['KT'];
-      if (Array.isArray(rawKt) && rawKt.length) {
-        kt = Array.isArray(rawKt[0]) ? rowsToObjects(rawKt) : objsToTable(rawKt);
+
+      for (const entry of arrays) {
+        const kl = entry.key.toLowerCase();
+        const tbl = arrayToTable(entry.value);
+        if (!tbl.rows.length) continue;
+
+        if (kl.includes('trien') || kl.includes('port') || kl.includes('tk') || kl.includes('deploy')) {
+          if (!tk.rows.length) tk = tbl;
+        } else if (kl.includes('khai') || kl.includes('kt') || kl.includes('exploit')) {
+          if (!kt.rows.length) kt = tbl;
+        } else if (kl.includes('van') || kl.includes('vh') || kl.includes('oper') || kl.includes('sc') || kl.includes('rows') || kl.includes('items')) {
+          if (!vh.rows.length) vh = tbl;
+        }
       }
 
-      const portsInMonth = toNum(
-        r.portsInMonth ?? r.raPort ?? r.portCount ?? nested.portsInMonth ?? tk.rows.reduce((s, row) => {
-          const portKey = Object.keys(row).find(k => k.toLowerCase().includes('port'));
-          return s + (portKey ? toNum(row[portKey], 0) : 0);
-        }, 0),
-        0
-      );
+      if (!vh.rows.length && arrays.length) {
+        const firstNonEmpty = arrays.map(a => arrayToTable(a.value)).find(t => t.rows.length > 0);
+        if (firstNonEmpty) vh = firstNonEmpty;
+      }
 
-      const totalSyncedRows = toNum(
-        r.totalRows ?? r.syncedRows ?? r.count ?? nested.totalRows ?? (vh.rows.length + tk.rows.length + kt.rows.length),
-        vh.rows.length + tk.rows.length + kt.rows.length
-      );
+      const statSources = [r, root, r.summary, root.summary, r.stats, root.stats, r.overview, root.overview];
+      let portsInMonth = null;
+      let totalSyncedRows = null;
+
+      for (const src of statSources) {
+        if (portsInMonth === null) {
+          portsInMonth = findNumberByKeywords(src, ['port', 'raport', 'ra_port', 'opened']);
+        }
+        if (totalSyncedRows === null) {
+          totalSyncedRows = findNumberByKeywords(src, ['totalrow', 'total_row', 'synced', 'rowcount', 'rows_count', 'total']);
+        }
+      }
+
+      if (portsInMonth === null) {
+        portsInMonth = tk.rows.reduce((sum, row) => {
+          const entry = Object.entries(row).find(([k]) => k.toLowerCase().includes('port') && !k.toLowerCase().includes('ngày'));
+          return sum + (entry ? toNum(entry[1], 0) : 0);
+        }, 0);
+      }
+
+      const fallbackRows = vh.rows.length + tk.rows.length + kt.rows.length;
+      if (totalSyncedRows === null) totalSyncedRows = fallbackRows;
+
+      const scCount = findNumberByKeywords(root, ['sc', 'vanhanh', 'van_hanh']) ?? vh.rows.length;
+      const rpCount = findNumberByKeywords(root, ['rp', 'trienkhai', 'trien_khai']) ?? tk.rows.length;
+      const ovCount = findNumberByKeywords(root, ['tongquan', 'tong_quan', 'khaithac', 'khai_thac']) ?? kt.rows.length;
 
       return {
-        portsInMonth,
-        totalSyncedRows,
-        vhHeaders: vh.headers,
-        vhRows: vh.rows,
-        tkHeaders: tk.headers,
-        tkRows: tk.rows,
-        ktHeaders: kt.headers,
-        ktRows: kt.rows
+        portsInMonth: toNum(portsInMonth, 0),
+        totalSyncedRows: toNum(totalSyncedRows, 0),
+        chartLabels: ['Vận hành (SC)', 'Triển khai (RP)', 'Tổng quan'],
+        chartValues: [toNum(scCount, 0), toNum(rpCount, 0), toNum(ovCount, 0)],
+        vh,
+        tk,
+        kt
       };
     }
 
-    function renderOverviewCharts() {
-      const vhCount = STATE.vhRows.length;
-      const tkCount = STATE.tkRows.length;
-      const ktCount = STATE.ktRows.length;
-      const labels = ['Vận hành (VH)', 'Triển khai (TK)', 'Khai thác (KT)'];
-      const values = [vhCount, tkCount, ktCount];
+    function renderCharts() {
       const colors = ['#0d9488', '#0284c7', '#f59e0b'];
 
       if (infCharts.bar) infCharts.bar.destroy();
       infCharts.bar = new Chart($('chartInfBar').getContext('2d'), {
         type: 'bar',
         data: {
-          labels,
-          datasets: [{ data: values, backgroundColor: colors, borderRadius: 6 }]
+          labels: STATE.chartLabels,
+          datasets: [{ data: STATE.chartValues, backgroundColor: colors, borderRadius: 6 }]
         },
         options: {
           responsive: true,
@@ -405,12 +447,10 @@
               align: 'top',
               color: '#0f172a',
               font: { weight: '700', size: 11, family: "'JetBrains Mono', monospace" },
-              formatter: v => v.toLocaleString('vi-VN')
+              formatter: v => Number(v || 0).toLocaleString('vi-VN')
             }
           },
-          scales: {
-            y: { beginAtZero: true, ticks: { precision: 0 } }
-          }
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
         }
       });
 
@@ -418,9 +458,9 @@
       infCharts.donut = new Chart($('chartInfDonut').getContext('2d'), {
         type: 'doughnut',
         data: {
-          labels,
+          labels: STATE.chartLabels,
           datasets: [{
-            data: values,
+            data: STATE.chartValues,
             backgroundColor: colors,
             borderColor: '#ffffff',
             borderWidth: 2
@@ -435,33 +475,34 @@
             datalabels: {
               color: '#ffffff',
               font: { weight: '700', size: 11, family: "'JetBrains Mono', monospace" },
-              formatter: v => v > 0 ? v.toLocaleString('vi-VN') : ''
+              formatter: v => Number(v || 0) > 0 ? Number(v).toLocaleString('vi-VN') : ''
             }
           }
         }
       });
     }
 
-    function renderDynamicTable(headId, bodyId, headers, rows, query = '') {
+    function renderTable(headId, bodyId, tbl, query = '') {
       const q = String(query || '').toLowerCase().trim();
-      const filtered = !q
-        ? rows
-        : rows.filter(r => Object.values(r).some(v => String(v ?? '').toLowerCase().includes(q)));
+      const rows = !q
+        ? tbl.rows
+        : tbl.rows.filter(r => Object.values(r).some(v => String(v ?? '').toLowerCase().includes(q)));
 
-      const cols = headers.length ? headers : (filtered[0] ? Object.keys(filtered[0]) : []);
+      const cols = tbl.headers.length ? tbl.headers : (rows[0] ? Object.keys(rows[0]) : []);
       $(headId).innerHTML = cols.map(h => `<th>${h}</th>`).join('');
 
-      if (!filtered.length) {
+      if (!rows.length) {
         $(bodyId).innerHTML = `<tr><td colspan="${Math.max(1, cols.length)}" style="text-align:center;padding:24px;color:var(--muted);">Chưa có dữ liệu phù hợp.</td></tr>`;
         return;
       }
 
-      $(bodyId).innerHTML = filtered.map(r => `
+      $(bodyId).innerHTML = rows.map(r => `
         <tr>
           ${cols.map((col, idx) => {
             const val = r[col] ?? '';
-            const isText = idx <= 1 || isNaN(Number(String(val).replace(/[,%]/g, '')));
-            return `<td class="${isText ? 'txt' : 'r'}">${val}</td>`;
+            const strVal = String(val).trim();
+            const isNum = idx > 1 && strVal !== '' && !isNaN(Number(strVal.replace(/[,%]/g, '')));
+            return `<td class="${isNum ? 'r' : 'txt'}">${val}</td>`;
           }).join('')}
         </tr>
       `).join('');
@@ -470,14 +511,13 @@
     function renderAll() {
       $('inf-port').textContent = STATE.portsInMonth.toLocaleString('vi-VN');
       $('inf-rows').textContent = STATE.totalSyncedRows.toLocaleString('vi-VN');
-      renderOverviewCharts();
-      renderDynamicTable('thead-vh', 'tbody-vh', STATE.vhHeaders, STATE.vhRows, $('search-vh').value);
-      renderDynamicTable('thead-tk', 'tbody-tk', STATE.tkHeaders, STATE.tkRows, $('search-tk').value);
-      renderDynamicTable('thead-kt', 'tbody-kt', STATE.ktHeaders, STATE.ktRows, $('search-kt').value);
+      renderCharts();
+      renderTable('thead-vh', 'tbody-vh', STATE.vh, $('search-vh').value);
+      renderTable('thead-tk', 'tbody-tk', STATE.tk, $('search-tk').value);
+      renderTable('thead-kt', 'tbody-kt', STATE.kt, $('search-kt').value);
     }
 
     function switchSubtab(sub) {
-      currentSub = sub;
       document.querySelectorAll('.subtab').forEach(btn => btn.classList.toggle('active', btn.dataset.sub === sub));
       $('sec-overview').style.display = sub === 'overview' ? '' : 'none';
       $('sec-vh').style.display = sub === 'vh' ? '' : 'none';
@@ -487,7 +527,7 @@
 
     function applyRes(res) {
       const r = res || {};
-      STATE = normalizeInput(r);
+      STATE = parseInfPayload(r);
       $('inf-stamp').textContent = `${r.fromCache ? 'CACHE' : 'LIVE'} · Đồng bộ: ${r.syncedAt || new Date().toLocaleTimeString('vi-VN')}`;
       renderAll();
     }
@@ -518,9 +558,9 @@
     document.querySelectorAll('.subtab').forEach(btn => {
       btn.addEventListener('click', () => switchSubtab(btn.dataset.sub));
     });
-    $('search-vh').addEventListener('input', () => renderDynamicTable('thead-vh', 'tbody-vh', STATE.vhHeaders, STATE.vhRows, $('search-vh').value));
-    $('search-tk').addEventListener('input', () => renderDynamicTable('thead-tk', 'tbody-tk', STATE.tkHeaders, STATE.tkRows, $('search-tk').value));
-    $('search-kt').addEventListener('input', () => renderDynamicTable('thead-kt', 'tbody-kt', STATE.ktHeaders, STATE.ktRows, $('search-kt').value));
+    $('search-vh').addEventListener('input', () => renderTable('thead-vh', 'tbody-vh', STATE.vh, $('search-vh').value));
+    $('search-tk').addEventListener('input', () => renderTable('thead-tk', 'tbody-tk', STATE.tk, $('search-tk').value));
+    $('search-kt').addEventListener('input', () => renderTable('thead-kt', 'tbody-kt', STATE.kt, $('search-kt').value));
     $('inf-reload').addEventListener('click', () => loadInf(true));
     window.addEventListener('load', () => { loadInf(false); setInterval(() => loadInf(false), 300000); });
   </script>
