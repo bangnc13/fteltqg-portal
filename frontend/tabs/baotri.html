@@ -38,6 +38,10 @@
     .kpi { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; background: #fff; }
     .kpi small { display: block; font-size: 11.5px; font-weight: 600; color: var(--text-2); }
     .kpi b { display: block; margin-top: 8px; font-size: 26px; font-weight: 700; font-family: var(--font-mono); }
+    .charts-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+    .chart-box { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #fff; }
+    .chart-title { font-size: 12px; font-weight: 700; color: var(--text-2); margin-bottom: 8px; }
+    .chart-stage { position: relative; height: 240px; }
     .tw { overflow: auto; max-height: 480px; }
     table { width: 100%; border-collapse: collapse; min-width: 980px; font-size: 12.5px; }
     thead th { position: sticky; top: 0; background: var(--subtle); color: var(--text-2); font-size: 11.5px; font-weight: 700; text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-strong); white-space: nowrap; }
@@ -76,21 +80,23 @@
     </section>
 
     <section class="card">
+      <div class="card-hd"><h2>Biểu đồ phân tích ca tồn</h2></div>
+      <div class="card-bd charts-2">
+        <div class="chart-box"><div class="chart-title">1. Thống kê Checklist lặp</div><div class="chart-stage"><canvas id="chartRepeat"></canvas></div></div>
+        <div class="chart-box"><div class="chart-title">2. Top Block tồn ca</div><div class="chart-stage"><canvas id="chartBlock"></canvas></div></div>
+        <div class="chart-box"><div class="chart-title">3. Tồn theo POP</div><div class="chart-stage"><canvas id="chartPop"></canvas></div></div>
+        <div class="chart-box"><div class="chart-title">4. Top KTV tồn ca</div><div class="chart-stage"><canvas id="chartTech"></canvas></div></div>
+      </div>
+    </section>
+
+    <section class="card">
       <div class="card-hd"><h2>Bảng chi tiết ca tồn</h2></div>
       <div class="tw">
         <table>
           <thead>
             <tr>
-              <th>#</th>
-              <th>Số HĐ</th>
-              <th>Block</th>
-              <th>Ngày hẹn</th>
-              <th>Lịch hẹn</th>
-              <th>CL lặp</th>
-              <th>Nhân sự</th>
-              <th>Quản lý</th>
-              <th>KH giục</th>
-              <th>Hạn còn lại</th>
+              <th>#</th><th>Số HĐ</th><th>Block</th><th>Ngày hẹn</th><th>Lịch hẹn</th>
+              <th>CL lặp</th><th>Nhân sự</th><th>Quản lý</th><th>KH giục</th><th>Hạn còn lại</th>
             </tr>
           </thead>
           <tbody id="tableBody"></tbody>
@@ -100,8 +106,9 @@
   </div>
 
   <script>
-    const DATA_API_URL = "https://script.google.com/macros/s/AKfycbz40z1AUHVWy9oXR_qb94PK9GLynfEwmjID37Vt5fGREUpsLmkgAIkAV2o22g-_Svjj/exec";
+    const DATA_API_URL = "";
     let currentDataset = [];
+    let charts = {};
     const $ = id => document.getElementById(id);
 
     function getFilteredData() {
@@ -117,12 +124,41 @@
       );
     }
 
+    function renderCharts(data) {
+      const rep = data.filter(d => (d["CL Lặp"] || 0) > 0).length;
+      if (charts.rep) charts.rep.destroy();
+      charts.rep = new Chart($('chartRepeat').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Có CL lặp (>0)', 'Không lặp (=0)'],
+          datasets: [{ data: [rep, Math.max(0, data.length - rep)], backgroundColor: ['#d97706', '#0d9488'], borderColor: '#fff', borderWidth: 2 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom' } } }
+      });
+
+      const makeBar = (key, id, color, horiz = true) => {
+        if (charts[id]) charts[id].destroy();
+        const map = {};
+        data.forEach(d => { if (d[key]) map[d[key]] = (map[d[key]] || 0) + 1; });
+        const top = Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 8);
+        charts[id] = new Chart($(id).getContext('2d'), {
+          type: 'bar',
+          data: { labels: top.map(x => x[0]), datasets: [{ data: top.map(x => x[1]), backgroundColor: color, borderRadius: 6 }] },
+          options: { indexAxis: horiz ? 'y' : 'x', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+      };
+      makeBar('Block', 'chartBlock', '#0d9488', true);
+      makeBar('POP', 'chartPop', '#0284c7', false);
+      makeBar('Nhân sự', 'chartTech', '#e11d48', true);
+    }
+
     function applyFilters() {
       const data = getFilteredData();
       $('kpiTotal').textContent = data.length;
       $('kpiUrgent').textContent = data.filter(d => d["KH Giục Tiến Độ"] && d["KH Giục Tiến Độ"].trim() !== '').length;
       $('kpiRepeat').textContent = data.filter(d => (d["CL Lặp"] || 0) > 0).length;
       $('kpiOverdue').textContent = data.filter(d => (d["Hạn còn lại"] || 0) < 0).length;
+      renderCharts(data);
 
       $('tableBody').innerHTML = data.length ? data.slice(0, 300).map((it, i) => `
         <tr>
@@ -162,6 +198,7 @@
       const iLich = find(['lịch hẹn']) >= 0 ? find(['lịch hẹn']) : 12;
       const iLap = find(['lặp']) >= 0 ? find(['lặp']) : 15;
       const iTech = find(['nhân sự', 'ktv']) >= 0 ? find(['nhân sự', 'ktv']) : 18;
+      const iPop = find(['pop']) >= 0 ? find(['pop']) : 20;
       const iGiuc = find(['giục']) >= 0 ? find(['giục']) : 21;
       const iMgr = find(['quản lý', 'an']) >= 0 ? find(['quản lý', 'an']) : 39;
 
@@ -173,6 +210,7 @@
         "Lịch hẹn": String(r[iLich] || '').trim(),
         "CL Lặp": parseInt(r[iLap], 10) || 0,
         "Nhân sự": String(r[iTech] || '').trim(),
+        "POP": String(r[iPop] || '').trim().slice(0, 8),
         "KH Giục Tiến Độ": String(r[iGiuc] || '').trim(),
         "Cột AN": String(r[iMgr] || '').trim()
       })).filter(x => x["Số HĐ"] || x["Block"]);
