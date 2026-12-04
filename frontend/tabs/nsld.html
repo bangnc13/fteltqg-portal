@@ -1,47 +1,197 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Năng suất lao động TIN TQG</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Theo dõi năng suất lao động (NSLĐ) · FTEL-TQG</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
   <style>
     :root {
-      --bg: #f1f5f9; --card: #ffffff; --subtle: #f8fafc;
-      --border: #e2e8f0; --border-strong: #cbd5e1;
-      --text: #0f172a; --text-2: #475569; --muted: #64748b;
-      --brand: #0d9488; --brand-soft: #f0fdfa; --brand-border: #99f6e4;
-      --radius: 14px; --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-2: #475569;
+      --muted: #64748b;
+      --brand: #0d9488;
+      --brand-soft: #f0fdfa;
+      --brand-border: #99f6e4;
+      --ok: #059669;
+      --bad: #e11d48;
+      --warn: #d97706;
+      --blue: #0284c7;
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
       --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
       --font-mono: "JetBrains Mono", ui-monospace, monospace;
     }
+
     *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 13px; }
-    .wrap { max-width: 1560px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-    .hd { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; box-shadow: var(--shadow); }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 1560px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hd {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+
     .hd-title { margin: 0; font-size: 18px; font-weight: 700; }
     .hd-sub { margin: 3px 0 0; font-size: 12px; color: var(--muted); font-family: var(--font-mono); }
-    .btn { height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--card); color: var(--text); font-family: var(--font-sans); font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
-    .card-hd { padding: 12px 18px; border-bottom: 1px solid var(--border); background: var(--subtle); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+    .btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-hd {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
     .card-hd h2 { margin: 0; font-size: 13.5px; font-weight: 700; }
-    .card-bd { padding: 16px 18px; }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
-    .kpi { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; background: #fff; }
-    .kpi.accent { background: var(--brand-soft); border-color: var(--brand-border); }
+    .card-bd { padding: 16px 18px; display: flex; flex-direction: column; gap: 16px; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 1100px) {
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .kpi {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: #fff;
+    }
+
+    .kpi.accent {
+      background: var(--brand-soft);
+      border-color: var(--brand-border);
+    }
+
     .kpi small { display: block; font-size: 11.5px; font-weight: 600; color: var(--text-2); }
-    .kpi b { display: block; margin-top: 8px; font-size: 26px; font-weight: 700; font-family: var(--font-mono); }
-    .charts-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
-    .chart-stage { position: relative; height: 240px; border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #fff; }
-    .input { height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--border-strong); background: #fff; color: var(--text); font-family: var(--font-sans); min-width: 240px; }
-    .tw { overflow: auto; max-height: 500px; }
+    .kpi b {
+      display: block;
+      margin-top: 8px;
+      font-size: 26px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .charts-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 900px) {
+      .charts-2 { grid-template-columns: 1fr; }
+    }
+
+    .chart-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #fff;
+    }
+
+    .chart-stage {
+      position: relative;
+      height: 260px;
+    }
+
+    .search-box {
+      height: 34px;
+      min-width: 240px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+    }
+
+    .tw { overflow: auto; max-height: 520px; }
     table { width: 100%; border-collapse: collapse; min-width: 820px; font-size: 12.5px; }
-    thead th { position: sticky; top: 0; background: var(--subtle); color: var(--text-2); font-size: 11.5px; font-weight: 700; text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-strong); white-space: nowrap; }
-    tbody td { padding: 9px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    thead th {
+      position: sticky;
+      top: 0;
+      background: var(--subtle);
+      color: var(--text-2);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      font-family: var(--font-mono);
+    }
+    tbody td.txt { font-family: var(--font-sans); font-weight: 600; }
     tbody tr:hover td { background: var(--subtle); }
     th.r, td.r { text-align: right; }
   </style>
@@ -51,24 +201,29 @@
     <header class="hd">
       <div>
         <h1 class="hd-title">Năng suất lao động TIN TQG</h1>
-        <p class="hd-sub" id="ns-stamp">Đang khởi tạo...</p>
+        <p class="hd-sub" id="ns-stamp">Đang khởi tạo dữ liệu...</p>
       </div>
       <button type="button" class="btn primary" id="ns-reload">Đồng bộ dữ liệu</button>
     </header>
 
     <section class="card">
       <div class="card-hd"><h2>Tổng quan năng suất & biểu đồ</h2></div>
-      <div class="card-bd" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card-bd">
         <div class="kpis">
-          <div class="kpi accent"><small>Điểm NSLĐ toàn đội</small><b id="k-diem">–</b></div>
-          <div class="kpi"><small>Triển khai hoàn tất</small><b id="k-tk">0</b></div>
-          <div class="kpi"><small>Triển khai mới hoàn tất</small><b id="k-tkmoi">0</b></div>
-          <div class="kpi"><small>Bảo trì hoàn tất</small><b id="k-bt">0</b></div>
-          <div class="kpi"><small>KTV đi làm</small><b id="k-dd">0</b></div>
+          <div class="kpi accent"><small>Điểm NSLĐ toàn đội</small><b id="k-score">-</b></div>
+          <div class="kpi"><small>Triển khai hoàn tất</small><b id="k-ht-tk">0</b></div>
+          <div class="kpi"><small>Triển khai mới hoàn tất</small><b id="k-tk-moi">0</b></div>
+          <div class="kpi"><small>Bảo trì hoàn tất</small><b id="k-ht-bt">0</b></div>
+          <div class="kpi"><small>KTV đi làm</small><b id="k-ktv-active">0</b></div>
         </div>
+
         <div class="charts-2">
-          <div class="chart-stage"><canvas id="chartNsldDone"></canvas></div>
-          <div class="chart-stage"><canvas id="chartNsldTon"></canvas></div>
+          <div class="chart-box">
+            <div class="chart-stage"><canvas id="chartDone"></canvas></div>
+          </div>
+          <div class="chart-box">
+            <div class="chart-stage"><canvas id="chartPending"></canvas></div>
+          </div>
         </div>
       </div>
     </section>
@@ -76,14 +231,20 @@
     <section class="card">
       <div class="card-hd">
         <h2>Chi tiết theo KTV</h2>
-        <input class="input" id="ns-search" type="search" placeholder="Tìm tài khoản, tổ, block...">
+        <input id="ns-search" type="search" class="search-box" placeholder="Tìm tài khoản, tổ, block...">
       </div>
       <div class="tw">
         <table>
           <thead>
             <tr>
-              <th>KTV</th><th>Tổ</th><th class="r">Điểm NSLĐ</th><th class="r">HT TK</th>
-              <th class="r">HT BT</th><th class="r">Tồn TK</th><th class="r">Tồn BT</th><th class="r">Tổng tồn</th>
+              <th>KTV</th>
+              <th>Tổ</th>
+              <th class="r">Điểm NSLĐ</th>
+              <th class="r">HT TK</th>
+              <th class="r">HT BT</th>
+              <th class="r">Tồn TK</th>
+              <th class="r">Tồn BT</th>
+              <th class="r">Tổng tồn</th>
             </tr>
           </thead>
           <tbody id="ns-tb"></tbody>
@@ -94,89 +255,374 @@
 
   <script>
     const DATA_API_URL = "https://script.google.com/macros/s/AKfycbz40z1AUHVWy9oXR_qb94PK9GLynfEwmjID37Vt5fGREUpsLmkgAIkAV2o22g-_Svjj/exec";
-    const CONFIG = { diemTK: 2, diemBT: 1 };
-    let currentData = null, query = "", nsCharts = {};
+    const MANAGER_MAP = {
+      "TQGTI.HUNGCV4": "Hoàng Hải Hà", "TQGTI.TUANLQ2": "Hoàng Hải Hà", "TQGTI.TIENVT3": "Hoàng Hải Hà",
+      "TQGTI.CAOTT": "Hoàng Hải Hà", "TQGTI.HUNGDQ5": "Hoàng Hải Hà", "TQGTI.HOANQV": "Hoàng Hải Hà",
+      "TQGTI.LUCMDC": "Hoàng Hải Hà", "TQGTI.CHIENMM": "Hoàng Hải Hà", "TQGTI.HAHH": "Hoàng Hải Hà",
+      "TQGTI.CUHA": "Tạ Thanh Long", "TQGTI.CUONGLM8": "Tạ Thanh Long", "TQGTI.GIANGVH2": "Tạ Thanh Long",
+      "TQGTI.CAONB": "Tạ Thanh Long", "TQGTI.KHANHLQ1": "Tạ Thanh Long", "TQGTI.HANHPB": "Tạ Thanh Long",
+      "TQGTI.HUYNHNX": "Tạ Thanh Long", "TQGTI.QUANDM2": "Tạ Thanh Long", "TQGTI.CONGMT": "Tạ Thanh Long",
+      "TQGTI.BINHLV6": "Tạ Thanh Long", "TQGTI.DUNGNT26": "Tạ Thanh Long", "TQGTI.QUANHV1": "Tạ Thanh Long",
+      "TQGTI.GIANGLV2": "Tạ Thanh Long", "TQGTI.CONGND4": "Tạ Thanh Long", "TQGTI.NGHIANV6": "Tạ Thanh Long",
+      "TQGTI.HIEUNV38": "Tạ Thanh Long", "TQGTI.HUYL1": "Tạ Thanh Long", "TQGTI.SONCS": "Tạ Thanh Long",
+      "TQGTI.HONGTV": "Tạ Thanh Long", "TQGTI.QUYETNT1": "Tạ Thanh Long", "TQGTI.LONGTT": "Tạ Thanh Long",
+      "TQGTI.THANHNV8": "Vũ Minh Nghĩa", "TQGTI.TUANQD": "Vũ Minh Nghĩa", "TQGTI.DANGNV": "Vũ Minh Nghĩa",
+      "TQGTI.NAMVD2": "Vũ Minh Nghĩa", "TQGTI.ANHPH3": "Vũ Minh Nghĩa", "TQGTI.THANHNV41": "Vũ Minh Nghĩa",
+      "TQGTI.CUONGDD9": "Vũ Minh Nghĩa", "TQGTI.DATNT473": "Vũ Minh Nghĩa", "TQGTI.DATNVT1": "Vũ Minh Nghĩa",
+      "TQGTI.HAIVQ1": "Vũ Minh Nghĩa", "TQGTI.BINHTH1": "Vũ Minh Nghĩa", "TQGTI.CONGMH": "Vũ Minh Nghĩa",
+      "TQGTI.TOANMH": "Vũ Minh Nghĩa", "TQGTI.TRUNGNX3": "Vũ Minh Nghĩa", "TQGTI.TUNGDT4": "Vũ Minh Nghĩa",
+      "TQGTI.DATNB": "Vũ Minh Nghĩa", "TQGTI.NGHIAVM1": "Vũ Minh Nghĩa"
+    };
+
+    if (window.ChartDataLabels) {
+      Chart.register(ChartDataLabels);
+    }
+    Chart.defaults.font.family = "'Be Vietnam Pro', sans-serif";
+    Chart.defaults.color = '#475569';
+
+    let RAW_ITEMS = [];
+    let META_STATS = {};
+    let nsCharts = {};
     const $ = id => document.getElementById(id);
-    const fmt2 = n => Number(n || 0).toFixed(2).replace('.', ',');
 
-    function renderCharts(items) {
-      const top = items.slice(0, 8);
-      if (nsCharts.done) nsCharts.done.destroy();
-      nsCharts.done = new Chart($('chartNsldDone').getContext('2d'), {
-        type: 'bar',
-        data: {
-          labels: top.map(r => r.ten || r.ma || 'KTV'),
-          datasets: [
-            { label: 'HT TK', data: top.map(r => Number(r.ht_tk || 0)), backgroundColor: '#0d9488', borderRadius: 4 },
-            { label: 'HT BT', data: top.map(r => Number(r.ht_bt || 0)), backgroundColor: '#0284c7', borderRadius: 4 }
-          ]
-        },
-        options: { responsive: true, maintainAspectRatio: false }
-      });
+    function toNum(v, fallback = 0) {
+      if (v === null || v === undefined || String(v).trim() === '') return fallback;
+      const n = parseFloat(String(v).replace(/,/g, '.').replace(/[^\d.-]/g, ''));
+      return Number.isFinite(n) ? n : fallback;
+    }
 
-      if (nsCharts.ton) nsCharts.ton.destroy();
-      nsCharts.ton = new Chart($('chartNsldTon').getContext('2d'), {
-        type: 'bar',
-        data: {
-          labels: top.map(r => r.ten || r.ma || 'KTV'),
-          datasets: [
-            { label: 'Tồn TK', data: top.map(r => Number(r.ton_tk || 0)), backgroundColor: '#f59e0b', borderRadius: 4 },
-            { label: 'Tồn BT', data: top.map(r => Number(r.ton_bt || 0)), backgroundColor: '#e11d48', borderRadius: 4 }
-          ]
-        },
-        options: { responsive: true, maintainAspectRatio: false }
+    function pick(obj, keys, fallback = '') {
+      if (!obj || typeof obj !== 'object') return fallback;
+      for (const k of keys) {
+        if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== '') {
+          return obj[k];
+        }
+      }
+      const lowerMap = {};
+      Object.keys(obj).forEach(k => { lowerMap[k.toLowerCase().trim()] = obj[k]; });
+      for (const k of keys) {
+        const hit = lowerMap[k.toLowerCase().trim()];
+        if (hit !== undefined && hit !== null && String(hit).trim() !== '') return hit;
+      }
+      return fallback;
+    }
+
+    function ensureKtv(map, ktvRaw, toRaw = '') {
+      const ktv = String(ktvRaw || '').trim();
+      if (!ktv || ktv.toLowerCase() === 'tổng' || ktv.toLowerCase() === 'nhân sự') return null;
+      const upper = ktv.toUpperCase();
+      if (!map.has(upper)) {
+        map.set(upper, {
+          ktv,
+          to: String(toRaw || MANAGER_MAP[upper] || 'TIN TQG').trim(),
+          block: '',
+          score: null,
+          htTk: 0,
+          tkMoi: 0,
+          htBt: 0,
+          tonTk: 0,
+          tonBt: 0,
+          active: false
+        });
+      }
+      const item = map.get(upper);
+      if (toRaw && (!item.to || item.to === 'TIN TQG')) item.to = String(toRaw).trim();
+      return item;
+    }
+
+    function aggregateFromSheets(payload) {
+      const map = new Map();
+      const sheets = payload.sheets || payload.tables || payload.data || payload;
+
+      const tkRows = Array.isArray(sheets['TK']) ? sheets['TK'] : (Array.isArray(payload.tk) ? payload.tk : []);
+      if (tkRows.length > 1) {
+        const h = tkRows[0].map(c => String(c || '').trim().toLowerCase());
+        const idx = keys => h.findIndex(x => keys.some(k => x.includes(k)));
+        const iTo = idx(['tổ', 'nhân sự', 'ktv']);
+        const iNgayHt = idx(['ngày hoàn tất']);
+        const iLoai = idx(['loại giao dịch']);
+        const iTt = idx(['tình trạng ptc', 'tình trạng']);
+        for (let r = 1; r < tkRows.length; r++) {
+          const row = tkRows[r];
+          const rec = ensureKtv(map, row[iTo >= 0 ? iTo : 3]);
+          if (!rec) continue;
+          rec.active = true;
+          const tt = String(row[iTt >= 0 ? iTt : 10] || '').toLowerCase();
+          const done = Boolean(String(row[iNgayHt >= 0 ? iNgayHt : 8] || '').trim()) || tt.includes('hoàn tất');
+          if (done) {
+            rec.htTk += 1;
+            const loai = String(row[iLoai >= 0 ? iLoai : 9] || '').toLowerCase();
+            if (loai.includes('triển khai mới')) rec.tkMoi += 1;
+          } else {
+            rec.tonTk += 1;
+          }
+        }
+      }
+
+      const btRows = Array.isArray(sheets['BT']) ? sheets['BT'] : (Array.isArray(payload.bt) ? payload.bt : []);
+      if (btRows.length > 1) {
+        const h = btRows[0].map(c => String(c || '').trim().toLowerCase());
+        const idx = keys => h.findIndex(x => keys.some(k => x.includes(k)));
+        const iNv = idx(['nhân viên', 'ktv']);
+        const iNgayHt = idx(['ngày hoàn thành']);
+        const iTt = idx(['tình trạng']);
+        for (let r = 1; r < btRows.length; r++) {
+          const row = btRows[r];
+          const rec = ensureKtv(map, row[iNv >= 0 ? iNv : 8]);
+          if (!rec) continue;
+          rec.active = true;
+          const done = Boolean(String(row[iNgayHt >= 0 ? iNgayHt : 15] || '').trim()) || String(row[iTt >= 0 ? iTt : 9] || '').toLowerCase().includes('hoàn thành');
+          if (done) rec.htBt += 1;
+        }
+      }
+
+      const tonTkRows = Array.isArray(sheets['Tồn TK']) ? sheets['Tồn TK'] : (Array.isArray(payload.tonTk) ? payload.tonTk : []);
+      if (tonTkRows.length > 1) {
+        const h = tonTkRows[0].map(c => String(c || '').trim().toLowerCase());
+        const idx = keys => h.findIndex(x => keys.some(k => x.includes(k)));
+        const iNv = idx(['nhân sự', 'ktv']);
+        const iBlk = idx(['block nhân sự', 'block']);
+        for (let r = 1; r < tonTkRows.length; r++) {
+          const row = tonTkRows[r];
+          const rec = ensureKtv(map, row[iNv >= 0 ? iNv : 17]);
+          if (!rec) continue;
+          rec.tonTk += 1;
+          if (!rec.block && row[iBlk >= 0 ? iBlk : 16]) rec.block = String(row[iBlk >= 0 ? iBlk : 16]).trim();
+        }
+      }
+
+      const tonBtRows = Array.isArray(sheets['Tồn BT']) ? sheets['Tồn BT'] : (Array.isArray(payload.tonBt) ? payload.tonBt : []);
+      if (tonBtRows.length > 1) {
+        const h = tonBtRows[0].map(c => String(c || '').trim().toLowerCase());
+        const idx = keys => h.findIndex(x => keys.some(k => x.includes(k)));
+        const iNv = idx(['nhân sự', 'ktv']);
+        const iBlk = idx(['block']);
+        for (let r = 1; r < tonBtRows.length; r++) {
+          const row = tonBtRows[r];
+          const rec = ensureKtv(map, row[iNv >= 0 ? iNv : 18]);
+          if (!rec) continue;
+          rec.tonBt += 1;
+          if (!rec.block && row[iBlk >= 0 ? iBlk : 4]) rec.block = String(row[iBlk >= 0 ? iBlk : 4]).trim();
+        }
+      }
+
+      const lichRows = Array.isArray(sheets['Lịch trực']) ? sheets['Lịch trực'] : [];
+      if (lichRows.length > 2) {
+        const day = new Date().getDate();
+        const dayCol = 9 + Math.max(0, Math.min(30, day - 1));
+        for (let r = 2; r < lichRows.length; r++) {
+          const row = lichRows[r];
+          const name = String(row[2] || row[1] || '').trim();
+          const shift = String(row[dayCol] || '').trim().toUpperCase();
+          if (!name) continue;
+          for (const rec of map.values()) {
+            if (rec.ktv.toLowerCase().includes(name.split(' ').pop().toLowerCase())) {
+              if (shift && shift !== 'O' && shift !== 'OFF' && shift !== 'NGHỈ') rec.active = true;
+            }
+          }
+        }
+      }
+
+      return [...map.values()].map(x => {
+        const tongTon = x.tonTk + x.tonBt;
+        const doneTotal = x.htTk + x.htBt;
+        const score = doneTotal + tongTon > 0
+          ? Number(((doneTotal / (doneTotal + tongTon)) * 100).toFixed(1))
+          : 0;
+        return { ...x, tongTon, score };
       });
     }
 
-    function render(d) {
-      if (!d) return;
-      const tkDone = Number(d.ht_tk || 0);
-      const tkNew = Number(d.tk_moi || 0);
-      const btDone = Number(d.ht_bt || 0);
-      const dd = Number(d.diem_danh || 0);
-      const diem = dd > 0 ? (CONFIG.diemTK * tkDone + CONFIG.diemBT * btDone) / dd : 0;
+    function normalizePayload(res) {
+      const r = res || {};
+      META_STATS = r.summary || r.kpi || r.stats || {};
 
-      $('k-diem').textContent = dd > 0 ? fmt2(diem) : '–';
-      $('k-tk').textContent = tkDone;
-      $('k-tkmoi').textContent = tkNew;
-      $('k-bt').textContent = btDone;
-      $('k-dd').textContent = dd;
+      const candidates = [
+        r.items, r.rows, r.ktv, r.staff, r.list, r.records,
+        r.data && r.data.items, r.data && r.data.rows, r.data && r.data.ktv, r.data && r.data.staff
+      ];
+      const arr = candidates.find(x => Array.isArray(x) && x.length > 0);
 
-      const q = query.trim().toLowerCase();
-      const items = (d.items || []).filter(r => !q || JSON.stringify(r).toLowerCase().includes(q));
-      renderCharts(items);
+      if (arr) {
+        if (Array.isArray(arr[0])) {
+          const headers = arr[0].map(h => String(h || '').trim().toLowerCase());
+          const find = keys => headers.findIndex(h => keys.some(k => h.includes(k)));
+          const iKtv = find(['ktv', 'nhân sự', 'account', 'tài khoản']);
+          const iTo = find(['tổ', 'đội', 'quản lý', 'team']);
+          const iScore = find(['điểm', 'nslđ', 'score']);
+          const iHtTk = find(['ht tk', 'triển khai hoàn tất', 'ht_tk']);
+          const iTkMoi = find(['triển khai mới', 'tk mới', 'tk_moi']);
+          const iHtBt = find(['ht bt', 'bảo trì hoàn tất', 'ht_bt']);
+          const iTonTk = find(['tồn tk', 'ton_tk']);
+          const iTonBt = find(['tồn bt', 'ton_bt']);
+          const iTongTon = find(['tổng tồn', 'tong_ton']);
 
-      $('ns-tb').innerHTML = items.length ? items.map(r => `
+          return arr.slice(1).map(row => {
+            const ktv = String(row[iKtv >= 0 ? iKtv : 0] || '').trim();
+            if (!ktv || ktv.toLowerCase() === 'tổng') return null;
+            const htTk = toNum(row[iHtTk >= 0 ? iHtTk : 3], 0);
+            const tkMoi = toNum(row[iTkMoi >= 0 ? iTkMoi : -1], 0);
+            const htBt = toNum(row[iHtBt >= 0 ? iHtBt : 4], 0);
+            const tonTk = toNum(row[iTonTk >= 0 ? iTonTk : 5], 0);
+            const tonBt = toNum(row[iTonBt >= 0 ? iTonBt : 6], 0);
+            const tongTon = iTongTon >= 0 ? toNum(row[iTongTon], tonTk + tonBt) : (tonTk + tonBt);
+            const rawScore = iScore >= 0 ? row[iScore] : '';
+            return {
+              ktv,
+              to: String(row[iTo >= 0 ? iTo : 1] || MANAGER_MAP[ktv.toUpperCase()] || 'TIN TQG').trim(),
+              block: '',
+              score: rawScore !== '' ? toNum(rawScore, null) : null,
+              htTk, tkMoi, htBt, tonTk, tonBt, tongTon,
+              active: htTk + htBt + tonTk + tonBt > 0
+            };
+          }).filter(Boolean);
+        }
+
+        return arr.map(x => {
+          const ktv = String(pick(x, ['ktv', 'account', 'nv', 'nhân sự', 'staff', 'user', 'name', 'ten'], '')).trim();
+          if (!ktv || ktv.toLowerCase() === 'tổng') return null;
+          const htTk = toNum(pick(x, ['htTk', 'ht_tk', 'htTK', 'trienKhaiHoanTat', 'trien_khai_hoan_tat', 'tkDone', 'doneTk'], 0), 0);
+          const tkMoi = toNum(pick(x, ['tkMoi', 'tk_moi', 'trienKhaiMoiHoanTat', 'newInstallDone', 'newDone'], 0), 0);
+          const htBt = toNum(pick(x, ['htBt', 'ht_bt', 'htBT', 'baoTriHoanTat', 'bao_tri_hoan_tat', 'btDone', 'doneBt'], 0), 0);
+          const tonTk = toNum(pick(x, ['tonTk', 'ton_tk', 'tonTK', 'pendingTk', 'backlogTk'], 0), 0);
+          const tonBt = toNum(pick(x, ['tonBt', 'ton_bt', 'tonBT', 'pendingBt', 'backlogBt'], 0), 0);
+          const tongTon = toNum(pick(x, ['tongTon', 'tong_ton', 'totalPending', 'backlog'], tonTk + tonBt), tonTk + tonBt);
+          const scoreRaw = pick(x, ['diemNsld', 'diem_nsld', 'diem', 'score', 'nsld', 'point'], '');
+          const toVal = String(pick(x, ['to', 'team', 'unit', 'quanLy', 'quan_ly', 'group'], '')).trim() || MANAGER_MAP[ktv.toUpperCase()] || 'TIN TQG';
+          return {
+            ktv,
+            to: toVal,
+            block: String(pick(x, ['block', 'khuVuc', 'area'], '')).trim(),
+            score: scoreRaw !== '' ? toNum(scoreRaw, null) : null,
+            htTk, tkMoi, htBt, tonTk, tonBt, tongTon,
+            active: Boolean(pick(x, ['active', 'diLam', 'di_lam', 'isWorking'], false)) || (htTk + htBt + tonTk + tonBt > 0)
+          };
+        }).filter(Boolean);
+      }
+
+      return aggregateFromSheets(r);
+    }
+
+    function getFiltered() {
+      const q = $('ns-search').value.toLowerCase().trim();
+      if (!q) return RAW_ITEMS;
+      return RAW_ITEMS.filter(it =>
+        String(it.ktv).toLowerCase().includes(q) ||
+        String(it.to).toLowerCase().includes(q) ||
+        String(it.block).toLowerCase().includes(q)
+      );
+    }
+
+    function renderCharts(list) {
+      const topDone = [...list].sort((a, b) => (b.htTk + b.htBt) - (a.htTk + a.htBt)).slice(0, 12);
+      const topPending = [...list].sort((a, b) => b.tongTon - a.tongTon).slice(0, 12);
+
+      if (nsCharts.done) nsCharts.done.destroy();
+      nsCharts.done = new Chart($('chartDone').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: topDone.map(x => x.ktv),
+          datasets: [
+            { label: 'HT TK', data: topDone.map(x => x.htTk), backgroundColor: '#0d9488', borderRadius: 4 },
+            { label: 'HT BT', data: topDone.map(x => x.htBt), backgroundColor: '#0284c7', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', align: 'end', labels: { boxWidth: 12, font: { size: 11 } } },
+            datalabels: { display: false }
+          },
+          scales: {
+            x: { stacked: true, ticks: { font: { size: 10 }, maxRotation: 35 } },
+            y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }
+          }
+        }
+      });
+
+      if (nsCharts.pending) nsCharts.pending.destroy();
+      nsCharts.pending = new Chart($('chartPending').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: topPending.map(x => x.ktv),
+          datasets: [
+            { label: 'Tồn TK', data: topPending.map(x => x.tonTk), backgroundColor: '#f59e0b', borderRadius: 4 },
+            { label: 'Tồn BT', data: topPending.map(x => x.tonBt), backgroundColor: '#e11d48', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', align: 'end', labels: { boxWidth: 12, font: { size: 11 } } },
+            datalabels: { display: false }
+          },
+          scales: {
+            x: { stacked: true, ticks: { font: { size: 10 }, maxRotation: 35 } },
+            y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }
+          }
+        }
+      });
+    }
+
+    function render() {
+      const list = getFiltered();
+      const htTk = list.reduce((a, b) => a + (b.htTk || 0), 0);
+      const tkMoi = list.reduce((a, b) => a + (b.tkMoi || 0), 0);
+      const htBt = list.reduce((a, b) => a + (b.htBt || 0), 0);
+      const activeKtv = list.filter(b => b.active || (b.htTk + b.htBt + b.tonTk + b.tonBt) > 0).length;
+
+      const scores = list.map(x => x.score).filter(s => s !== null && Number.isFinite(s));
+      const metaScore = META_STATS.teamScore ?? META_STATS.avgScore ?? META_STATS.diemNsld ?? META_STATS.score;
+      let scoreDisplay = '-';
+      if (metaScore !== undefined && metaScore !== null && String(metaScore).trim() !== '') {
+        scoreDisplay = String(metaScore).replace('.', ',');
+      } else if (scores.length) {
+        scoreDisplay = (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1).replace('.', ',');
+      }
+
+      $('k-score').textContent = scoreDisplay;
+      $('k-ht-tk').textContent = META_STATS.htTk ?? META_STATS.ht_tk ?? htTk;
+      $('k-tk-moi').textContent = META_STATS.tkMoi ?? META_STATS.tk_moi ?? tkMoi;
+      $('k-ht-bt').textContent = META_STATS.htBt ?? META_STATS.ht_bt ?? htBt;
+      $('k-ktv-active').textContent = META_STATS.activeKtv ?? META_STATS.ktvDiLam ?? activeKtv;
+
+      renderCharts(list);
+
+      $('ns-tb').innerHTML = list.length ? list.map(it => `
         <tr>
-          <td style="font-weight:700;">${r.ten || r.ma || '-'}</td>
-          <td style="color:#0f766e;font-weight:600;">${r.to || '-'}</td>
-          <td class="r" style="font-weight:700;">${r.diem != null ? fmt2(r.diem) : '–'}</td>
-          <td class="r">${r.ht_tk ?? 0}</td>
-          <td class="r">${r.ht_bt ?? 0}</td>
-          <td class="r">${r.ton_tk ?? 0}</td>
-          <td class="r">${r.ton_bt ?? 0}</td>
-          <td class="r" style="font-weight:700;">${r.ton_tong ?? 0}</td>
+          <td class="txt">${it.ktv}</td>
+          <td class="txt" style="color:#0f766e;">${it.to}</td>
+          <td class="r" style="font-weight:700;">${it.score !== null ? String(it.score).replace('.', ',') : '-'}</td>
+          <td class="r" style="color:var(--ok);font-weight:700;">${it.htTk}</td>
+          <td class="r" style="color:var(--blue);font-weight:700;">${it.htBt}</td>
+          <td class="r" style="color:var(--warn);font-weight:700;">${it.tonTk}</td>
+          <td class="r" style="color:var(--bad);font-weight:700;">${it.tonBt}</td>
+          <td class="r" style="font-weight:700;">${it.tongTon}</td>
         </tr>
       `).join('') : '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--muted);">Chưa có dữ liệu NSLĐ.</td></tr>';
     }
 
     function applyRes(res) {
       const r = res || {};
-      const payload = r.data || r;
-      currentData = payload;
+      RAW_ITEMS = normalizePayload(r);
       $('ns-stamp').textContent = `${r.fromCache ? 'CACHE' : 'LIVE'} · Đồng bộ: ${r.syncedAt || new Date().toLocaleTimeString('vi-VN')}`;
-      render(payload);
+      render();
     }
 
     async function loadNsld(forceRefresh = false) {
       $('ns-stamp').textContent = 'Đang đồng bộ dữ liệu...';
       if (window.google && google.script && google.script.run) {
-        google.script.run.withSuccessHandler(applyRes).withFailureHandler(() => { $('ns-stamp').textContent = 'Lỗi tải dữ liệu'; }).getNsldData(Boolean(forceRefresh));
+        google.script.run
+          .withSuccessHandler(applyRes)
+          .withFailureHandler(() => { $('ns-stamp').textContent = 'Lỗi tải dữ liệu'; })
+          .getNsldData(Boolean(forceRefresh));
         return;
       }
       if (!DATA_API_URL) {
         $('ns-stamp').textContent = 'Chưa cấu hình DATA_API_URL';
-        render({ items: [] });
+        render();
         return;
       }
       try {
@@ -188,8 +634,8 @@
       }
     }
 
+    $('ns-search').addEventListener('input', render);
     $('ns-reload').addEventListener('click', () => loadNsld(true));
-    $('ns-search').addEventListener('input', e => { query = e.target.value; render(currentData); });
     window.addEventListener('load', () => { loadNsld(false); setInterval(() => loadNsld(false), 300000); });
   </script>
 </body>
