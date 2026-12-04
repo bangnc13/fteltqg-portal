@@ -1,540 +1,180 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Bao tri ngoai vi - Tuyen Quang</title>
-<style>
-:root{
-  --bg:#030b0c;--bg-grid:rgba(45,226,196,.055);--panel:#07191c;--panel-2:#051214;
-  --line:#0f4b4f;--line-hi:#1b8a86;--cyan:#2de2c4;--cyan-dim:#1a8f7c;
-  --cyan-soft:rgba(45,226,196,.12);--text:#c4eee6;--muted:#5b9690;
-  --ok:#35e08f;--err:#ff5c63;--warn:#f2b84b;--closed:#6b9693;
-  --t1:#2de2c4;--t2:#58a6ff;--t3:#c084fc;--t0:#5b9690;
-  --font-ui:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-  --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  color-scheme:dark;
-}
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%}
-body{
-  background-color:var(--bg);
-  background-image:linear-gradient(var(--bg-grid) 1px,transparent 1px),linear-gradient(90deg,var(--bg-grid) 1px,transparent 1px);
-  background-size:36px 36px;color:var(--text);font-family:var(--font-mono);font-size:12px;line-height:1.5;
-  padding:0 16px 28px;
-}
-button,input,select{font:inherit;color:inherit}
-.wrap{max-width:1560px;margin:0 auto}
-.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:16px 0 14px;border-bottom:1px solid var(--line);margin-bottom:18px}
-.brand h1{margin:0;font:700 18px/1.15 var(--font-ui);letter-spacing:.05em;color:var(--cyan);text-transform:uppercase}
-.brand .sub{margin:4px 0 0;font-size:10.5px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
-.sync{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;background:var(--panel-2);border:1px solid var(--line);font-size:10.5px;text-transform:uppercase;color:var(--muted)}
-.dot{width:8px;height:8px;background:var(--muted);flex:none}
-.pill.live{border-color:rgba(53,224,143,.45);color:var(--ok)}.pill.live .dot{background:var(--ok)}
-.pill.warn{border-color:rgba(242,184,75,.45);color:var(--warn)}.pill.warn .dot{background:var(--warn)}
-.pill.err{border-color:rgba(255,92,99,.45);color:var(--err)}.pill.err .dot{background:var(--err)}
-.btn{display:inline-flex;align-items:center;justify-content:center;padding:7px 12px;border:1px solid var(--line-hi);background:rgba(45,226,196,.06);color:var(--cyan);font:700 10.5px/1 var(--font-ui);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
-.btn:hover:not(:disabled){background:rgba(45,226,196,.18);border-color:var(--cyan)}
-.btn:disabled{opacity:.35;cursor:not-allowed}
-.btn.on{background:var(--cyan);border-color:var(--cyan);color:#030b0c}
-input,select{background:#030c0e;border:1px solid var(--line);padding:7px 10px;font-size:11.5px;color:var(--text);outline:none;min-width:0}
-select{appearance:none;padding-right:26px;background-image:linear-gradient(45deg,transparent 50%,var(--cyan) 50%),linear-gradient(135deg,var(--cyan) 50%,transparent 50%);background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;background-size:5px 5px;background-repeat:no-repeat}
-select option{background:#041012;color:var(--text)}
-#notice{display:none;margin-bottom:16px;padding:10px 14px;border:1px solid var(--warn);border-left:3px solid var(--warn);background:rgba(242,184,75,.08);color:var(--text);font-size:11.5px}
-#notice.show{display:block}
-#notice.err{border-color:var(--err);border-left-color:var(--err);background:rgba(255,92,99,.08)}
-.panel{position:relative;background:linear-gradient(180deg,var(--panel),var(--panel-2));border:1px solid var(--line);min-width:0}
-.panel::before,.panel::after{content:'';position:absolute;width:10px;height:10px;border:1px solid var(--cyan);pointer-events:none;z-index:2}
-.panel::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
-.panel::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
-.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);background:rgba(45,226,196,.04)}
-.ph .tag{font-size:10px;color:var(--muted);letter-spacing:.08em}
-.ph h2{margin:0;font:700 12px/1.2 var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:#fff}
-.pb{padding:14px}
-.hint{font-size:10.5px;color:var(--muted);margin-bottom:10px}
-.datebar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:16px;padding:11px 14px}
-.datebar label{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--cyan-dim)}
-.presets{display:flex;flex-wrap:wrap;gap:6px}
-#dinfo{font-size:11px;color:var(--cyan);margin-left:auto}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
-@media (min-width:1180px){.kpis{grid-template-columns:repeat(7,minmax(0,1fr))}}
-.kpi{position:relative;background:linear-gradient(180deg,var(--panel),#030c0e);border:1px solid var(--line);padding:12px 14px;min-width:0}
-.kpi::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--line-hi)}
-.kpi.k-pending::before{background:var(--warn)}.kpi.k-done::before{background:var(--ok)}.kpi.k-late::before{background:var(--err)}
-.kpi .l{font-size:10px;color:var(--muted);text-transform:uppercase;font-weight:700}
-.kpi .v{font:700 28px/1.15 var(--font-ui);font-variant-numeric:tabular-nums;margin-top:4px;color:#fff}
-.kpi .v.pending{color:var(--warn)}.kpi .v.done{color:var(--ok)}.kpi .v.late{color:var(--err)}
-.kpi .n{font-size:10.5px;color:var(--muted);margin-top:4px}
-.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-bottom:14px}
-.c4{grid-column:span 4}.c5{grid-column:span 5}.c7{grid-column:span 7}
-@media (max-width:1024px){.c4,.c5,.c7{grid-column:span 12}}
-#teamsec{margin-bottom:14px}
-.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
-.tcard{border:1px solid var(--line);padding:13px;background:#030c0e;min-width:0}
-.tcard.on{border-color:var(--cyan);background:var(--cyan-soft)}
-.tsel{display:block;width:100%;background:none;border:0;padding:0;margin:0;text-align:left;color:inherit;cursor:pointer}
-.thead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.thead b{font:700 14px/1.2 var(--font-ui);text-transform:uppercase;color:#fff}
-.tlead{font-size:10px;color:var(--muted);text-transform:uppercase;margin-left:auto}
-.td{display:inline-block;width:8px;height:8px;margin-right:7px;flex:none}
-.thead .td{margin-right:0}
-.trate{display:flex;align-items:baseline;gap:8px;margin-top:8px}
-.trate span{font:700 28px/1.1 var(--font-ui);color:var(--cyan);font-variant-numeric:tabular-nums}
-.trate small{font-size:11px;color:var(--muted)}
-.stackbar{display:flex;height:10px;background:#061719;border:1px solid var(--line);overflow:hidden;gap:1px;margin:10px 0 6px}
-.stackbar i{display:block;min-width:3px}
-.tstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
-.tstats div{font-size:9.5px;color:var(--muted);text-transform:uppercase}
-.tstats b{display:block;font:700 15px/1.2 var(--font-ui);color:#fff;margin-top:2px;font-variant-numeric:tabular-nums}
-.tstats b.late{color:var(--err)}
-.tcard details{margin-top:10px;border-top:1px solid var(--line);padding-top:8px;font-size:11px}
-.tcard summary{cursor:pointer;color:var(--cyan-dim);font-weight:700}
-.mrow{display:flex;justify-content:space-between;gap:8px;padding:3px 0;color:var(--muted);border-bottom:1px solid rgba(15,75,79,.3)}
-.mrow b{color:var(--text);font-weight:500}
-.srow{display:grid;grid-template-columns:120px 1fr 48px;gap:10px;align-items:center;margin:9px 0;font-size:11.5px}
-.srow .name{color:var(--text)}
-.track{height:10px;background:#030c0e;border:1px solid var(--line);overflow:hidden}
-.fill{height:100%;min-width:2px}
-.srow .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:#fff}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:10.5px;color:var(--muted);margin-top:10px}
-.legend span{display:inline-flex;gap:6px;align-items:center}
-.legend i{width:9px;height:9px;display:inline-block}
-.cols{display:flex;align-items:flex-end;gap:6px;height:165px;padding-top:16px;border-bottom:1px solid var(--line-hi);position:relative;background:repeating-linear-gradient(to top,transparent 0,transparent 39px,rgba(15,75,79,.45) 39px,rgba(15,75,79,.45) 40px)}
-.col{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;height:100%;align-items:center;position:relative}
-.col[data-day]{cursor:pointer}
-.col b{display:block;width:100%;max-width:30px;background:linear-gradient(180deg,var(--cyan),#0e6b60);border-top:2px solid #fff;min-height:2px}
-.col.today b{background:linear-gradient(180deg,var(--warn),#8a6116)}
-.col em{position:absolute;top:0;font-style:normal;font-size:10px;font-weight:700;color:var(--cyan);font-variant-numeric:tabular-nums;transform:translateY(-105%)}
-.col.today em{color:var(--warn)}
-.cols+.xl{display:flex;gap:6px;margin-top:6px}
-.xl span{flex:1;min-width:0;text-align:center;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
-.staff{max-height:420px;overflow:auto;padding-right:6px}
-.strow{display:grid;grid-template-columns:130px 1fr 68px;gap:10px;align-items:center;margin:7px 0;font-size:11.5px}
-.strow .name{color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.strow .num{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:10.5px}
-.strow .num b{color:var(--cyan);font-size:12px}
-.strow .track{display:flex;height:9px;gap:1px;background:none;border:0}
-.strow .track i{display:block;height:100%}
-.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.tools input{flex:1 1 210px}
-.tw{overflow-x:auto;border:1px solid var(--line);background:#030c0e}
-table{width:100%;border-collapse:collapse;font-size:11px}
-th{position:sticky;top:0;z-index:1;text-align:left;font:700 10px/1.2 var(--font-ui);letter-spacing:.07em;text-transform:uppercase;color:var(--cyan-dim);padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none;background:#061719}
-td{padding:8px 10px;border-bottom:1px solid rgba(15,75,79,.45);white-space:nowrap;font-variant-numeric:tabular-nums;color:#a9dcd2}
-tbody tr:hover td{background:rgba(45,226,196,.05)}
-td.id{font-weight:700;color:#fff}
-.ttab td,.ttab th{cursor:default}.ttab td.r,.ttab th.r{text-align:right}
-.ttab tr.tot td{font-weight:700;color:var(--cyan);border-top:1px solid var(--line-hi);background:rgba(45,226,196,.04)}
-.tag-st{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700}
-.tag-st i{width:7px;height:7px;display:inline-block}
-.pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:12px;color:var(--muted);font-size:11px}
-#tip{position:fixed;pointer-events:none;z-index:50;background:#041214;border:1px solid var(--cyan);color:var(--text);padding:5px 9px;font-size:11px;display:none;max-width:280px}
-.empty{color:var(--muted);padding:20px 0;text-align:center}
-.wrap{max-width:1680px}
-section.grid:last-of-type > .panel.c5{
-  grid-column:span 4 !important;
-}
-section.grid:last-of-type > .panel.c7{
-  grid-column:span 8 !important;
-}
-section.grid:last-of-type > .panel.c7 th,
-section.grid:last-of-type > .panel.c7 td{
-  padding:7px 7px !important;
-}
-@media (max-width:1024px){
-  section.grid:last-of-type > .panel.c5,
-  section.grid:last-of-type > .panel.c7{
-    grid-column:span 12 !important;
-  }
-}</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Hạ tầng INF · FTEL-TQG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9; --card: #ffffff; --subtle: #f8fafc;
+      --border: #e2e8f0; --border-strong: #cbd5e1;
+      --text: #0f172a; --text-2: #475569; --muted: #64748b;
+      --brand: #0d9488; --brand-soft: #f0fdfa; --brand-border: #99f6e4;
+      --warn: #d97706;
+      --radius: 14px; --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 13px; line-height: 1.5; }
+    .wrap { max-width: 1560px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .hd { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; box-shadow: var(--shadow); }
+    .hd-title { margin: 0; font-size: 18px; font-weight: 700; }
+    .hd-sub { margin: 3px 0 0; font-size: 12px; color: var(--muted); font-family: var(--font-mono); }
+    .btn { height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--card); color: var(--text); font-family: var(--font-sans); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .seg { display: inline-flex; flex-wrap: wrap; gap: 6px; background: var(--card); padding: 8px; border-radius: 12px; border: 1px solid var(--border); }
+    .seg button { height: 34px; padding: 0 14px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--text-2); font-family: var(--font-sans); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .seg button[aria-pressed="true"] { background: var(--brand-soft); border-color: var(--brand-border); color: #0f766e; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+    .card-hd { padding: 12px 18px; border-bottom: 1px solid var(--border); background: var(--subtle); }
+    .card-hd h2 { margin: 0; font-size: 13.5px; font-weight: 700; }
+    .card-bd { padding: 16px 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+    .kpi-box { border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: var(--subtle); }
+    .kpi-box small { display: block; font-size: 12px; font-weight: 600; color: var(--text-2); }
+    .kpi-box b { display: block; margin-top: 8px; font-size: 30px; font-weight: 700; font-family: var(--font-mono); color: #0f766e; }
+    .chart-stage { position: relative; height: 250px; border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #fff; }
+    .tw { overflow: auto; max-height: 460px; }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: 12.5px; }
+    thead th { position: sticky; top: 0; background: var(--subtle); color: var(--text-2); font-size: 11.5px; font-weight: 700; text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-strong); white-space: nowrap; }
+    tbody td { padding: 9px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    tbody tr:hover td { background: var(--subtle); }
+  </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div class="brand">
-      <h1>Bảo trì ngoại vi - Chi nhánh Tuyên Quang</h1>
-      <div class="sub" id="asof">SYSTEM TELEMETRY</div>
-    </div>
-    <div class="sync">
-      <span class="pill warn" id="syncpill"><span class="dot"></span><span id="synctxt">Init</span></span>
-      <button class="btn" id="btnRefresh" type="button">Sync</button>
-    </div>
-  </header>
-
-  <div id="notice"></div>
-
-  <section class="panel datebar">
-    <label>Field <select id="dfield"><option value="created">Ngày tạo</option><option value="Ngày">Hạn dự kiến</option><option value="done">Hoàn tất</option></select></label>
-    <label>Team <select id="dteam"></select></label>
-    <div class="presets" id="presets"></div>
-    <label>From <input type="date" id="dfrom"></label>
-    <label>To <input type="date" id="dto"></label>
-    <span id="dinfo"></span>
-  </section>
-
-  <section class="kpis" id="kpis"></section>
-
-  <section class="panel" id="teamsec">
-    <div class="ph"><span class="tag"></span><h2>Báo cáo theo đội trưởng</h2></div>
-    <div class="pb">
-      <div class="hint"></div>
-      <div class="teams" id="teams"></div>
-      <div class="tw" style="margin-top:14px"><table class="ttab" id="ttab"></table></div>
-    </div>
-  </section>
-
-  <section class="grid">
-    <div class="panel c4">
-      <div class="ph"><span class="tag"></span><h2>Trạng thái phiếu </h2></div>
-      <div class="pb"><div id="status"></div></div>
-    </div>
-    <div class="panel c4">
-      <div class="ph"><span class="tag"></span><h2>Phiếu tạo theo ngày</h2></div>
-      <div class="pb"><div id="created"></div></div>
-    </div>
-    <div class="panel c4">
-      <div class="ph"><span class="tag"></span><h2>Hạn hoàn tất</h2></div>
-      <div class="pb"><div id="Due"></div></div>
-    </div>
-  </section>
-
-  <section class="grid">
-    <div class="panel c5">
-      <div class="ph"><span class="tag"></span><h2>Tiến độ thực hiện </h2></div>
-      <div class="pb"><div class="Nhân sự" id="Nhân sự"></div></div>
-    </div>
-    <div class="panel c7">
-      <div class="ph"><span class="tag"></span><h2>Danh sách phiếu</h2></div>
-      <div class="pb">
-        <div class="hint" id="tcount"></div>
-        <div class="tools">
-          <input id="q" type="search" placeholder="Search...">
-          <select id="fs"></select>
-          <select id="fn"></select>
-        </div>
-        <div class="tw"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
-        <div class="pager"><button class="btn" id="prev" type="button">Prev</button><span id="pg"></span><button class="btn" id="next" type="button">Next</button></div>
+  <div class="wrap">
+    <header class="hd">
+      <div>
+        <h1 class="hd-title">Vận hành, triển khai & khai thác hạ tầng INF</h1>
+        <p class="hd-sub" id="lastUpdatedTime">Đang khởi tạo dữ liệu...</p>
       </div>
+      <button type="button" class="btn primary" onclick="syncGoogleSheetNow(true)">Đồng bộ dữ liệu</button>
+    </header>
+
+    <div class="seg" id="main-tabs">
+      <button type="button" onclick="switchTab('all')" id="tab-btn-all" aria-pressed="true">Tổng quan hệ thống</button>
+      <button type="button" onclick="switchTab('vanhanh')" id="tab-btn-vanhanh" aria-pressed="false">I. Vận hành</button>
+      <button type="button" onclick="switchTab('trienkhai')" id="tab-btn-trienkhai" aria-pressed="false">II. Triển khai</button>
+      <button type="button" onclick="switchTab('khaithac')" id="tab-btn-khaithac" aria-pressed="false">III. Khai thác</button>
     </div>
-  </section>
-</div>
-<div id="tip"></div>
 
-<script>
-(function(){
-  "use strict";
-  var E = String.fromCharCode();
-  var SEED = [
-    {id:"TQGP008.0187/HO-20261115-DX-01",obj:"TQGP008.0187/HO",nv:"TQGTI.NAMVD2",created:"2026-11-15",due:"2026-11-29",done:null,creator:"TQGTI.NAMVD2",status:"Chua bao tri",eval:E,ctrl:"Chua xem xet"},
-    {id:"TQGP033.0061/HO-20261115-DK-01",obj:"TQGP033.0061/HO",nv:"TQGTI.CHIENMM",created:"2026-11-15",due:"2026-11-18",done:"2026-11-15",creator:"TQGTI.NGHIAVM1",status:"Hoan tat bao tri",eval:"Dat",ctrl:"Chua xem xet"},
-    {id:"TQGP032.0024/HO-20261104-DK-01",obj:"TQGP032.0024/HO",nv:"TQGTI.NGHIANV6",created:"2026-11-04",due:"2026-11-07",done:null,creator:"longtt.tin",status:"Qua han",eval:E,ctrl:"Chua xem xet"}
-  ];
-  var P = "TQGTI.", NOTEAM = "Unassigned";
-  var TEAMS = [
-    {key:"HaHH",members:["CAOTT","CHIENMM","HOANQV","HUNGCV4","HUNGDQ5","LUCMDC","TIENVT3","TUANLQ2"]},
-    {key:"LongTT",members:["BINHLV6","CAONB","CONGMT","CONGND4","CUHA","CUONGLM8","DUNGNT26","GIANGLV2","GIANGVH2","HANHPB","HIEUNV38","HONGTV","HUYL1","HUYNHNX","KHANHLQ1","NGHIANV6","QUANHV1","QUYETNT1","SONCS"]},
-    {key:"NghiaVM1",members:["ANHPH3","BINHTH1","CONGMH","CUONGDD9","DANGNV","DATNT473","DATNVT1","HAIVQ1","NAMVD2","QUANDM2","THANHNV41","THANHNV8","TOANMH","TRUNGNX3","TUANQD","TUNGDT4"]}
-  ];
+    <section id="section-all" class="card tab-content">
+      <div class="card-hd"><h2>Tổng quan hạ tầng INF</h2></div>
+      <div class="card-bd" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="grid-2">
+          <div class="kpi-box"><small>Ra port trong tháng</small><b id="kpi-total-h20-ports">0</b></div>
+          <div class="kpi-box"><small>Số dòng dữ liệu đồng bộ</small><b id="kpi-inf-rows" style="color:var(--warn);">0</b></div>
+        </div>
+        <div class="grid-2">
+          <div class="chart-stage"><canvas id="chartInfBar"></canvas></div>
+          <div class="chart-stage"><canvas id="chartInfDoughnut"></canvas></div>
+        </div>
+      </div>
+    </section>
 
-  function el(id){ return document.getElementById(id); }
-  function pad(n){ return (n < 10 ? "0" : E) + String(n); }
-  function esc(s){
-    return String(s === null || s === undefined ? E : s)
-      .split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;").split('"').join("&quot;");
-  }
-  function normKey(s){
-    var x = String(s === null || s === undefined ? E : s).toLowerCase();
-    try{ x = x.normalize("NFD").replace(/[\u0300-\u036f]/g, E); }catch(err){}
-    return x.split("\u0111").join("d").replace(/\s+/g, " ").trim();
-  }
-  function teamOf(nv){
-    var u = String(nv || E).toUpperCase();
-    for(var i = 0; i < TEAMS.length; i++){
-      if(u === P + TEAMS[i].key.toUpperCase()) return TEAMS[i].key;
-      for(var j = 0; j < TEAMS[i].members.length; j++){
-        if(u === P + TEAMS[i].members[j]) return TEAMS[i].key;
-      }
+    <section id="section-vanhanh" class="card tab-content" style="display:none;">
+      <div class="card-hd"><h2>I. Vận hành</h2></div>
+      <div class="tw"><table><tbody id="table-body-vanhanh"></tbody></table></div>
+    </section>
+
+    <section id="section-trienkhai" class="card tab-content" style="display:none;">
+      <div class="card-hd"><h2>II. Triển khai</h2></div>
+      <div class="tw"><table><tbody id="table-body-trienkhai"></tbody></table></div>
+    </section>
+
+    <section id="section-khaithac" class="card tab-content" style="display:none;">
+      <div class="card-hd"><h2>III. Khai thác</h2></div>
+      <div class="tw"><table><tbody id="table-body-khaithac"></tbody></table></div>
+    </section>
+  </div>
+
+  <script>
+    const DATA_API_URL = "";
+    let infCharts = {};
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+      document.getElementById(`section-${tabId}`).style.display = 'block';
+      document.querySelectorAll('#main-tabs button').forEach(btn => btn.setAttribute('aria-pressed', 'false'));
+      document.getElementById(`tab-btn-${tabId}`).setAttribute('aria-pressed', 'true');
     }
-    return NOTEAM;
-  }
-  function toISO(v){
-    if(v === null || v === undefined || v === E) return null;
-    if(typeof v === "number" && v > 20000 && v < 80000){
-      var d = new Date(Date.UTC(1899, 11, 30) + v * 86400000);
-      return d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate());
+
+    function renderRowsToBody(tbodyId, rows) {
+      const tb = document.getElementById(tbodyId);
+      if (!tb) return;
+      tb.innerHTML = rows.length
+        ? rows.slice(0, 200).map(r => `<tr>${r.map(c => `<td>${c ?? ''}</td>`).join('')}</tr>`).join('')
+        : '<tr><td style="text-align:center;padding:24px;color:var(--muted);">Chưa có dữ liệu.</td></tr>';
     }
-    var s = String(v).trim();
-    var m1 = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-    if(m1) return m1[3] + "-" + pad(Number(m1[2])) + "-" + pad(Number(m1[1]));
-    var m2 = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
-    if(m2) return m2[1] + "-" + m2[2] + "-" + m2[3];
-    return null;
-  }
-  function idDate(id){
-    var m = String(id || E).match(/-(\d{4})(\d{2})(\d{2})-/);
-    return m ? (m[1] + "-" + m[2] + "-" + m[3]) : null;
-  }
-  var HEAD = {
-    id:["ma phieu","ma","c"],obj:["doi tuong"],nv:["nv thuc hien"],
-    created:["ngay tao phieu bt","ngay tao phieu"],due:["ngay hoan tat bt du kien"],
-    done:["ngay hoan tat bt thuc te"],creator:["nguoi tao"],status:["trang thai"],
-    eval:["danh gia"],ctrl:["tinh trang kiem soat"]
-  };
-  function rowsToTickets(rows){
-    if(!rows || rows.length < 2) return [];
-    var h = [], ix = {}, pos = {id:0,obj:2,nv:3,created:4,due:5,done:6,creator:7,status:8,eval:9,ctrl:10};
-    for(var c = 0; c < rows[0].length; c++) h.push(normKey(rows[0][c]));
-    for(var k in HEAD){
-      var idx = -1;
-      for(var i = 0; i < h.length; i++) if(HEAD[k].indexOf(h[i]) >= 0){ idx = i; break; }
-      ix[k] = idx >= 0 ? idx : pos[k];
-    }
-    ix.id = 0;
-    var out = [];
-    for(var r = 1; r < rows.length; r++){
-      var row = rows[r]; if(!row || !row.length) continue;
-      var id = String(row[ix.id] === null || row[ix.id] === undefined ? E : row[ix.id]).trim();
-      if(!id) continue;
-      var ev = String(row[ix.eval] === null || row[ix.eval] === undefined ? E : row[ix.eval]).trim();
-      var nv = String(row[ix.nv] === null || row[ix.nv] === undefined ? E : row[ix.nv]).trim();
-      out.push({
-        id:id, obj:String(row[ix.obj] === null || row[ix.obj] === undefined ? E : row[ix.obj]).trim(),
-        nv:nv, created:idDate(id) || toISO(row[ix.created]), due:toISO(row[ix.due]), done:toISO(row[ix.done]),
-        creator:String(row[ix.creator] === null || row[ix.creator] === undefined ? E : row[ix.creator]).trim(),
-        status:String(row[ix.status] === null || row[ix.status] === undefined ? E : row[ix.status]).trim() || "Unknown",
-        eval:(ev === E || ev === "null") ? E : ev,
-        ctrl:String(row[ix.ctrl] === null || row[ix.ctrl] === undefined ? E : row[ix.ctrl]).trim(),
-        team:teamOf(nv)
+
+    function renderInfCharts(matrix, rpRows, scRows) {
+      const counts = [scRows.length, rpRows.length, matrix.length];
+      if (infCharts.bar) infCharts.bar.destroy();
+      infCharts.bar = new Chart(document.getElementById('chartInfBar').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ['Vận hành (SC)', 'Triển khai (RP)', 'Tổng quan'],
+          datasets: [{ label: 'Số bản ghi', data: counts, backgroundColor: ['#0d9488', '#0284c7', '#f59e0b'], borderRadius: 6 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+
+      const sum = counts.reduce((a, b) => a + b, 0) || 1;
+      if (infCharts.pie) infCharts.pie.destroy();
+      infCharts.pie = new Chart(document.getElementById('chartInfDoughnut').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Vận hành (SC)', 'Triển khai (RP)', 'Tổng quan'],
+          datasets: [{ data: counts.map(c => Math.round((c / sum) * 100)), backgroundColor: ['#0d9488', '#0284c7', '#f59e0b'], borderColor: '#fff', borderWidth: 2 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom' } } }
       });
     }
-    return out;
-  }
 
-  var now = new Date();
-  var TODAY = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
-  var tickets = SEED.map(function(t){ return {id:t.id,obj:t.obj,nv:t.nv,created:t.created,due:t.due,done:t.done,creator:t.creator,status:t.status,eval:t.eval,ctrl:t.ctrl,team:teamOf(t.nv)}; });
-  var lastSync = null, hash = E, busy = false, sortK = "created", sortD = -1, page = 0, PS = 20;
-  var DF = {field:"created", from:E, to:E, team:E}, openT = {};
+    function applyBundle(res) {
+      const r = res || {};
+      const matrix = r.matrix || [];
+      const rpRows = r.rpRows || [];
+      const scRows = r.scRows || [];
 
-  function isDone(t){ return normKey(t.status).indexOf("hoan tat") === 0 || Boolean(t.done); }
-  function isClosed(t){ return normKey(t.status) === "dong"; }
-  function isOpen(t){ return !isDone(t) && !isClosed(t); }
-  function isLate(t){ return isOpen(t) && (normKey(t.status).indexOf("qua han") === 0 || Boolean(t.due && t.due < TODAY)); }
-  function fmt(iso){ return iso ? (iso.slice(8,10) + "/" + iso.slice(5,7) + "/" + iso.slice(0,4)) : "-"; }
-  function shortD(iso){ return iso.slice(8,10) + "/" + iso.slice(5,7); }
-  function pct(a, b){ return b ? Math.round(a / b * 100) : 0; }
-  function nick(s){ return String(s || E).replace(/^TQGTI\./i, E); }
-  function stCol(s){
-    var k = normKey(s);
-    if(k.indexOf("hoan tat") === 0) return "var(--ok)";
-    if(k.indexOf("qua han") === 0) return "var(--err)";
-    if(k === "dong") return "var(--closed)";
-    return "var(--warn)";
-  }
-  function addDays(iso, k){ var d = new Date(iso + "T00:00:00"); d.setDate(d.getDate() + k); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
-  function teamCol(k){ var c = ["var(--t1)","var(--t2)","var(--t3)"]; for(var i=0;i<TEAMS.length;i++) if(TEAMS[i].key===k) return c[i%3]; return "var(--t0)"; }
+      document.getElementById('lastUpdatedTime').textContent = `${r.fromCache ? 'CACHE' : 'LIVE'} · Đồng bộ: ${r.syncedAt || new Date().toLocaleTimeString('vi-VN')}`;
+      document.getElementById('kpi-inf-rows').textContent = matrix.length + rpRows.length + scRows.length;
 
-  var PRESETS = [["all","All"],["today","Today"],["yest","Yesterday"],["7d","7 Days"],["month","Month"]];
-  function presetRange(k){
-    if(k==="today") return [TODAY,TODAY];
-    if(k==="yest"){ var y=addDays(TODAY,-1); return [y,y]; }
-    if(k==="7d") return [addDays(TODAY,-6),TODAY];
-    if(k==="month") return [TODAY.slice(0,8)+"01",TODAY];
-    return [E,E];
-  }
-  function viewDate(){
-    if(!DF.from && !DF.to) return tickets;
-    return tickets.filter(function(t){ var d=t[DF.field]; return Boolean(d && (!DF.from||d>=DF.from) && (!DF.to||d<=DF.to)); });
-  }
-  function view(){ var v=viewDate(); return DF.team ? v.filter(function(t){ return t.team===DF.team; }) : v; }
+      const portSum = rpRows.reduce((acc, row) => acc + (parseFloat(String(row[2] || '0').replace(/,/g, '')) || 0), 0);
+      document.getElementById('kpi-total-h20-ports').textContent = Math.round(portSum).toLocaleString('vi-VN');
 
-  function render(){
-    el("dfield").value=DF.field; el("dfrom").value=DF.from; el("dto").value=DF.to;
-    el("presets").innerHTML = PRESETS.map(function(p){ var r=presetRange(p[0]); return '<button type="button" class="btn'+(r[0]===DF.from&&r[1]===DF.to?' on':E)+'" data-p="'+p[0]+'">'+p[1]+'</button>'; }).join(E);
-    var keys = TEAMS.map(function(t){ return t.key; });
-    if(tickets.some(function(t){ return t.team===NOTEAM; })) keys.push(NOTEAM);
-    el("dteam").innerHTML = '<option value="">Đội trưởng</option>' + keys.map(function(k){ return '<option>'+esc(k)+'</option>'; }).join(E);
-    el("dteam").value = DF.team;
+      renderInfCharts(matrix, rpRows, scRows);
+      renderRowsToBody('table-body-vanhanh', scRows.length ? scRows : matrix);
+      renderRowsToBody('table-body-trienkhai', rpRows.length ? rpRows : matrix);
+      renderRowsToBody('table-body-khaithac', matrix);
+    }
 
-    var T = view(), n = T.length;
-    el("dinfo").textContent = "// ROWS: " + n + " / " + tickets.length;
+    async function syncGoogleSheetNow(forceRefresh) {
+      document.getElementById('lastUpdatedTime').textContent = 'Đang đồng bộ dữ liệu...';
+      if (window.google && google.script && google.script.run) {
+        google.script.run.withSuccessHandler(applyBundle).withFailureHandler(() => { document.getElementById('lastUpdatedTime').textContent = 'Lỗi tải dữ liệu'; }).getInfBundle(Boolean(forceRefresh));
+        return;
+      }
+      if (!DATA_API_URL) {
+        document.getElementById('lastUpdatedTime').textContent = 'Chưa cấu hình DATA_API_URL';
+        renderInfCharts([], [], []);
+        return;
+      }
+      try {
+        const sep = DATA_API_URL.includes('?') ? '&' : '?';
+        const resp = await fetch(`${DATA_API_URL}${sep}type=inf&refresh=${forceRefresh ? 1 : 0}`);
+        applyBundle(await resp.json());
+      } catch (e) {
+        document.getElementById('lastUpdatedTime').textContent = 'Lỗi kết nối API: ' + e.message;
+      }
+    }
 
-    var done=T.filter(isDone).length, open=T.filter(isOpen).length, late=T.filter(isLate).length;
-    var soon=T.filter(function(t){ return isOpen(t)&&!isLate(t)&&t.due&&t.due>=TODAY&&t.due<=addDays(TODAY,3); }).length;
-    var rev=T.filter(function(t){ return normKey(t.ctrl).indexOf("da xem xet") === 0; }).length;
-    var pass=T.filter(function(t){ return normKey(t.eval) === "dat"; }).length;
-
-    el("asof").textContent = "AS OF " + fmt(TODAY) + " // " + n + " TICKETS";
-    el("kpis").innerHTML = [
-      ["Tổng",n,E,"TQG"],
-      ["Qúa hạn",open,"pending",pct(open,n)+"%"],
-      ["Hoàn tất",done,"done",pct(done,n)+"%"],
-      ["Qúa hạn",late,late?"Qúa hạn":E,""],
-      ["Đến hạn <= 3d",soon,E,""],
-      ["Đánh giá đạt",pass,"done",""],
-      ["ĐT xác nhận",rev,E,pct(rev,n)+"%"]
-    ].map(function(k){ return '<div class="kpi '+(k[2]?('k-'+k[2]):E)+'"><div class="l">'+k[0]+'</div><div class="v '+k[2]+'">'+k[1]+'</div><div class="n">'+k[3]+'</div></div>'; }).join(E);
-
-    var base = viewDate(), tot = {n:0,done:0,open:0,late:0,soon:0,pass:0,rev:0,ppl:0};
-    el("teams").innerHTML = keys.map(function(k){
-      var tm = TEAMS.filter(function(x){ return x.key===k; })[0];
-      var roster = tm ? tm.members.map(function(m){ return P+m; }) : [];
-      var L = base.filter(function(t){ return t.team===k; });
-      var d=L.filter(isDone).length, o=L.filter(isOpen).length, l=L.filter(isLate).length;
-      var s=L.filter(function(t){ return isOpen(t)&&!isLate(t)&&t.due&&t.due>=TODAY&&t.due<=addDays(TODAY,3); }).length;
-      var p=L.filter(function(t){ return normKey(t.eval)==="dat"; }).length, rv=L.filter(function(t){ return normKey(t.ctrl).indexOf("da xem xet")===0; }).length;
-      var ppl = roster.length || new Set(L.map(function(t){ return t.nv; })).size;
-      tot.n+=L.length; tot.done+=d; tot.open+=o; tot.late+=l; tot.soon+=s; tot.pass+=p; tot.rev+=rv; tot.ppl+=ppl;
-      var mem = {}; roster.forEach(function(m){ mem[m]={n:0,d:0}; });
-      L.forEach(function(t){ if(!mem[t.nv]) mem[t.nv]={n:0,d:0}; mem[t.nv].n++; if(isDone(t)) mem[t.nv].d++; });
-      var ml = Object.keys(mem).map(function(m){ return [m,mem[m]]; }).sort(function(a,b){ return b[1].n-a[1].n||a[0].localeCompare(b[0]); });
-      var w = o-l, ot = L.length-d-o;
-      function seg(c,col,lb){ return c ? '<i style="flex:'+c+';background:'+col+'" data-tip="'+lb+': '+c+'"></i>' : E; }
-      return '<div class="tcard '+(DF.team===k?'on':E)+'"><button type="button" class="tsel" data-team="'+esc(k)+'">'
-        +'<div class="thead"><span class="td" style="background:'+teamCol(k)+'"></span><b>'+esc(k)+'</b><span class="tlead">LEAD</span></div>'
-        +'<div class="trate"><span>'+pct(d,L.length)+'%</span><small>'+d+'/'+L.length+'</small></div>'
-        +'<div class="stackbar">'+seg(d,"var(--ok)","Done")+seg(w,"var(--warn)","Qúa hạn")+seg(l,"var(--err)","Qúa hạn")+seg(ot,"var(--closed)","Other")+'</div>'
-        +'<div class="tstats"><div>Total<b>'+L.length+'</b></div><div>Open<b>'+o+'</b></div><div>Late<b class="'+(l?'late':E)+'">'+l+'</b></div><div>&lt;=3d<b>'+s+'</b></div></div></button>'
-        +'<details data-k="'+esc(k)+'"'+(openT[k]?' open':E)+'><summary>Staff ('+ml.length+')</summary>'
-        +ml.map(function(x){ return '<div class="mrow"><span>'+esc(nick(x[0]))+'</span><b>'+x[1].n+' / '+x[1].d+'</b></div>'; }).join(E)+'</details></div>';
-    }).join(E);
-
-    var tr = keys.map(function(k){
-      var tm = TEAMS.filter(function(x){ return x.key===k; })[0];
-      var roster = tm ? tm.members.map(function(m){ return P+m; }) : [];
-      var L = base.filter(function(t){ return t.team===k; });
-      var d=L.filter(isDone).length, o=L.filter(isOpen).length, l=L.filter(isLate).length;
-      var s=L.filter(function(t){ return isOpen(t)&&!isLate(t)&&t.due&&t.due>=TODAY&&t.due<=addDays(TODAY,3); }).length;
-      var p=L.filter(function(t){ return normKey(t.eval)==="dat"; }).length, rv=L.filter(function(t){ return normKey(t.ctrl).indexOf("da xem xet")===0; }).length;
-      var ppl = roster.length || new Set(L.map(function(t){ return t.nv; })).size;
-      return '<tr><td><span class="td" style="background:'+teamCol(k)+'"></span>'+esc(k)+'</td><td class="r">'+ppl+'</td><td class="r">'+L.length+'</td><td class="r">'+(ppl?(L.length/ppl).toFixed(1):'-')+'</td><td class="r">'+d+'</td><td class="r">'+pct(d,L.length)+'%</td><td class="r">'+o+'</td><td class="r">'+l+'</td><td class="r">'+s+'</td><td class="r">'+p+'</td><td class="r">'+rv+'</td></tr>';
-    }).join(E);
-    el("ttab").innerHTML = '<thead><tr><th>Team</th><th class="r">Nhân viên</th><th class="r">Tổng</th><th class="r">Phiếu/Người</th><th class="r">Hoàn tất</th><th class="r">Tỉ lệ</th><th class="r">Chưa xong</th><th class="r">Qúa hạn</th><th class="r">&lt;=3d</th><th class="r">Đánh giá đạt</th><th class="r">ĐT xác nhận</tr></thead><tbody>'
-      +tr+'<tr class="tot"><td>Total</td><td class="r">'+tot.ppl+'</td><td class="r">'+tot.n+'</td><td class="r">'+(tot.ppl?(tot.n/tot.ppl).toFixed(1):'-')+'</td><td class="r">'+tot.done+'</td><td class="r">'+pct(tot.done,tot.n)+'%</td><td class="r">'+tot.open+'</td><td class="r">'+tot.late+'</td><td class="r">'+tot.soon+'</td><td class="r">'+tot.pass+'</td><td class="r">'+tot.rev+'</td></tr></tbody>';
-
-    var sc = {}; T.forEach(function(t){ sc[t.status]=(sc[t.status]||0)+1; });
-    var ord = Object.keys(sc).map(function(k){ return [k,sc[k]]; }).sort(function(a,b){ return b[1]-a[1]; });
-    var smx = Math.max.apply(null, [1].concat(ord.map(function(x){ return x[1]; })));
-    el("status").innerHTML = ord.map(function(x){ return '<div class="srow"><span class="name">'+esc(x[0])+'</span><div class="track" data-tip="'+esc(x[0])+': '+x[1]+'"><div class="fill" style="width:'+(x[1]/smx*100)+'%;background:'+stCol(x[0])+'"></div></div><span class="num">'+x[1]+'</span></div>'; }).join(E);
-
-    var cc = {}; T.forEach(function(t){ if(t.created) cc[t.created]=(cc[t.created]||0)+1; });
-    el("created").innerHTML = drawCols(Object.keys(cc).sort().slice(-10).map(function(d){ return [d,cc[d]]; }), "created");
-
-    var dc = {}; T.filter(isOpen).forEach(function(t){ if(t.due) dc[t.due]=(dc[t.due]||0)+1; });
-    var dk = Object.keys(dc).sort().slice(0,10).map(function(d){ return [d,dc[d]]; });
-    el("Due").innerHTML = dk.length ? drawCols(dk, "Ngày") : '<div class="empty">Empty</div>';
-
-    var stf = {};
-    T.forEach(function(t){ var k=t.nv||"none"; if(!stf[k]) stf[k]={d:0,o:0,l:0}; if(isDone(t)) stf[k].d++; else if(isLate(t)) stf[k].l++; else stf[k].o++; });
-    var sl = Object.keys(stf).map(function(k){ return [k,stf[k]]; }).sort(function(a,b){ return (b[1].d+b[1].o+b[1].l)-(a[1].d+a[1].o+a[1].l); });
-    var stmx = Math.max.apply(null, [1].concat(sl.map(function(x){ return x[1].d+x[1].o+x[1].l; })));
-    el("Nhân sự").innerHTML = sl.map(function(x){
-      var v=x[1], tt=v.d+v.o+v.l;
-      return '<div class="strow"><span class="name"><i class="td" style="background:'+teamCol(teamOf(x[0]))+'"></i>'+esc(nick(x[0]))+'</span><div class="track" style="width:'+(tt/stmx*100)+'%" data-tip="'+esc(x[0])+': '+v.d+' / '+v.o+' / '+v.l+'">'
-        +(v.d?'<i style="flex:'+v.d+';background:var(--ok)"></i>':E)+(v.o?'<i style="flex:'+v.o+';background:var(--warn)"></i>':E)+(v.l?'<i style="flex:'+v.l+';background:var(--err)"></i>':E)+'</div><span class="num"><b>'+tt+'</b></span></div>';
-    }).join(E);
-
-    fillFilters(); drawTable();
-  }
-
-  function drawCols(data, field){
-    var mx = Math.max.apply(null, [1].concat(data.map(function(d){ return d[1]; })));
-    return '<div class="cols">'+data.map(function(d){ return '<div class="col '+(d[0]===TODAY?'today':E)+'" data-day="'+d[0]+'" data-field="'+field+'" data-tip="'+fmt(d[0])+': '+d[1]+'"><em>'+d[1]+'</em><b style="height:'+Math.max(2,d[1]/mx*84)+'%"></b></div>'; }).join(E)+'</div>'
-      +'<div class="xl">'+data.map(function(d){ return '<span>'+shortD(d[0])+'</span>'; }).join(E)+'</div>';
-  }
-
-  var COLS = [["Mã phiếu","Mã phiếu"],["nv","Nhân sự"],["team","Team"],["Ngày tạo","Ngày tạo"],["Ngày đến hạn","Ngày đến hạn"],["Ngày hoàn thành","Ngày hoàn thành"],["Trạng thái","Trạng thái"],["Tiêu chí","Tiêu chí"],["Hành động","Hành động"]];
-  el("thead").innerHTML = '<tr>'+COLS.map(function(c){ return '<th data-k="'+c[0]+'">'+c[1]+'<span id="s_'+c[0]+'"></span></th>'; }).join(E)+'</tr>';
-
-  function fillFilters(){
-    var ks=el("fs").value, kn=el("fn").value;
-    var ss=Array.from(new Set(tickets.map(function(t){ return t.status; }))).sort();
-    var nn=Array.from(new Set(tickets.map(function(t){ return t.nv; }))).sort();
-    el("fs").innerHTML='<option value="">Trạng thái phiếu</option>'+ss.map(function(s){ return '<option>'+esc(s)+'</option>'; }).join(E);
-    el("fn").innerHTML='<option value="">Nhân viên </option>'+nn.map(function(s){ return '<option>'+esc(s)+'</option>'; }).join(E);
-    el("fs").value=ss.indexOf(ks)>=0?ks:E; el("fn").value=nn.indexOf(kn)>=0?kn:E;
-  }
-
-  function drawTable(){
-    var q=normKey(el("q").value), fs=el("fs").value, fn=el("fn").value;
-    var L=view().filter(function(t){
-      if(fs && t.status!==fs) return false;
-      if(fn && t.nv!==fn) return false;
-      if(q && normKey([t.id,t.obj,t.nv,t.creator].join(" ")).indexOf(q)<0) return false;
-      return true;
-    }).sort(function(a,b){
-      var x=a[sortK]===null||a[sortK]===undefined?E:a[sortK], y=b[sortK]===null||b[sortK]===undefined?E:b[sortK];
-      return (x<y?-1:x>y?1:0)*sortD || (a.id<b.id?-1:1);
-    });
-    var pages=Math.max(1,Math.ceil(L.length/PS)); page=Math.min(page,pages-1);
-    el("tcount").textContent="// SHOWING: "+L.length+" / "+view().length;
-    el("tbody").innerHTML=L.slice(page*PS,page*PS+PS).map(function(t){
-      return '<tr><td class="id">'+esc(t.id)+'</td><td>'+esc(t.nv)+'</td><td>'+esc(t.team)+'</td><td>'+fmt(t.created)+'</td>'
-        +'<td>'+fmt(t.due)+(isLate(t)?' <span class="tag-st" style="color:var(--err)">LATE</span>':E)+'</td>'
-        +'<td>'+fmt(t.done)+'</td><td><span class="tag-st"><i style="background:'+stCol(t.status)+'"></i>'+esc(t.status)+'</span></td>'
-        +'<td>'+esc(t.eval||"-")+'</td><td>'+esc(t.ctrl||"-")+'</td></tr>';
-    }).join(E) || '<tr><td colspan="9" class="empty">No rows</td></tr>';
-    el("pg").textContent="PAGE "+(page+1)+" / "+pages;
-    el("prev").disabled=page===0; el("next").disabled=page>=pages-1;
-    COLS.forEach(function(c){ el("s_"+c[0]).textContent=c[0]===sortK?(sortD>0?" ^":" v"):E; });
-  }
-
-  function setSync(kind, txt){ el("syncpill").className="pill "+kind; el("synctxt").textContent=txt; }
-  function notice(html, err){ var n=el("notice"); n.innerHTML=html||E; n.className=html?(err?"show err":"show"):E; }
-  function clock(ts){ var d=new Date(ts||Date.now()); return pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds()); }
-
-  function sync(){
-    if(busy) return;
-    if(!window.google || !google.script || !google.script.run){ setSync("warn","SEED MODE"); return; }
-    busy = true; setSync("warn","SYNCING");
-    google.script.run
-      .withSuccessHandler(function(res){
-        busy = false;
-        var list = rowsToTickets((res && res.rows) || []);
-        if(!list.length){ setSync("warn","EMPTY SHEET"); return; }
-        var h = JSON.stringify(list); lastSync = (res && res.updatedAt) || Date.now();
-        if(h !== hash){ hash = h; tickets = list; render(); }
-        setSync("live","LIVE "+clock(lastSync)); notice(E, false);
-      })
-      .withFailureHandler(function(err){
-        busy = false;
-        setSync("err","SYNC ERR");
-        notice("<b>Error:</b> "+esc(err && err.message ? err.message : String(err)), true);
-      })
-      .getSheetData();
-  }
-
-  el("presets").addEventListener("click",function(e){ var b=e.target.closest("[data-p]"); if(!b)return; var r=presetRange(b.getAttribute("data-p")); DF.from=r[0]; DF.to=r[1]; page=0; render(); });
-  el("dteam").addEventListener("change",function(e){ DF.team=e.target.value; page=0; render(); });
-  el("dfield").addEventListener("change",function(e){ DF.field=e.target.value; page=0; render(); });
-  el("dfrom").addEventListener("change",function(e){ DF.from=e.target.value; if(DF.to&&DF.from>DF.to)DF.to=DF.from; page=0; render(); });
-  el("dto").addEventListener("change",function(e){ DF.to=e.target.value; if(DF.from&&DF.to<DF.from)DF.from=DF.to; page=0; render(); });
-  document.addEventListener("click",function(e){
-    if(!e.target||!e.target.closest)return;
-    var col=e.target.closest(".col[data-day]"); if(col){ DF.field=col.getAttribute("data-field"); DF.from=DF.to=col.getAttribute("data-day"); page=0; render(); return; }
-    var tm=e.target.closest("[data-team]"); if(tm){ var k=tm.getAttribute("data-team"); DF.team=DF.team===k?E:k; page=0; render(); }
-  });
-  document.addEventListener("toggle",function(e){ var d=e.target; if(d&&d.getAttribute&&d.getAttribute("data-k")!==null) openT[d.getAttribute("data-k")]=d.open; }, true);
-  el("thead").addEventListener("click",function(e){ var th=e.target.closest("th"); if(!th)return; var k=th.getAttribute("data-k"); sortD=(sortK===k)?-sortD:1; sortK=k; page=0; drawTable(); });
-  ["q","fs","fn"].forEach(function(id){ el(id).addEventListener("input",function(){ page=0; drawTable(); }); });
-  el("prev").onclick=function(){ page--; drawTable(); };
-  el("next").onclick=function(){ page++; drawTable(); };
-  el("btnRefresh").onclick=sync;
-
-  var tip=el("tip");
-  document.addEventListener("pointermove",function(e){
-    var target=(e.target&&e.target.closest)?e.target.closest("[data-tip]"):null;
-    if(!target){ tip.style.display="none"; return; }
-    tip.textContent=target.getAttribute("data-tip"); tip.style.display="block";
-    tip.style.left=Math.min(window.innerWidth-tip.offsetWidth-8,e.clientX+12)+"px";
-    tip.style.top=(e.clientY+14)+"px";
-  });
-
-  render();
-  sync();
-  setInterval(function(){ if(!document.hidden) sync(); }, 30000);
-})();
-</script>
+    window.onload = function() { syncGoogleSheetNow(false); setInterval(() => syncGoogleSheetNow(false), 300000); };
+  </script>
 </body>
 </html>
