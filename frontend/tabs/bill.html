@@ -48,10 +48,28 @@
     }
 
     .chart-card { border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: #fff; display: flex; flex-direction: column; align-items: center; }
+    .chart-stage-donut { position: relative; width: 100%; height: 245px; }
     .chart-stage-lg { position: relative; width: 100%; height: 245px; }
     .chart-stage-top { position: relative; width: 100%; height: 260px; }
-    .chart-cap { margin-top: 12px; font-size: 12px; font-weight: 700; color: var(--text-2); background: var(--subtle); border: 1px solid var(--border); padding: 4px 14px; border-radius: 999px; text-align: center; }
+    .chart-cap { margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--text-2); background: var(--subtle); border: 1px solid var(--border); padding: 4px 14px; border-radius: 999px; text-align: center; }
     .sub-hd { font-size: 12px; font-weight: 700; color: var(--text-2); margin-bottom: 8px; }
+
+    .shared-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px 20px;
+      padding: 10px 16px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+    .shared-legend-item { display: inline-flex; align-items: center; gap: 7px; }
+    .shared-legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
 
     .tw { overflow: auto; max-height: 520px; }
     table { width: 100%; border-collapse: collapse; min-width: 1150px; font-size: 12px; font-family: var(--font-mono); }
@@ -79,6 +97,28 @@
         <button type="button" class="btn primary" onclick="window.App.fetchData(true)">Đồng bộ dữ liệu</button>
       </div>
     </header>
+
+    <section class="card">
+      <div class="card-hd"><h2>Tỷ trọng & tỷ lệ thu Bill theo phòng</h2></div>
+      <div class="card-bd">
+        <div class="charts-5">
+          <div class="chart-card"><div class="chart-stage-donut"><canvas id="chartC"></canvas></div><div class="chart-cap">CN30</div></div>
+          <div class="chart-card"><div class="chart-stage-donut"><canvas id="chartD"></canvas></div><div class="chart-cap">TẠI NHÀ</div></div>
+          <div class="chart-card"><div class="chart-stage-donut"><canvas id="chartE"></canvas></div><div class="chart-cap">RECARE</div></div>
+          <div class="chart-card"><div class="chart-stage-donut"><canvas id="chartG"></canvas></div><div class="chart-cap">CN30 ĐÃ THU</div></div>
+          <div class="chart-card"><div class="chart-stage-donut"><canvas id="chartK"></canvas></div><div class="chart-cap">TỒN CN 30</div></div>
+        </div>
+
+        <div id="sharedDeptLegend" class="shared-legend"></div>
+
+        <div class="charts-4">
+          <div class="chart-card"><div class="chart-stage-lg"><canvas id="chartH"></canvas></div><div class="chart-cap">Tỷ lệ trả sau</div></div>
+          <div class="chart-card"><div class="chart-stage-lg"><canvas id="chartN"></canvas></div><div class="chart-cap">Tỷ lệ DC tại nhà</div></div>
+          <div class="chart-card"><div class="chart-stage-lg"><canvas id="chartS"></canvas></div><div class="chart-cap">Tỷ lệ DC chia mới</div></div>
+          <div class="chart-card"><div class="chart-stage-lg"><canvas id="chartU"></canvas></div><div class="chart-cap">Tỷ lệ trả trước</div></div>
+        </div>
+      </div>
+    </section>
 
     <section id="top5Section" class="card" style="display:none;">
       <div class="card-hd">
@@ -114,26 +154,6 @@
             </div>
           </div>
           <div class="chart-cap" style="align-self:center;">Tỷ lệ trả trước</div>
-        </div>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="card-hd"><h2>Tỷ trọng & tỷ lệ thu Bill theo phòng</h2></div>
-      <div class="card-bd">
-        <div class="charts-5">
-          <div class="chart-card"><div class="chart-stage-lg"><canvas id="chartC"></canvas></div><div class="chart-cap">CN30</div></div>
-          <div class="chart-card"><div class="chart-stage-lg"><canvas id="chartD"></canvas></div><div class="chart-cap">TẠI NHÀ</div></div>
-          <div class="chart-card"><div class="chart-stage-lg"><canvas id="chartE"></canvas></div><div class="chart-cap">RECARE</div></div>
-          <div class="chart-card"><div class="chart-stage-lg"><canvas id="chartG"></canvas></div><div class="chart-cap">CN30 ĐÃ THU</div></div>
-          <div class="chart-card"><div class="chart-stage-lg"><canvas id="chartK"></canvas></div><div class="chart-cap">TỒN CN 30</div></div>
-        </div>
-
-        <div class="charts-4">
-          <div class="chart-card"><div class="chart-stage-lg"><canvas id="chartH"></canvas></div><div class="chart-cap">Tỷ lệ trả sau</div></div>
-          <div class="chart-card"><div class="chart-stage-lg"><canvas id="chartN"></canvas></div><div class="chart-cap">Tỷ lệ DC tại nhà</div></div>
-          <div class="chart-card"><div class="chart-stage-lg"><canvas id="chartS"></canvas></div><div class="chart-cap">Tỷ lệ DC chia mới</div></div>
-          <div class="chart-card"><div class="chart-stage-lg"><canvas id="chartU"></canvas></div><div class="chart-cap">Tỷ lệ trả trước</div></div>
         </div>
       </div>
     </section>
@@ -217,6 +237,16 @@
         return out;
       }
 
+      function renderSharedLegend() {
+        const box = $('sharedDeptLegend');
+        if (!box) return;
+        const labels = summaryData.map(d => d.acc);
+        box.innerHTML = labels.map((lbl, idx) => {
+          const color = PALETTE[idx % PALETTE.length];
+          return `<span class="shared-legend-item"><span class="shared-legend-dot" style="background:${color};"></span><span>${lbl}</span></span>`;
+        }).join('');
+      }
+
       function renderTop5Bar(canvasId, rows, color) {
         const el = $(canvasId);
         if (!el) return;
@@ -285,6 +315,8 @@
       }
 
       function renderCharts() {
+        renderSharedLegend();
+
         [['C', 'c'], ['D', 'd'], ['E', 'e'], ['G', 'g'], ['K', 'k']].forEach(([cid, key]) => {
           const el = $('chart' + cid);
           if (!el) return;
@@ -303,12 +335,12 @@
             options: {
               responsive: true,
               maintainAspectRatio: false,
-              cutout: '60%',
+              cutout: '62%',
               plugins: {
-                legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } },
+                legend: { display: false },
                 datalabels: {
                   color: '#ffffff',
-                  font: { weight: '700', size: 10.5, family: "'JetBrains Mono', monospace" },
+                  font: { weight: '700', size: 11, family: "'JetBrains Mono', monospace" },
                   formatter: v => v > 0 ? v.toLocaleString('vi-VN') : ''
                 }
               }
