@@ -1,815 +1,207 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<title>Năng suất lao động TIN TQG // Matrix Console</title>
-<link rel="preconnect" href="https://fonts.googleapis.com/">
-<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{
-  color-scheme:dark;
-  --bg:#030b0c;
-  --bg-grid:rgba(45,226,196,.055);
-  --panel:#07191c;
-  --panel-2:#051214;
-  --panel-3:#030c0e;
-  --line:#0f4b4f;
-  --line-hi:#1b8a86;
-  --line-soft:rgba(15,75,79,.55);
-  --cyan:#2de2c4;
-  --cyan-dim:#1a8f7c;
-  --text:#c4eee6;
-  --text-hi:#e9fcf8;
-  --muted:#5b9690;
-  --tk:#2de2c4;
-  --bt:#f2b84b;
-  --on:#35e08f;
-  --err:#ff5c63;
-  --warn:#f2b84b;
-  --font-ui:"Chakra Petch","JetBrains Mono",system-ui,sans-serif;
-  --font-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
-}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;min-height:100%}
-body{
-  margin:0;min-height:100%;
-  background-color:var(--bg);
-  background-image:linear-gradient(var(--bg-grid) 1px,transparent 1px),linear-gradient(90deg,var(--bg-grid) 1px,transparent 1px);
-  background-size:36px 36px;
-  color:var(--text);font-family:var(--font-mono);font-size:12.5px;line-height:1.5;
-  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
-}
-button,input{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-[hidden]{display:none!important}
-::-webkit-scrollbar{width:7px;height:7px}
-::-webkit-scrollbar-track{background:var(--panel-3)}
-::-webkit-scrollbar-thumb{background:var(--line);border:1px solid var(--panel-3)}
-::-webkit-scrollbar-thumb:hover{background:var(--cyan-dim)}
-
-
-.ns{max-width:1440px;margin:0 auto;padding:18px 20px 56px;display:flex;flex-direction:column;gap:16px}
-.ns-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px;padding:4px 0 14px;border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:12px;min-width:0}
-.brand-ico{flex:none;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line-hi);background:rgba(45,226,196,.08);color:var(--cyan)}
-.brand-ico svg{width:18px;height:18px}
-.ns-head h1{margin:0;font:700 19px/1.15 var(--font-ui);letter-spacing:.05em;color:var(--cyan);text-transform:uppercase}
-.brand-sub{margin:3px 0 0;font-size:10.5px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
-.ns-tools{display:flex;align-items:center;gap:10px;font-size:11px}
-.sys-chip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);background:var(--panel-2);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
-.sys-chip b{color:var(--text-hi);font-weight:600}
-.pulse-dot{width:7px;height:7px;background:var(--on);box-shadow:0 0 8px var(--on);animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-.icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 12px;border:1px solid var(--line-hi);border-radius:0;background:rgba(45,226,196,.07);color:var(--cyan);font:700 10.5px/1 var(--font-ui);letter-spacing:.08em;text-transform:uppercase}
-.icon-btn:hover{background:rgba(45,226,196,.18);border-color:var(--cyan)}
-.icon-btn svg{width:14px;height:14px;flex:none}
-.icon-btn.spin svg{animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.banner.err{padding:10px 14px;border-left:3px solid var(--err);border-top:1px solid rgba(255,92,99,.3);border-right:1px solid rgba(255,92,99,.3);border-bottom:1px solid rgba(255,92,99,.3);background:rgba(255,92,99,.09);color:var(--err);font-size:11.5px}
-
-
-.panel{position:relative;min-width:0;background:linear-gradient(180deg,var(--panel),var(--panel-2));border:1px solid var(--line)}
-.panel::before,.panel::after{content:"";position:absolute;width:10px;height:10px;border:1px solid var(--cyan);pointer-events:none;z-index:2}
-.panel::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
-.panel::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
-.ph{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;border-bottom:1px solid var(--line);background:rgba(45,226,196,.04)}
-.ph-left{display:flex;align-items:center;gap:10px;min-width:0}
-.ph .tag{font-size:10px;font-weight:700;color:var(--cyan-dim);letter-spacing:.08em;white-space:nowrap}
-.ph h2{margin:0;font:700 12.5px/1.2 var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:#fff}
-.cap{margin:0;color:var(--muted);font-size:11px}
-.pb{padding:14px}
-.legend{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted);font-size:11px;letter-spacing:.03em}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.legend .tick-k{width:2px;height:12px;background:#fff;box-shadow:0 0 6px #fff}
-.sw{display:inline-block;width:9px;height:9px;border-radius:0;flex:none}
-.sw.tk{background:var(--tk);box-shadow:0 0 6px rgba(45,226,196,.4)}
-.sw.bt{background:var(--bt);box-shadow:0 0 6px rgba(242,184,75,.4)}
-
-
-.eq{display:grid;grid-template-columns:minmax(220px,1.25fr) repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
-.term{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:12px 14px;background:var(--panel-3);border:1px solid var(--line);position:relative}
-.term .lbl{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.term .val{margin-top:6px;font:700 42px/1 var(--font-ui);letter-spacing:.02em;font-variant-numeric:tabular-nums;color:#fff}
-.term .val[data-k="ht_tk"],.term .val[data-k="tk_moi"]{color:var(--tk)}
-.term .val[data-k="ht_bt"]{color:var(--bt)}
-.term .val[data-k="diem_danh"]{color:var(--on)}
-.term .sub{min-height:1.2em;margin-top:4px;color:var(--muted);font-size:11px}
-.term.res{background:linear-gradient(135deg,rgba(45,226,196,.15),rgba(5,18,20,.95));border-color:var(--cyan);box-shadow:inset 0 0 24px rgba(45,226,196,.08)}
-.term.res .lbl{color:var(--cyan)}
-.term.res .val{font-size:54px;color:var(--cyan);text-shadow:0 0 18px rgba(45,226,196,.38)}
-.ns-ton-line{margin:10px 0 0;padding:8px 12px;border-left:2px solid var(--cyan-dim);background:rgba(3,12,14,.7);color:var(--muted);font-size:11.5px}
-.ns-ton-line b{color:var(--text-hi);font-weight:700}
-.ns-ton-line .sw{margin:0 4px 0 6px;vertical-align:-1px}
-.eq4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.eq4 .term .val{font-size:36px;color:var(--text-hi)}
-.eq4 .term .sub{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--text);margin-top:6px;font-size:11px}
-.eq4 .term .sub span{display:inline-flex;align-items:center;gap:5px}
-
-
-.ns-row{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:16px}
-.ns-row.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.hours{-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(13,minmax(min-content,1fr));align-items:end;gap:6px;padding:12px 6px 4px;overflow-x:auto}
-.hb{display:flex;flex-direction:column;min-width:0;padding:4px;border:1px solid transparent}
-.hb.peak{background:rgba(45,226,196,.06);border-color:var(--line-hi)}
-.stack{--t:15px;--g:3px;display:grid;grid-template-rows:repeat(var(--rows),var(--t));grid-auto-columns:var(--t);justify-content:start;gap:var(--g);padding-bottom:8px;border-bottom:1px solid var(--line)}
-.tile{position:relative;display:block;width:var(--t);height:var(--t);padding:0;border:0;border-radius:0;background:var(--tk)}
-.tile.bt{background:var(--bt)}
-button.tile:hover{outline:1px solid #fff;outline-offset:1px;z-index:2;filter:brightness(1.2)}
-.hn{margin-top:8px;font:700 20px/1 var(--font-ui);font-variant-numeric:tabular-nums;color:#fff}
-.hn.zero{color:#2d615e}
-.hl{margin-top:3px;color:var(--muted);font-size:10.5px;white-space:nowrap}
-
-
-.to-list{display:flex;flex-direction:column;gap:14px}
-.to-row{padding:10px 12px;background:var(--panel-3);border:1px solid var(--line)}
-.to-row .nm{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.to-row .nm b{font:700 13px/1.2 var(--font-ui);letter-spacing:.04em;text-transform:uppercase;color:var(--text-hi)}
-.score{font:700 22px/1 var(--font-ui);font-variant-numeric:tabular-nums;color:var(--cyan)}
-.bar{position:relative;margin-top:8px;height:14px;background:#020809;border:1px solid var(--line)}
-.bar .fill{display:flex;height:100%;overflow:hidden}
-.bar .fill i{display:block;height:100%}
-.bar .fill .tk{background:linear-gradient(90deg,#14a58f,var(--tk))}
-.bar .fill .bt{background:linear-gradient(90deg,#b87d1e,var(--bt))}
-.bar .tick{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px solid #fff;box-shadow:0 0 6px #fff}
-.meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;color:var(--muted);font-size:11px}
-.meta span{display:inline-flex;align-items:center;gap:6px}
-
-
-.rank{margin:0;padding:0;list-style:none}
-.rank li{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(80px,1.1fr) 58px;align-items:center;gap:12px;padding:7px 4px;border-top:1px solid var(--line-soft)}
-.rank li:first-child{border-top:0}
-.rank li:hover{background:rgba(45,226,196,.04)}
-.rank .no{color:var(--cyan-dim);font:700 13px/1 var(--font-mono);font-variant-numeric:tabular-nums}
-.who{display:flex;flex-direction:column;min-width:0;line-height:1.3}
-.who b{font-weight:700;color:var(--text-hi)}
-.rank .bar{margin-top:0;height:11px}
-.rank .cnt{text-align:right;font:700 17px/1 var(--font-ui);font-variant-numeric:tabular-nums;color:var(--cyan)}
-.kbtn{display:inline-flex;flex-direction:column;align-items:flex-start;padding:0;border:0;background:none;text-align:left;line-height:1.3;min-width:0}
-.kbtn b{font-weight:700;color:var(--text-hi)}
-.kbtn:hover b{color:var(--cyan);text-decoration:underline}
-
-
-.ns-search{width:min(300px,100%);height:32px;padding:0 10px;border:1px solid var(--line-hi);border-radius:0;background:var(--panel-3);color:var(--text-hi);font:inherit;font-size:11.5px;outline:none}
-.ns-search:focus{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan) inset}
-.ns-search::placeholder{color:var(--muted)}
-.tablewrap{overflow-x:auto}
-.ns-t{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}
-.cK{width:178px}.cL{width:92px}.cD{width:176px}.cT{width:64px}.cB{width:64px}.cH{width:304px}.cQ{width:64px}.cQ2{width:70px}
-.ns-t th{position:sticky;top:0;z-index:3;padding:9px 8px;background:#061719;border-bottom:1px solid var(--line);color:var(--cyan-dim);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-align:center;white-space:nowrap}
-.ns-t th.l,.ns-t td.l{text-align:left}
-.ns-t th.q{color:var(--muted)}
-.ns-t td{padding:6px 8px;border-bottom:1px solid var(--line-soft);text-align:center;vertical-align:middle}
-.ns-t tr.ktv:hover td{background:rgba(45,226,196,.05)}
-.ns-t tr.tot td{padding-top:11px;padding-bottom:11px;background:rgba(45,226,196,.1);border-top:1px solid var(--cyan);border-bottom:1px solid var(--cyan);color:#fff;font-weight:700;font-size:18px}
-.ns-t tr.tot td.l:first-child{font:700 18px/1.1 var(--font-ui);letter-spacing:.06em;color:var(--cyan)}
-.ns-t tr.tot td.lc{font:700 20px/1.1 var(--font-ui)}
-.ns-t tr.tot td.nn{font-size:22px;color:var(--cyan)}
-.ns-t tr.tot td.qn{font-size:20px;color:var(--text-hi)}
-.ns-t tr.tot .sc b{min-width:56px;font-size:22px;color:var(--cyan)}
-.ns-t tr.tot .sc .bar{height:14px}
-.ns-t tr.tot .rib span{height:26px;font-size:13px;line-height:26px}
-.ns-t tr.tg td{padding-top:8px;padding-bottom:8px;background:rgba(45,226,196,.04);border-bottom:1px solid var(--line);font-weight:700;color:var(--text-hi)}
-.tog{display:flex;align-items:center;gap:7px;padding:0;border:0;background:none;font:700 12.5px/1.2 var(--font-ui);letter-spacing:.03em;text-transform:uppercase;color:var(--cyan);text-align:left;white-space:nowrap}
-.tog svg{width:13px;height:13px;flex:none;color:var(--cyan);transition:transform .15s}
-.tog[aria-expanded="true"] svg{transform:rotate(90deg)}
-.tog small{color:var(--muted);font:500 10.5px/1 var(--font-mono);text-transform:none}
-.pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;white-space:nowrap}
-.pill::before{content:"";width:6px;height:6px;background:currentColor}
-.pill.on{color:var(--on)}.pill.off{color:var(--muted)}.dim{color:#2f6360;white-space:nowrap}
-.sc{display:flex;align-items:center;gap:8px}.sc .bar{flex:1;min-width:58px;margin-top:0;height:9px}.sc b{min-width:42px;text-align:right;font:700 15px/1 var(--font-ui);color:var(--text-hi)}
-.nn{font:700 15px/1 var(--font-ui);color:var(--text-hi)}
-.rib{--rc:20px;display:grid;grid-template-columns:repeat(13,var(--rc));gap:2px}
-.rib span{height:19px;border-radius:0;background:var(--panel-3);border:1px solid rgba(15,75,79,.4);font:700 11px/17px var(--font-mono);text-align:center;color:var(--muted)}
-.rib span.tk{background:var(--tk);border-color:var(--tk);color:#031214}
-.rib span.bt{background:var(--bt);border-color:var(--bt);color:#1f1302}
-.rib span.mix{background:linear-gradient(135deg,var(--tk) 50%,var(--bt) 50%);border-color:var(--cyan);color:#031214}
-.rib.head span{height:auto;background:none;border:0;color:var(--muted);font:600 10px/1.2 var(--font-mono)}
-.offtag{display:none;margin-left:6px;color:var(--muted);font-size:10.5px}
-.ns-t .kbtn{flex-direction:row;align-items:center;gap:6px;line-height:1.2}
-.ns-t td.g,.ns-t th.g{border-left:1px solid var(--line)}
-.ns-t td.qn{color:var(--text);font:600 14px/1 var(--font-ui)}
-.empty{margin:20px 0 6px;text-align:center;color:var(--muted)}
-
-
-.scrim{position:fixed;z-index:40;inset:0;background:rgba(1,6,7,.82);opacity:0;pointer-events:none;transition:opacity .18s}
-.scrim.on{opacity:1;pointer-events:auto}
-.drawer{position:fixed;z-index:41;top:0;right:0;bottom:0;display:flex;flex-direction:column;width:min(460px,100vw);background:linear-gradient(180deg,var(--panel),var(--panel-2));border-left:1px solid var(--cyan);box-shadow:-12px 0 36px rgba(0,0,0,.75);transform:translateX(100%);visibility:hidden;transition:transform .2s ease,visibility 0s linear .2s}
-.drawer.on{transform:none;visibility:visible;transition:transform .2s ease,visibility 0s}
-.dr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px 14px;border-bottom:1px solid var(--line);background:rgba(45,226,196,.05)}
-.dr-head h2{margin:0;font:700 22px/1.1 var(--font-ui);letter-spacing:.04em;color:var(--cyan);text-transform:uppercase}
-.dr-head p{margin:5px 0 0;color:var(--muted);font-size:11.5px}
-.dr-body{flex:1;overflow:auto;padding:8px 20px 28px}
-.dr-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 6px}
-.dr-sum div{padding:10px 8px;background:var(--panel-3);border:1px solid var(--line);text-align:center}
-.dr-sum b{display:block;font:700 22px/1.1 var(--font-ui);color:#fff}
-.dr-sum span{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.05em}
-.dr-body h3{margin:20px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--line);font:700 11.5px/1.2 var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--cyan)}
-.dr-body h3.q{color:var(--bt)}
-.ln{display:grid;grid-template-columns:52px 96px minmax(0,1fr);gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line-soft);font-size:11.5px}
-.ln.q{grid-template-columns:minmax(0,1fr) auto;color:var(--text)}
-.ln .ty{display:inline-flex;align-items:center;gap:6px}
-.ln .t{color:var(--cyan-dim);font-variant-numeric:tabular-nums}
-.emp{margin:8px 0;color:var(--muted);font-size:11.5px}
-#ns-tip{position:fixed;z-index:50;max-width:270px;padding:8px 11px;border:1px solid var(--cyan);background:#030e10;box-shadow:0 6px 20px rgba(0,0,0,.75);color:var(--text);font-size:11px;line-height:1.45;pointer-events:none}
-#ns-tip b{display:block;font:700 12px/1.2 var(--font-ui);color:var(--cyan);letter-spacing:.03em;margin-bottom:2px}
-#ns-tip span{display:block;color:var(--text)}
-footer{margin-top:8px;padding-top:14px;border-top:1px solid var(--line);text-align:center;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-
-
-@media (max-width:1200px){.ns-row{grid-template-columns:minmax(0,1fr)}.rib{--rc:17px}.cH{width:266px}}
-@media (max-width:1060px){.hrs,.ns-t td.hrs,.ns-t th.hrs,col.hrs{display:none}}
-@media (max-width:900px){
-  .ns{padding:14px 12px 44px}.ns-row.two{grid-template-columns:minmax(0,1fr)}
-  .eq,.eq4{grid-template-columns:repeat(2,minmax(0,1fr))}.term.res{grid-column:1/-1}
-  .term .val{font-size:34px}.term.res .val{font-size:44px}
-  .ns-t th.q,.ns-t td.qn,col.q{display:none}.cK{width:auto}.cD{width:124px}.cT,.cB{width:48px}.ht,.tog small{display:none}
-}
-@media (max-width:700px){.cL,.ns-t th.lc,.ns-t td.lc{display:none}.offtag{display:inline}.sc .bar{min-width:36px}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>Năng suất lao động TIN TQG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com/">
+  <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #030b0c; --bg-grid: rgba(45,226,196,.055);
+      --panel: #07191c; --panel-2: #051214; --panel-3: #030c0e;
+      --line: #0f4b4f; --line-hi: #1b8a86; --line-soft: rgba(15,75,79,.55);
+      --cyan: #2de2c4; --cyan-dim: #1a8f7c;
+      --text: #c4eee6; --text-hi: #e9fcf8; --muted: #5b9690;
+      --tk: #2de2c4; --bt: #f2b84b; --on: #35e08f; --err: #ff5c63;
+      --font-ui: "Chakra Petch", "JetBrains Mono", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { min-height: 100%; margin: 0; }
+    body {
+      background-color: var(--bg);
+      background-image: linear-gradient(var(--bg-grid) 1px, transparent 1px), linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+      background-size: 36px 36px;
+      color: var(--text); font-family: var(--font-mono); font-size: 12.5px; line-height: 1.5;
+    }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+    .ns { max-width: 1440px; margin: 0 auto; padding: 18px 20px 56px; display: flex; flex-direction: column; gap: 16px; }
+    .ns-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; padding: 4px 0 14px; border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-ico { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--line-hi); background: rgba(45,226,196,.08); color: var(--cyan); }
+    .brand-ico svg { width: 18px; height: 18px; }
+    .ns-head h1 { margin: 0; font: 700 19px/1.15 var(--font-ui); color: var(--cyan); text-transform: uppercase; }
+    .ns-tools { display: flex; align-items: center; gap: 10px; font-size: 11px; }
+    .sys-chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid var(--line); background: var(--panel-2); color: var(--muted); text-transform: uppercase; }
+    .pulse-dot { width: 7px; height: 7px; background: var(--on); }
+    .icon-btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 1px solid var(--line-hi); background: rgba(45,226,196,.07); color: var(--cyan); font: 700 10.5px/1 var(--font-ui); text-transform: uppercase; }
+    .banner.err { padding: 10px 14px; border-left: 3px solid var(--err); background: rgba(255,92,99,.09); color: var(--err); font-size: 11.5px; }
+    .panel { background: linear-gradient(180deg, var(--panel), var(--panel-2)); border: 1px solid var(--line); min-width: 0; }
+    .ph { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: rgba(45,226,196,.04); }
+    .ph-left { display: flex; align-items: center; gap: 10px; }
+    .ph .tag { font-size: 10px; font-weight: 700; color: var(--cyan-dim); }
+    .ph h2 { margin: 0; font: 700 12.5px/1.2 var(--font-ui); text-transform: uppercase; color: #fff; }
+    .pb { padding: 14px; }
+    .eq { display: grid; grid-template-columns: minmax(220px, 1.25fr) repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .term { padding: 12px 14px; background: var(--panel-3); border: 1px solid var(--line); }
+    .term .lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .term .val { display: block; margin-top: 6px; font: 700 38px/1 var(--font-ui); color: #fff; }
+    .term.res { border-color: var(--cyan); }
+    .term.res .val { color: var(--cyan); }
+    .sw { display: inline-block; width: 9px; height: 9px; }
+    .sw.tk { background: var(--tk); }
+    .sw.bt { background: var(--bt); }
+    .tablewrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--line-soft); text-align: center; white-space: nowrap; }
+    th.l, td.l { text-align: left; }
+    th { background: #061719; color: var(--cyan-dim); font-size: 10px; text-transform: uppercase; }
+    tr.tot td { background: rgba(45,226,196,.1); color: #fff; font-weight: 700; border-top: 1px solid var(--cyan); border-bottom: 1px solid var(--cyan); }
+    tr.tg td { background: rgba(45,226,196,.04); font-weight: 700; color: var(--cyan); }
+    .ns-search { width: min(300px, 100%); height: 32px; padding: 0 10px; border: 1px solid var(--line-hi); background: var(--panel-3); color: var(--text-hi); }
+  </style>
 </head>
 <body>
-<div class="ns" id="ns-root">
-  <header class="ns-head" id="ns-head">
-    <div class="brand">
-      <div class="brand-ico" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg>
-      </div>
-      <div>
-        <h1>Năng suất lao động TIN TQG</h1>
-        <p class="brand-sub"></p>
-      </div>
-    </div>
-    <div class="ns-tools">
-      <div class="sys-chip"><span class="pulse-dot"></span><span id="ns-stamp">ĐANG KHỞI TẠO...</span></div>
-      <button class="icon-btn" id="ns-reload" type="button" title="Xóa cache và tải lại dữ liệu">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 10a6.5 6.5 0 1 1-2-4.7"/><path d="M16.5 3.5v3.3h-3.3"/></svg>
-        <span>SYNC</span>
-      </button>
-    </div>
-  </header>
-
-
-  <div class="banner err" id="ns-err" role="alert" hidden></div>
-
-
-  <section class="panel" id="ns-hero">
-    <div class="ph"><div class="ph-left"><span class="tag">[01]</span><h2>TỔNG QUAN</h2></div></div>
-    <div class="pb">
-      <div class="eq">
-        <div class="term res"><span class="lbl">ĐIỂM NSLĐ TOÀN ĐỘI</span><span class="val" data-k="diem">–</span></div>
-        <div class="term"><span class="lbl"><i class="sw tk"></i>Triển khai hoàn tất</span><span class="val" data-k="ht_tk">–</span><span class="sub"></span></div>
-        <div class="term"><span class="lbl"><i class="sw tk"></i>Triển khai mới hoàn tất</span><span class="val" data-k="tk_moi">–</span><span class="sub"></span></div>
-        <div class="term"><span class="lbl"><i class="sw bt"></i>Bảo trì hoàn tất</span><span class="val" data-k="ht_bt">–</span><span class="sub"></span></div>
-        <div class="term"><span class="lbl">KTV đi làm</span><span class="val" data-k="diem_danh">–</span><span class="sub"></span></div>
-      </div>
-      <p class="ns-ton-line" id="ns-ton-line" hidden></p>
-    </div>
-  </section>
-
-
-  <section class="panel" id="card-ton">
-    <div class="ph"><div class="ph-left"><span class="tag">[02]</span><h2 id="h-ton">Tồn chưa làm theo tổ</h2></div><p class="cap" id="ton-note"></p></div>
-    <div class="pb"><div class="eq4" id="ch-ton"></div></div>
-  </section>
-
-
-  <section class="ns-row">
-    <div class="panel" id="card-hours">
-      <div class="ph">
-        <div class="ph-left"><span class="tag">[03]</span><h2>Hoàn tất theo khung giờ</h2></div>
-        <div class="legend"><span><i class="sw tk"></i>Triển khai</span><span><i class="sw bt"></i>Bảo trì</span></div>
-      </div>
-      <div class="pb">
-        <p class="cap" id="hours-peak" style="margin-bottom:8px;color:var(--cyan)"></p>
-        <div class="hours" id="ch-hours"></div>
-      </div>
-    </div>
-    <div class="panel" id="card-diem">
-      <div class="ph">
-        <div class="ph-left"><span class="tag">[04]</span><h2>Điểm NSLĐ theo tổ</h2></div>
-        <div class="legend"><span><i class="sw tk"></i>TK</span><span><i class="sw bt"></i>BT</span><span><i class="tick-k"></i><span id="ref-lbl">TIN TQG</span></span></div>
-      </div>
-      <div class="pb"><div class="to-list" id="ch-diem"></div></div>
-    </div>
-  </section>
-
-
-  <section class="ns-row two" id="top10">
-    <div class="panel" id="card-cao"><div class="ph"><div class="ph-left"><span class="tag">[05]</span><h2>Top 10 NSLĐ cao nhất</h2></div></div><div class="pb"><ol class="rank" id="rk-cao"></ol></div></div>
-    <div class="panel" id="card-thap"><div class="ph"><div class="ph-left"><span class="tag">[06]</span><h2>Top 10 NSLĐ thấp nhất</h2></div></div><div class="pb"><ol class="rank" id="rk-thap"></ol></div></div>
-  </section>
-
-
-  <section class="panel" id="card-table">
-    <div class="ph">
-      <div class="ph-left"><span class="tag">[07]</span><h2 id="h-table">Chi tiết theo KTV</h2></div>
-      <input class="ns-search" id="ns-search" type="search" placeholder="Lọc tài khoản, tên hoặc block (Phím /)..." autocomplete="off">
-    </div>
-    <div class="tablewrap">
-      <table class="ns-t" id="ns-table">
-        <colgroup><col class="cK"><col class="cL"><col class="cD"><col class="cT"><col class="cB"><col class="cH hrs"><col class="cQ q"><col class="cQ q"><col class="cQ2 q"></colgroup>
-        <thead>
-          <tr>
-            <th class="l">KTV</th><th class="lc">Lịch trực</th><th class="l">Điểm NSLĐ</th>
-            <th><i class="sw tk"></i> <span class="ht">HT </span>TK</th><th><i class="sw bt"></i> <span class="ht">HT </span>BT</th>
-            <th class="l hrs"><div class="rib head"><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18+</span></div></th>
-            <th class="q g">Tồn TK</th><th class="q">Tồn BT</th><th class="q">Tổng tồn</th>
-          </tr>
-        </thead>
-        <tbody id="ns-tb"></tbody>
-      </table>
-    </div>
-    <p class="empty" id="ns-empty" hidden>Không có KTV nào khớp từ khóa.</p>
-  </section>
-  <footer>TIN TQG // NSLĐ</footer>
-</div>
-
-
-<div class="scrim" id="scrim"></div>
-<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-title" aria-hidden="true">
-  <div class="dr-head">
-    <div><h2 id="dr-title"></h2><p id="dr-sub"></p></div>
-    <button class="icon-btn" id="dr-close" type="button"><span>ESC</span></button>
-  </div>
-  <div class="dr-body" id="dr-body"></div>
-</aside>
-<div id="ns-tip" role="tooltip" hidden></div>
-
-
-<script>
-(function () {
-'use strict';
-var CONFIG = { refreshMs: 5 * 60 * 1000, diemTK: 2, diemBT: 1 };
-var NHAN_SU_CSV = `tai_khoan,to,block,ma_nv
-TQGTI.HUYNHNX,Tạ Thanh Long,Xa Son Duong-001,221747
-TQGTI.CONGND4,Tạ Thanh Long,Xa Son Duong-001,186538
-TQGTI.HANHPB,Tạ Thanh Long,Xa Son Duong-001,367818
-TQGTI.GIANGLV2,Tạ Thanh Long,Xa Son Duong-002,354145
-TQGTI.DUNGNT26,Tạ Thanh Long,Xa Phu Luong-001,254270
-TQGTI.BINHLV6,Tạ Thanh Long,Xa Phu Luong-001,352303
-TQGTI.QUANHV1,Tạ Thanh Long,Xa Phu Luong-001,375863
-TQGTI.QUYETNT1,Tạ Thanh Long,Xa Phu Luong-001,203995
-TQGTI.HIEUNV38,Tạ Thanh Long,Xa Dong Tho-001,356619
-TQGTI.NGHIANV6,Tạ Thanh Long,Xa Dong Tho-001,258156
-TQGTI.QUANDM2,Tạ Thanh Long,Phuong An Tuong-001,269169
-TQGTI.CUONGLM8,Tạ Thanh Long,Phuong An Tuong-001,219304
-TQGTI.GIANGVH2,Tạ Thanh Long,Phuong An Tuong-001,208019
-TQGTI.CAONB,Tạ Thanh Long,Xa Nhu Khe-001,372420
-TQGTI.KHANHLQ1,Tạ Thanh Long,Xa Nhu Khe-001,233180
-TQGTI.CONGMT,Tạ Thanh Long,Xa Son Thuy-001,390347
-TQGTI.THANHNV8,Vũ Minh Nghĩa,Phuong Minh Xuan-001,103146
-TQGTI.CUHA,Vũ Minh Nghĩa,Phuong Minh Xuan-001,79766
-TQGTI.TUANQD,Vũ Minh Nghĩa,Phuong Minh Xuan-001,194826
-TQGTI.DANGNV,Vũ Minh Nghĩa,Phuong Minh Xuan-001,81721
-TQGTI.NAMVD2,Vũ Minh Nghĩa,Phuong Minh Xuan-001,356618
-TQGTI.THANHNV41,Vũ Minh Nghĩa,Phuong My Lam-001,237536
-TQGTI.ANHPH3,Vũ Minh Nghĩa,Phuong My Lam-001,372417
-TQGTI.BINHTH1,Vũ Minh Nghĩa,Xa Yen Son-001,278240
-TQGTI.TUNGDT4,Vũ Minh Nghĩa,Xa Yen Son-001,98110
-TQGTI.CUONGDD9,Vũ Minh Nghĩa,Xa Yen Son-001,368365
-TQGTI.TOANMH,Vũ Minh Nghĩa,Phuong Minh Xuan-001,389625
-TQGTI.TRUNGNX3,Vũ Minh Nghĩa,Xa Hung Duc-001,337045
-TQGTI.DATNB,Vũ Minh Nghĩa,Phuong My Lam-001,329744
-TQGTI.CUONGLD3,Vũ Minh Nghĩa,,
-TQGTI.CAOTT,Hoàng Hải Hà,Xa Ham Yen-001,348564
-TQGTI.TUANLQ2,Hoàng Hải Hà,Xa Ham Yen-001,274969
-TQGTI.HUNGCV4,Hoàng Hải Hà,Xa Ham Yen-001,352302
-TQGTI.HOANQV,Hoàng Hải Hà,Xa Chiem Hoa-001,368366
-TQGTI.LUCMDC,Hoàng Hải Hà,Xa Ham Yen-001,375862
-TQGTI.HUNGDQ5,Hoàng Hải Hà,Xa Chiem Hoa-001,368364
-TQGTI.TIENVT3,Hoàng Hải Hà,Xa Chiem Hoa-001,371363
-TQGTI.CHIENMM,Hoàng Hải Hà,Xa Chiem Hoa-001,359132`;
-
-
-var $ = function (s, r) { return (r || document).querySelector(s); };
-var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-function add(e, kid) {
-  if (kid == null || kid === false) return;
-  if (Array.isArray(kid)) { kid.forEach(function (k) { add(e, k); }); return; }
-  e.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
-}
-function h(tag, props) {
-  var e = document.createElement(tag);
-  if (props) for (var k in props) {
-    var v = props[k];
-    if (v == null || v === false) continue;
-    if (k === 'class') e.className = v;
-    else e.setAttribute(k, v === true ? '' : v);
-  }
-  for (var i = 2; i < arguments.length; i++) add(e, arguments[i]);
-  return e;
-}
-function put(el, kids) { var f = document.createDocumentFragment(); add(f, kids); el.replaceChildren(f); }
-var pad = function (n) { return String(n).padStart(2, '0'); };
-var fmt2 = function (n) { return n.toFixed(2).replace('.', ','); };
-var fold = function (s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase(); };
-var PFX = /^TQGTI\./i;
-var short = function (a) { return String(a).replace(PFX, ''); };
-
-
-var PLACE = {
-  'xa ham yen': 'Hàm Yên', 'xa chiem hoa': 'Chiêm Hóa', 'phuong minh xuan': 'Minh Xuân', 'phuong my lam': 'Mỹ Lâm',
-  'xa hung duc': 'Hùng Đức', 'xa nhu khe': 'Như Khê', 'xa dong tho': 'Đông Thọ', 'phuong an tuong': 'An Tường',
-  'xa phu luong': 'Phú Lương', 'xa yen son': 'Yên Sơn', 'xa son duong': 'Sơn Dương'
-};
-function blockLabel(b) {
-  b = String(b || '').trim();
-  if (!b) return '';
-  var m = /^(.*?)(-\s*\d+)?$/.exec(b), base = m[1].trim(), suf = (m[2] || '').replace(/\s+/g, '');
-  var p = PLACE[base.toLowerCase()];
-  return (p || base.replace(/^(xa|phuong)\s+/i, '')) + suf;
-}
-
-
-function parseCsv(text) {
-  text = String(text || '').replace(/^\uFEFF/, '');
-  var rows = [], row = [], cell = '', q = false;
-  for (var i = 0; i < text.length; i++) {
-    var c = text[i];
-    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
-    else if (c === '"') q = true;
-    else if (c === ',') { row.push(cell); cell = ''; }
-    else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
-    else if (c !== '\r') cell += c;
-  }
-  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
-  return rows;
-}
-function toObjects(raw, keep) {
-  var head = (raw[0] || []).map(function (x) { return x.trim(); });
-  var idx = keep.map(function (k) { return head.indexOf(k); });
-  return raw.slice(1).filter(function (r) { return (r[idx[0]] || '').trim(); }).map(function (r) {
-    var o = {};
-    keep.forEach(function (k, i) { o[k] = (r[idx[i]] || '').trim(); });
-    return o;
-  });
-}
-
-
-var GIO = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
-var KHUNG = ['6-7h', '7-8h', '8-9h', '9-10h', '10-11h', '11-12h', '12-13h', '13-14h', '14-15h', '15-16h', '16-17h', '17-18h', 'Sau 18h'];
-function parseDT(s) {
-  var m = /^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})[ T](\d{1,2}):(\d{2})/.exec(String(s || '').trim());
-  return m ? { ngay: m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0'), gio: +m[4], phut: +m[5] } : null;
-}
-
-
-function compute(D) {
-  var K = function (s) { return String(s || '').trim().toUpperCase(); };
-  function gom(rows) {
-    var m = {}, none = [];
-    (rows || []).forEach(function (r) { var k = K(r['Nhân sự']); if (k) (m[k] = m[k] || []).push(r); else none.push(r); });
-    return { m: m, none: none };
-  }
-  var tk = gom(D.ton_tk), bt = gom(D.ton_bt);
-
-
-  var all = [];
-  (D.tk_xong || []).forEach(function (r) {
-    var t = parseDT(r['Ngày hoàn tất']), a = K(r['Tổ']);
-    if (t && a) all.push({ loai: 'TK', account: a, ngay: t.ngay, gio: t.gio, phut: t.phut, hd: r['Số hợp đồng'] });
-  });
-  (D.bt_xong || []).forEach(function (r) {
-    var t = parseDT(r['Ngày hoàn thành']), a = K(r['Nhân viên']);
-    if (t && a) all.push({ loai: 'BT', account: a, ngay: t.ngay, gio: t.gio, phut: t.phut, hd: r['Hợp đồng'] });
-  });
-  var ngayMax = all.reduce(function (m, r) { return r.ngay > m ? r.ngay : m; }, '');
-  var hoan = all.filter(function (r) { return r.ngay === ngayMax; });
-  hoan.sort(function (a, b) { return a.gio - b.gio || a.phut - b.phut; });
-
-
-  var xong = {};
-  hoan.forEach(function (r) {
-    var d = (xong[r.account] = xong[r.account] || { tk: 0, bt: 0, h: {}, ca: [] });
-    d[r.loai === 'TK' ? 'tk' : 'bt']++;
-    var s = Math.min(18, Math.max(6, r.gio));
-    d.h[s] = d.h[s] || { tk: 0, bt: 0 };
-    d.h[s][r.loai === 'TK' ? 'tk' : 'bt']++;
-    d.ca.push(r);
-  });
-  var ymd = hoan.length ? hoan[0].ngay.split('-').map(Number) : [0, 0, 0];
-  var ngay = hoan.length ? hoan[0].ngay.split('-').reverse().join('/') : '';
-
-
-  var COT_I = 8, COT_J = 9, tkMoi = 0;
-  (D.tk_moi || []).slice(1).forEach(function (r) {
-    if (fold(String(r[COT_J] || '').trim()) !== 'trien khai moi') return;
-    var dt = parseDT(r[COT_I]);
-    if (dt && dt.ngay === ngayMax) tkMoi++;
-  });
-
-
-  var nm = function (s) { return String(s || '').trim().replace(/^0+/, ''); };
-  var maAcc = {};
-  (D.bt_xong || []).forEach(function (r) { var m = nm(r['Mã nhân viên']), a = K(r['Nhân viên']); if (m && a) maAcc[m] = a; });
-  D.nhan_su.forEach(function (r) { var m = nm(r.ma_nv), a = K(r.tai_khoan); if (m && a && !maAcc[m]) maAcc[m] = a; });
-  var lich = {}, hoTen = {};
-  (D.lich_truc || []).forEach(function (r) {
-    var a = maAcc[nm(r.ma_nv)];
-    if (!a) return;
-    hoTen[a] = String(r.ten || '').trim();
-    var v = K(r['d' + ymd[2]]);
-    if (v && +r.thang === ymd[1] && +r.nam === ymd[0]) lich[a] = v === 'O' ? 'OFF' : 'On';
-  });
-
-
-  function blank(o) {
-    var r = { ma: '', kind: 'ktv', stt: 0, ten: '', to: '', block: '', lich_truc: '', quan_so: 0, diem_danh: 0, ton_tk: 0, ton_bt: 0, ton_tong: 0, ht_tk: 0, ht_bt: 0, diem: null, h: {} };
-    GIO.forEach(function (g) { r.h[g] = { tk: 0, bt: 0 }; });
-    return Object.assign(r, o);
-  }
-  function cong(to, r) {
-    ['quan_so', 'diem_danh', 'ton_tk', 'ton_bt', 'ton_tong', 'ht_tk', 'ht_bt'].forEach(function (f) { to[f] += r[f]; });
-    GIO.forEach(function (g) { to.h[g].tk += r.h[g].tk; to.h[g].bt += r.h[g].bt; });
-  }
-  function chot(r) { r.diem = r.diem_danh > 0 ? (CONFIG.diemTK * r.ht_tk + CONFIG.diemBT * r.ht_bt) / r.diem_danh : null; return r; }
-
-
-  var ds = D.nhan_su.map(function (r) { return { account: K(r.tai_khoan), to: String(r.to || '').trim(), block: String(r.block || '').trim() }; }).filter(function (r) { return r.account; });
-  var trongDs = {};
-  ds.forEach(function (r) { trongDs[r.account] = 1; });
-  var khac = {};
-  Object.keys(tk.m).concat(Object.keys(bt.m), Object.keys(xong)).forEach(function (a) { if (!trongDs[a]) khac[a] = 1; });
-  Object.keys(khac).forEach(function (a) { ds.push({ account: a, to: 'Chưa xếp tổ', block: '' }); });
-  var thuTu = [];
-  ds.forEach(function (r) { if (thuTu.indexOf(r.to) < 0) thuTu.push(r.to); });
-
-
-  var ktvs = [], tos = [], total = blank({ ma: 'tong', kind: 'total', ten: 'TIN TQG' });
-  thuTu.forEach(function (ten) {
-    var doi = blank({ ma: 'to:' + ten, kind: 'to', ten: ten, to: ten });
-    ds.filter(function (r) { return r.to === ten; }).forEach(function (r, i) {
-      var x = xong[r.account] || { tk: 0, bt: 0, h: {}, ca: [] };
-      var lt = lich[r.account] || '';
-      var k = blank({
-        ma: r.account, kind: 'ktv', stt: i + 1, ten: r.account, to: ten, block: r.block, lich_truc: lt,
-        quan_so: trongDs[r.account] ? 1 : 0, diem_danh: (lt === 'On' || (lt === '' && x.tk + x.bt > 0)) ? 1 : 0,
-        ton_tk: (tk.m[r.account] || []).length, ton_bt: (bt.m[r.account] || []).length, ht_tk: x.tk, ht_bt: x.bt
-      });
-      k.ton_tong = k.ton_tk + k.ton_bt;
-      GIO.forEach(function (g) { if (x.h[g]) k.h[g] = { tk: x.h[g].tk, bt: x.h[g].bt }; });
-      ktvs.push(chot(k));
-      cong(doi, k);
-    });
-    tos.push(chot(doi));
-    cong(total, doi);
-  });
-  chot(total);
-  total.tk_moi = tkMoi;
-  total.chua_pc_tk = tk.none.length; total.chua_pc_bt = bt.none.length;
-
-
-  var buckets = KHUNG.map(function (kh) { return { khung: kh, tk: [], bt: [] }; });
-  hoan.forEach(function (c) { buckets[Math.min(18, Math.max(6, c.gio)) - 6][c.loai === 'TK' ? 'tk' : 'bt'].push(c); });
-
-
-  return { ngay: ngay, ymd: ymd, ktvs: ktvs, tos: tos, total: total, buckets: buckets, xong: xong, tonTk: tk.m, tonBt: bt.m, hoTen: hoTen };
-}
-
-
-var S = { m: null, q: '', closed: {}, errs: [], fromCache: false, syncedAt: '', opener: null };
-function setText(sel, v) { $$(sel).forEach(function (e) { e.textContent = v; }); }
-function scoreParts(r) { return r.diem_danh > 0 ? { tk: r.ht_tk * CONFIG.diemTK / r.diem_danh, bt: r.ht_bt * CONFIG.diemBT / r.diem_danh } : { tk: 0, bt: 0 }; }
-function barEl(p, max, ref) {
-  var w = function (v) { return Math.max(0, Math.min(100, 100 * v / max)) + '%'; };
-  var fill = h('div', { class: 'fill' }, h('i', { class: 'tk', style: 'width:' + w(p.tk) }), h('i', { class: 'bt', style: 'width:' + w(p.bt) }));
-  return h('div', { class: 'bar' }, fill, ref != null ? h('i', { class: 'tick', style: 'left:' + w(ref) }) : null);
-}
-function tipFor(r) {
-  return [short(r.ten) || r.ten, r.diem == null ? 'Trạng thái: OFF / Chưa có điểm' : 'Điểm NSLĐ: ' + fmt2(r.diem), 'Triển khai: ' + r.ht_tk + ' | Bảo trì: ' + r.ht_bt].join('|');
-}
-var dd = function (r) { return r.quan_so ? r.diem_danh + '/' + r.quan_so : String(r.diem_danh); };
-
-
-function renderHero(m) {
-  var t = m.total;
-  setText('[data-k="ht_tk"]', t.ht_tk);
-  setText('[data-k="tk_moi"]', t.tk_moi);
-  setText('[data-k="ht_bt"]', t.ht_bt);
-  setText('[data-k="diem_danh"]', t.diem_danh);
-  setText('[data-k="diem"]', t.diem == null ? '–' : fmt2(t.diem));
-  var line = $('#ns-ton-line');
-  line.hidden = false;
-  put(line, [' ', h('i', { class: 'sw tk' }), 'Triển khai: ', h('b', null, t.ton_tk), ' · ', h('i', { class: 'sw bt' }), 'Bảo trì: ', h('b', null, t.ton_bt), ' // CHƯA PHÂN CÔNG: ', h('b', null, t.chua_pc_tk), ' TK, ', h('b', null, t.chua_pc_bt), ' BT']);
-}
-
-
-function renderHours(m) {
-  var B = m.buckets, tot = function (b) { return b.tk.length + b.bt.length; };
-  var max = Math.max(1, Math.max.apply(null, B.map(tot)));
-  var rows = Math.max(8, Math.min(24, Math.ceil(max / 2)));
-  var peak = 0;
-  B.forEach(function (b, i) { if (tot(b) > tot(B[peak])) peak = i; });
-  put($('#ch-hours'), B.map(function (b, i) {
-    var list = b.bt.concat(b.tk), stack = h('div', { class: 'stack' });
-    stack.style.setProperty('--rows', rows);
-    list.forEach(function (c, k) {
-      var kind = c.loai === 'TK' ? 'Triển khai' : 'Bảo trì', hh = pad(c.gio) + ':' + pad(c.phut);
-      var t = h('button', { class: 'tile ' + (c.loai === 'TK' ? 'tk' : 'bt'), type: 'button', 'data-acc': c.account, 'data-tip': [c.hd, short(c.account), hh + ' · ' + kind].join('|') });
-      t.style.gridRow = String(rows - (k % rows));
-      t.style.gridColumn = String(Math.floor(k / rows) + 1);
-      stack.appendChild(t);
-    });
-    var n = list.length;
-    return h('div', { class: 'hb' + (n && i === peak ? ' peak' : '') }, stack, h('div', { class: 'hn' + (n ? '' : ' zero') }, n), h('div', { class: 'hl' }, b.khung));
-  }));
-  var pk = B[peak];
-  $('#hours-peak').textContent = tot(pk) ? 'PEAK WINDOW [' + pk.khung + ']: ' + tot(pk) + ' CA (' + pk.tk.length + ' TRIỂN KHAI, ' + pk.bt.length + ' BẢO TRÌ)' : 'CHƯA CÓ DỮ LIỆU HOÀN TẤT';
-}
-
-
-function renderTo(m) {
-  var tos = m.tos, t = m.total;
-  var max = Math.max(0.01, t.diem || 0, Math.max.apply(null, tos.map(function (r) { return r.diem || 0; }))) * 1.06;
-  $('#ref-lbl').textContent = 'TIN TQG ' + (t.diem == null ? '–' : fmt2(t.diem));
-  put($('#ch-diem'), tos.map(function (r) {
-    return h('div', { class: 'to-row', 'data-tip': tipFor(r) },
-      h('div', { class: 'nm' }, h('b', null, r.ten), h('span', { class: 'score' }, r.diem == null ? '–' : fmt2(r.diem))),
-      barEl(scoreParts(r), max, t.diem),
-      h('div', { class: 'meta' }, h('span', null, h('i', { class: 'sw tk' }), r.ht_tk + ' TRIỂN KHAI'), h('span', null, h('i', { class: 'sw bt' }), r.ht_bt + ' BẢO TRÌ'), h('span', null, dd(r) + ' KTV ĐI LÀM')));
-  }));
-}
-
-
-function renderTop(m) {
-  var ktv = m.ktvs.filter(function (r) { return r.diem != null; });
-  var by = function (a, b) { return a.ten < b.ten ? -1 : a.ten > b.ten ? 1 : 0; };
-  var hi = ktv.slice().sort(function (a, b) { return b.diem - a.diem || by(a, b); }).slice(0, 10);
-  var lo = ktv.slice().sort(function (a, b) { return a.diem - b.diem || by(a, b); }).slice(0, 10);
-  var max = Math.max(0.01, Math.max.apply(null, ktv.map(function (r) { return r.diem; }))) * 1.04;
-  [['#rk-cao', hi], ['#rk-thap', lo]].forEach(function (p) {
-    var ol = $(p[0]);
-    if (!p[1].length) { put(ol, [h('li', null, h('span'), h('span', { class: 'who' }, 'Chưa có KTV nào đi làm'))]); return; }
-    put(ol, p[1].map(function (r, i) {
-      return h('li', { 'data-tip': tipFor(r) }, h('span', { class: 'no' }, '#' + pad(i + 1)), h('div', { class: 'who' }, h('button', { class: 'kbtn', type: 'button', 'data-acc': r.ma }, h('b', null, short(r.ma)))), barEl(scoreParts(r), max, null), h('b', { class: 'cnt' }, fmt2(r.diem)));
-    }));
-  });
-}
-
-
-var CHEV = function () {
-  var ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
-  s.setAttribute('viewBox', '0 0 14 14'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor');
-  s.setAttribute('stroke-width', '2'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round');
-  p.setAttribute('d', 'M5 2.5 9.5 7 5 11.5'); s.appendChild(p);
-  return s;
-};
-function ribbon(r, acc) {
-  return h('div', { class: 'rib' }, GIO.map(function (g, i) {
-    var c = r.h[g], n = c.tk + c.bt;
-    var cls = n ? (c.tk && c.bt ? 'mix' : (c.tk ? 'tk' : 'bt')) : '';
-    var sp = h('span', { class: cls }, n || '');
-    if (n) sp.setAttribute('data-tip', [short(r.ten || acc), KHUNG[i], 'Triển khai: ' + c.tk + ' | Bảo trì: ' + c.bt].join('|'));
-    return sp;
-  }));
-}
-function rowCells(r, kind) {
-  var isK = kind === 'ktv', max = r._max;
-  var diem = r.diem == null ? h('td', { class: 'l' }, h('span', { class: 'dim' }, isK && r.lich_truc === 'OFF' ? 'OFF' : '–')) : h('td', { class: 'l' }, h('div', { class: 'sc' }, barEl(scoreParts(r), max, null), h('b', null, fmt2(r.diem))));
-  var z = function (n) { return h('td', { class: 'nn' }, n ? n : h('span', { class: 'dim' }, '0')); };
-  var q = function (n, cls) { return h('td', { class: 'qn ' + (cls || '') }, n ? n : h('span', { class: 'dim' }, '0')); };
-  return { diem: diem, z: z, q: q };
-}
-function renderTable(m) {
-  var tb = $('#ns-tb'), kids = [], q = fold(S.q.trim());
-  var maxK = Math.max(0.01, Math.max.apply(null, m.ktvs.map(function (r) { return r.diem || 0; })), m.total.diem || 0) * 1.04;
-  var any = false;
-  m.ktvs.concat(m.tos, [m.total]).forEach(function (r) { r._max = maxK; });
-  function lichCell(r) {
-    if (r.lich_truc === 'On') return h('td', { class: 'lc' }, h('span', { class: 'pill on' }, 'ONLINE'));
-    if (r.lich_truc === 'OFF') return h('td', { class: 'lc' }, h('span', { class: 'pill off' }, 'OFF'));
-    return h('td', { class: 'lc' }, h('span', { class: 'dim' }, 'N/A'));
-  }
-  var T = m.total, tc = rowCells(T, 'total');
-  kids.push(h('tr', { class: 'tot' }, h('td', { class: 'l' }, 'TIN TQG'), h('td', { class: 'lc' }, dd(T)), tc.diem, h('td', { class: 'nn' }, T.ht_tk), h('td', { class: 'nn' }, T.ht_bt), h('td', { class: 'l hrs' }, ribbon(T, 'TIN TQG')), tc.q(T.ton_tk, 'g'), tc.q(T.ton_bt), tc.q(T.ton_tong)));
-  m.tos.forEach(function (to) {
-    var list = m.ktvs.filter(function (r) { return r.to === to.ten; }).filter(function (r) {
-      return !q || fold(r.ten + ' ' + r.block + ' ' + blockLabel(r.block) + ' ' + r.to + ' ' + (m.hoTen[r.ma] || '')).indexOf(q) > -1;
-    });
-    if (q && !list.length) return;
-    any = any || list.length > 0;
-    var open = q ? true : !S.closed[to.ten], gc = rowCells(to, 'to');
-    kids.push(h('tr', { class: 'tg' }, h('td', { class: 'l' }, h('button', { class: 'tog', type: 'button', 'data-to': to.ten, 'aria-expanded': String(open) }, CHEV(), to.ten, h('small', null, '[' + to.quan_so + ']'))), h('td', { class: 'lc' }, dd(to)), gc.diem, h('td', { class: 'nn' }, to.ht_tk), h('td', { class: 'nn' }, to.ht_bt), h('td', { class: 'l hrs' }, ribbon(to, to.ten)), gc.q(to.ton_tk, 'g'), gc.q(to.ton_bt), gc.q(to.ton_tong)));
-    if (!open) return;
-    list.forEach(function (r) {
-      var c = rowCells(r, 'ktv');
-      kids.push(h('tr', { class: 'ktv' }, h('td', { class: 'l' }, h('button', { class: 'kbtn', type: 'button', 'data-acc': r.ma }, h('b', null, short(r.ma)), r.lich_truc === 'OFF' ? h('i', { class: 'offtag' }, 'OFF') : null)), lichCell(r), c.diem, c.z(r.ht_tk), c.z(r.ht_bt), h('td', { class: 'l hrs' }, ribbon(r, r.ma)), c.q(r.ton_tk, 'g'), c.q(r.ton_bt), c.q(r.ton_tong)));
-    });
-  });
-  put(tb, kids);
-  $('#ns-empty').hidden = !q || any;
-}
-function renderTon(m) {
-  var tos = m.tos, t = m.total;
-  $('#ton-note').textContent = 'Đã phân công: ' + t.ton_tk + ' TK, ' + t.ton_bt + ' BT // CHƯA PC: ' + t.chua_pc_tk + ' TK, ' + t.chua_pc_bt + ' BT';
-  put($('#ch-ton'), tos.map(function (r) {
-    return h('div', { class: 'term' }, h('span', { class: 'lbl' }, r.ten), h('span', { class: 'val' }, r.ton_tong), h('span', { class: 'sub' }, h('span', null, h('i', { class: 'sw tk' }), r.ton_tk + ' TK'), h('span', null, h('i', { class: 'sw bt' }), r.ton_bt + ' BT')));
-  }));
-}
-function renderAll() { if (!S.m) return; renderHero(S.m); renderHours(S.m); renderTo(S.m); renderTop(S.m); renderTable(S.m); renderTon(S.m); }
-
-
-function openKtv(acc, opener) {
-  var m = S.m, r = m && m.ktvs.filter(function (x) { return x.ma === acc; })[0];
-  if (!r) return;
-  S.opener = opener || document.activeElement;
-  var x = m.xong[acc] || { ca: [] };
-  $('#dr-title').textContent = short(acc);
-  $('#dr-sub').textContent = [m.hoTen[acc], r.to, blockLabel(r.block)].filter(Boolean).join(' // ');
-  var sum = h('div', { class: 'dr-sum' }, h('div', null, h('b', { style: 'color:var(--cyan)' }, r.diem == null ? '–' : fmt2(r.diem)), h('span', null, 'Điểm NSLĐ')), h('div', null, h('b', { style: 'color:var(--tk)' }, r.ht_tk), h('span', null, 'Triển khai')), h('div', null, h('b', { style: 'color:var(--bt)' }, r.ht_bt), h('span', null, 'Bảo trì')), h('div', null, h('b', null, r.lich_truc || '–'), h('span', null, 'Lịch trực')));
-  var ca = x.ca.length ? x.ca.map(function (c) { return h('div', { class: 'ln' }, h('span', { class: 't' }, '[' + pad(c.gio) + ':' + pad(c.phut) + ']'), h('span', { class: 'ty' }, h('i', { class: 'sw ' + (c.loai === 'TK' ? 'tk' : 'bt') }), c.loai === 'TK' ? 'Triển khai' : 'Bảo trì'), h('span', { style: 'color:#fff;font-weight:600' }, c.hd)); }) : [h('p', { class: 'emp' }, 'Chưa hoàn tất ca nào trong ngày.')];
-  var tk = (m.tonTk[acc] || []), bt = (m.tonBt[acc] || []);
-  var tonLines = tk.map(function (o) { return h('div', { class: 'ln q' }, h('span', null, h('i', { class: 'sw tk' }), ' ' + o['Số HĐ'] + ' · ' + (o['Loại triển khai'] || 'Triển khai')), h('span', { style: 'color:var(--muted)' }, o['Tình trạng'])); }).concat(bt.map(function (o) { return h('div', { class: 'ln q' }, h('span', null, h('i', { class: 'sw bt' }), ' ' + o['Số HĐ'] + ' · Bảo trì'), h('span', { style: 'color:var(--muted)' }, o['TTCL'])); }));
-  if (!tonLines.length) tonLines = [h('p', { class: 'emp' }, 'Không còn ca tồn.')];
-  put($('#dr-body'), [sum, h('h3', null, 'Ca hoàn tất trong ngày (' + x.ca.length + ')'), ca, h('h3', { class: 'q' }, 'Tồn chưa làm (' + (tk.length + bt.length) + ')'), tonLines]);
-  $('#dr-body').scrollTop = 0; hideTip();
-  $('#drawer').classList.add('on'); $('#drawer').setAttribute('aria-hidden', 'false'); $('#scrim').classList.add('on');
-  $('#dr-close').focus();
-}
-function closeDrawer() {
-  $('#drawer').classList.remove('on'); $('#drawer').setAttribute('aria-hidden', 'true'); $('#scrim').classList.remove('on');
-  if (S.opener && document.contains(S.opener) && S.opener.focus) S.opener.focus();
-  S.opener = null;
-}
-var drawerOpen = function () { return $('#drawer').classList.contains('on'); };
-
-
-function showTip(el) {
-  var parts = String(el.getAttribute('data-tip') || '').split('|'), tip = $('#ns-tip');
-  if (!parts[0]) return;
-  put(tip, [h('b', null, parts[0])].concat(parts.slice(1).map(function (p) { return h('span', null, p); })));
-  tip.hidden = false;
-  var r = el.getBoundingClientRect(), w = tip.offsetWidth, ht = tip.offsetHeight;
-  tip.style.left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8) + 'px';
-  tip.style.top = (r.top - ht - 8 < 8 ? r.bottom + 8 : r.top - ht - 8) + 'px';
-}
-function hideTip() { $('#ns-tip').hidden = true; }
-
-
-function stamp() {
-  var d = new Date();
-  var ngayStr = (S.m && S.m.ngay) ? ('DATA: ' + S.m.ngay + ' · ') : '';
-  var modeStr = S.fromCache ? 'CACHE · ' : 'LIVE · ';
-  put($('#ns-stamp'), [ngayStr + modeStr + 'SYNCED: ', h('b', null, S.syncedAt || (pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds())))]);
-}
-function showMessages() {
-  var e = $('#ns-err'); e.hidden = !S.errs.length;
-  e.textContent = S.errs.length ? '[ERROR] ' + S.errs.join('; ') : '';
-}
-
-
-function loadAll(forceRefresh) {
-  var btn = $('#ns-reload'); btn.classList.add('spin');
-  google.script.run
-    .withSuccessHandler(function (res) {
-      btn.classList.remove('spin');
-      var D = Object.assign({ nhan_su: toObjects(parseCsv(NHAN_SU_CSV), ['tai_khoan', 'to', 'block', 'ma_nv']) }, (res && res.data) || {});
-      S.errs = (res && res.errs) || [];
-      S.fromCache = Boolean(res && res.fromCache);
-      S.syncedAt = (res && res.syncedAt) || '';
-      S.m = compute(D);
-      showMessages(); stamp(); renderAll();
-    })
-    .withFailureHandler(function (err) {
-      btn.classList.remove('spin');
-      S.errs = [err && err.message ? err.message : String(err)];
-      showMessages();
-    })
-    .getNsldData(Boolean(forceRefresh));
-}
-
-
-document.addEventListener('click', function (e) {
-  var t = e.target;
-  var tog = t.closest('.tog');
-  if (tog) { var k = tog.getAttribute('data-to'); S.closed[k] = !S.closed[k]; renderTable(S.m); return; }
-  var acc = t.closest('[data-acc]');
-  if (acc && !acc.closest('#drawer')) { openKtv(acc.getAttribute('data-acc'), acc); return; }
-  if (t.closest('#dr-close') || t === $('#scrim')) { closeDrawer(); return; }
-  if (t.closest('#ns-reload')) { loadAll(true); }
-});
-$('#ns-search').addEventListener('input', function (e) { S.q = e.target.value; if (S.m) renderTable(S.m); });
-document.addEventListener('mouseover', function (e) { var el = e.target.closest && e.target.closest('[data-tip]'); if (el) showTip(el); });
-document.addEventListener('mouseout', function (e) { if (e.target.closest && e.target.closest('[data-tip]')) hideTip(); });
-document.addEventListener('focusin', function (e) { var el = e.target.closest && e.target.closest('[data-tip]'); if (el) showTip(el); else hideTip(); });
-window.addEventListener('scroll', hideTip, true);
-document.addEventListener('keydown', function (e) {
-  if (e.key === 'Escape') {
-    if (drawerOpen()) closeDrawer();
-    else if (document.activeElement === $('#ns-search') && $('#ns-search').value) { $('#ns-search').value = ''; S.q = ''; if (S.m) renderTable(S.m); }
-  } else if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
-    e.preventDefault(); $('#ns-search').focus();
-  }
-});
-
-
-loadAll(false);
-if (CONFIG.refreshMs > 0) setInterval(function () { loadAll(false); }, CONFIG.refreshMs);
-})();
-</script>
+  <div class="ns">
+    <header class="ns-head">
+      <div class="brand">
+        <div class="brand-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg>
+        </div>
+        <div><h1>Năng suất lao động TIN TQG</h1></div>
+      </div>
+      <div class="ns-tools">
+        <div class="sys-chip"><span class="pulse-dot"></span><span id="ns-stamp">ĐANG KHỞI TẠO...</span></div>
+        <button class="icon-btn" id="ns-reload" type="button"><span>SYNC</span></button>
+      </div>
+    </header>
+
+    <div class="banner err" id="ns-err" role="alert" hidden></div>
+
+    <section class="panel">
+      <div class="ph"><div class="ph-left"><span class="tag">[01]</span><h2>TỔNG QUAN</h2></div></div>
+      <div class="pb">
+        <div class="eq">
+          <div class="term res"><span class="lbl">ĐIỂM NSLĐ TOÀN ĐỘI</span><span class="val" id="k-diem">–</span></div>
+          <div class="term"><span class="lbl"><i class="sw tk"></i>Triển khai hoàn tất</span><span class="val" id="k-tk">–</span></div>
+          <div class="term"><span class="lbl"><i class="sw tk"></i>Triển khai mới hoàn tất</span><span class="val" id="k-tkmoi">–</span></div>
+          <div class="term"><span class="lbl"><i class="sw bt"></i>Bảo trì hoàn tất</span><span class="val" id="k-bt">–</span></div>
+          <div class="term"><span class="lbl">KTV đi làm</span><span class="val" id="k-dd">–</span></div>
+        </div>
+        <p id="ns-ton-line" style="margin-top:10px;color:var(--muted);" hidden></p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph">
+        <div class="ph-left"><span class="tag">[02]</span><h2>Chi tiết theo KTV</h2></div>
+        <input class="ns-search" id="ns-search" type="search" placeholder="Lọc tài khoản, tổ hoặc block...">
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="l">KTV / Tổ</th>
+              <th>Điểm danh</th>
+              <th class="l">Điểm NSLĐ</th>
+              <th>HT TK</th>
+              <th>HT BT</th>
+              <th>Tồn TK</th>
+              <th>Tồn BT</th>
+              <th>Tổng tồn</th>
+            </tr>
+          </thead>
+          <tbody id="ns-tb"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const DATA_API_URL = "";
+    const CONFIG = { diemTK: 2, diemBT: 1 };
+    let state = { data: null, q: '' };
+    const $ = s => document.querySelector(s);
+    const fmt2 = n => Number(n || 0).toFixed(2).replace('.', ',');
+
+    function render(d) {
+      if (!d) return;
+      const tkDone = Number(d.ht_tk || 0);
+      const tkNew = Number(d.tk_moi || 0);
+      const btDone = Number(d.ht_bt || 0);
+      const dd = Number(d.diem_danh || 0);
+      const diem = dd > 0 ? (CONFIG.diemTK * tkDone + CONFIG.diemBT * btDone) / dd : 0;
+
+      $('#k-diem').textContent = dd > 0 ? fmt2(diem) : '–';
+      $('#k-tk').textContent = tkDone;
+      $('#k-tkmoi').textContent = tkNew;
+      $('#k-bt').textContent = btDone;
+      $('#k-dd').textContent = dd;
+
+      const q = state.q.trim().toLowerCase();
+      const rows = (d.items || []).filter(r => !q || JSON.stringify(r).toLowerCase().includes(q));
+      $('#ns-tb').innerHTML = rows.length ? rows.map(r => `
+        <tr>
+          <td class="l"><b>${r.ten || r.ma || ''}</b> <span style="color:var(--muted);">${r.to || ''}</span></td>
+          <td>${r.diem_danh ?? 0}</td>
+          <td class="l"><b>${r.diem != null ? fmt2(r.diem) : '–'}</b></td>
+          <td>${r.ht_tk ?? 0}</td>
+          <td>${r.ht_bt ?? 0}</td>
+          <td>${r.ton_tk ?? 0}</td>
+          <td>${r.ton_bt ?? 0}</td>
+          <td><b>${r.ton_tong ?? 0}</b></td>
+        </tr>
+      `).join('') : '<tr><td colspan="8" style="padding:18px;color:var(--muted);">Chưa có dữ liệu KTV.</td></tr>';
+    }
+
+    function applyRes(res) {
+      const r = res || {};
+      const payload = r.data || r;
+      state.data = payload;
+      $('#ns-stamp').textContent = `${r.fromCache ? 'CACHE' : 'LIVE'} · SYNCED: ${r.syncedAt || new Date().toLocaleTimeString('vi-VN')}`;
+      render(payload);
+    }
+
+    async function loadData(forceRefresh = false) {
+      $('#ns-err').hidden = true;
+      $('#ns-stamp').textContent = 'ĐANG TẢI...';
+
+      if (window.google && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(applyRes)
+          .withFailureHandler(err => {
+            $('#ns-err').hidden = false;
+            $('#ns-err').textContent = '[ERROR] ' + (err && err.message ? err.message : err);
+          })
+          .getNsldData(Boolean(forceRefresh));
+        return;
+      }
+
+      if (!DATA_API_URL) {
+        $('#ns-stamp').textContent = 'CHƯA CẤU HÌNH DATA_API_URL';
+        render({ items: [] });
+        return;
+      }
+
+      try {
+        const sep = DATA_API_URL.includes('?') ? '&' : '?';
+        const resp = await fetch(`${DATA_API_URL}${sep}type=nsld&refresh=${forceRefresh ? 1 : 0}`);
+        applyRes(await resp.json());
+      } catch (e) {
+        $('#ns-err').hidden = false;
+        $('#ns-err').textContent = '[ERROR] ' + e.message;
+      }
+    }
+
+    $('#ns-reload').addEventListener('click', () => loadData(true));
+    $('#ns-search').addEventListener('input', e => { state.q = e.target.value; render(state.data); });
+    window.addEventListener('load', () => { loadData(false); setInterval(() => loadData(false), 300000); });
+  </script>
 </body>
 </html>
