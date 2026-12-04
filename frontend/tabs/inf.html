@@ -3,106 +3,85 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Dashboard INF TQG</title>
+  <title>Hạ tầng INF · FTEL-TQG</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #030b0c; --bg-grid: rgba(45, 226, 196, .055);
-      --panel: #07191c; --panel-2: #051214;
-      --line: #0f4b4f; --line-hi: #1b8a86;
-      --cyan: #2de2c4; --cyan-dim: #1a8f7c;
-      --text: #c4eee6; --muted: #5b9690;
-      --ok: #35e08f; --err: #ff5c63; --warn: #f2b84b;
-      --font-ui: "Chakra Petch", "JetBrains Mono", system-ui, sans-serif;
-      --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
-      color-scheme: dark;
+      --bg: #f1f5f9; --card: #ffffff; --subtle: #f8fafc;
+      --border: #e2e8f0; --border-strong: #cbd5e1;
+      --text: #0f172a; --text-2: #475569; --muted: #64748b;
+      --brand: #0d9488; --brand-soft: #f0fdfa; --brand-border: #99f6e4;
+      --warn: #d97706; --warn-soft: #fffbeb;
+      --radius: 14px; --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
     }
     *, *::before, *::after { box-sizing: border-box; }
-    body {
-      margin: 0; padding: 0 16px 24px;
-      background-color: var(--bg);
-      background-image: linear-gradient(var(--bg-grid) 1px, transparent 1px), linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
-      background-size: 36px 36px;
-      color: var(--text); font-family: var(--font-mono); font-size: 12px; line-height: 1.5;
-    }
-    .wrap { max-width: 1600px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-    .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0 12px; border-bottom: 1px solid var(--line); }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand svg { width: 22px; height: 22px; flex: none; color: var(--cyan); }
-    .brand h1 { margin: 0; font: 700 17px/1.1 var(--font-ui); color: var(--cyan); text-transform: uppercase; }
-    .chip { border: 1px solid var(--line-hi); background: rgba(45,226,196,.06); padding: 7px 12px; font: 700 10.5px/1 var(--font-ui); color: var(--cyan); cursor: pointer; }
-    .status { padding: 6px 12px; border-left: 3px solid var(--cyan); background: rgba(45,226,196,.06); color: var(--cyan); font-size: 10px; font-weight: 700; }
-    .seg { display: inline-flex; border: 1px solid var(--line); background: #030c0e; flex-wrap: wrap; }
-    .seg button { font: 700 10.5px/1 var(--font-ui); border: 0; background: transparent; color: var(--muted); padding: 9px 14px; cursor: pointer; border-right: 1px solid var(--line); text-transform: uppercase; }
-    .seg button[aria-pressed=true] { background: rgba(45,226,196,.16); color: var(--cyan); box-shadow: inset 0 -2px 0 var(--cyan); }
-    .panel { background: linear-gradient(180deg, var(--panel), var(--panel-2)); border: 1px solid var(--line); min-width: 0; }
-    .ph { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: rgba(45,226,196,.04); }
-    .ph h2 { margin: 0; font: 700 12px/1.2 var(--font-ui); text-transform: uppercase; color: #fff; flex: 1; }
-    .pb { padding: 14px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-    @media (max-width: 992px) { .grid-2 { grid-template-columns: 1fr; } }
-    .tw { overflow: auto; max-height: 440px; }
-    table { width: 100%; border-collapse: collapse; min-width: 750px; font-size: 11px; }
-    th, td { padding: 9px 12px; text-align: center; border-bottom: 1px solid rgba(15,75,79,.55); white-space: nowrap; }
-    th:first-child, td:first-child, th.l, td.l { text-align: left; }
-    thead th { background: #061719; color: var(--cyan-dim); font-size: 10px; text-transform: uppercase; position: sticky; top: 0; }
-    .notes-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 13px; line-height: 1.5; }
+    .wrap { max-width: 1560px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .hd { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; box-shadow: var(--shadow); }
+    .hd-title { margin: 0; font-size: 18px; font-weight: 700; }
+    .hd-sub { margin: 3px 0 0; font-size: 12px; color: var(--muted); font-family: var(--font-mono); }
+    .btn { height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--card); color: var(--text); font-family: var(--font-sans); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .seg { display: inline-flex; flex-wrap: wrap; gap: 6px; background: var(--card); padding: 8px; border-radius: 12px; border: 1px solid var(--border); }
+    .seg button { height: 34px; padding: 0 14px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--text-2); font-family: var(--font-sans); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .seg button[aria-pressed="true"] { background: var(--brand-soft); border-color: var(--brand-border); color: #0f766e; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+    .card-hd { padding: 12px 18px; border-bottom: 1px solid var(--border); background: var(--subtle); }
+    .card-hd h2 { margin: 0; font-size: 13.5px; font-weight: 700; }
+    .card-bd { padding: 16px 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .kpi-box { border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: var(--subtle); }
+    .kpi-box small { display: block; font-size: 12px; font-weight: 600; color: var(--text-2); }
+    .kpi-box b { display: block; margin-top: 8px; font-size: 30px; font-weight: 700; font-family: var(--font-mono); color: #0f766e; }
+    .tw { overflow: auto; max-height: 460px; }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: 12.5px; }
+    thead th { position: sticky; top: 0; background: var(--subtle); color: var(--text-2); font-size: 11.5px; font-weight: 700; text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-strong); white-space: nowrap; }
+    tbody td { padding: 9px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    tbody tr:hover td { background: var(--subtle); }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <header class="top">
-      <div class="brand">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg>
-        <div><h1>DASHBOARD INF TQG</h1></div>
+    <header class="hd">
+      <div>
+        <h1 class="hd-title">Vận hành, triển khai & khai thác hạ tầng INF</h1>
+        <p class="hd-sub" id="lastUpdatedTime">Đang khởi tạo dữ liệu...</p>
       </div>
-      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-        <button type="button" class="chip" onclick="syncGoogleSheetNow(true)">[ SYNC ]</button>
-        <div class="status" id="lastUpdatedTime">ĐANG TẢI...</div>
-      </div>
+      <button type="button" class="btn primary" onclick="syncGoogleSheetNow(true)">Đồng bộ dữ liệu</button>
     </header>
 
     <div class="seg" id="main-tabs">
-      <button type="button" onclick="switchTab('all')" id="tab-btn-all" aria-pressed="true">TỔNG QUAN HỆ THỐNG</button>
-      <button type="button" onclick="switchTab('vanhanh')" id="tab-btn-vanhanh">I. VẬN HÀNH</button>
-      <button type="button" onclick="switchTab('trienkhai')" id="tab-btn-trienkhai">II. TRIỂN KHAI</button>
-      <button type="button" onclick="switchTab('khaithac')" id="tab-btn-khaithac">III. KHAI THÁC</button>
+      <button type="button" onclick="switchTab('all')" id="tab-btn-all" aria-pressed="true">Tổng quan hệ thống</button>
+      <button type="button" onclick="switchTab('vanhanh')" id="tab-btn-vanhanh" aria-pressed="false">I. Vận hành</button>
+      <button type="button" onclick="switchTab('trienkhai')" id="tab-btn-trienkhai" aria-pressed="false">II. Triển khai</button>
+      <button type="button" onclick="switchTab('khaithac')" id="tab-btn-khaithac" aria-pressed="false">III. Khai thác</button>
     </div>
 
-    <section id="section-all" class="tab-content" style="display:flex; flex-direction:column; gap:16px;">
-      <div class="grid-2">
-        <div class="panel">
-          <div class="ph"><h2>[01] RA PORT TRONG THÁNG</h2></div>
-          <div class="pb"><b id="kpi-total-h20-ports" style="font-size:36px;color:var(--cyan);">0</b></div>
-        </div>
-        <div class="panel">
-          <div class="ph"><h2>[02] TỶ LỆ KHAI THÁC TB</h2></div>
-          <div class="pb"><b id="kpi-khaithac-avg-rate" style="font-size:36px;color:var(--warn);">0.0%</b></div>
-        </div>
+    <section id="section-all" class="card tab-content">
+      <div class="card-hd"><h2>Tổng quan hạ tầng INF</h2></div>
+      <div class="card-bd grid-2">
+        <div class="kpi-box"><small>Ra port trong tháng</small><b id="kpi-total-h20-ports">0</b></div>
+        <div class="kpi-box"><small>Số dòng dữ liệu đồng bộ</small><b id="kpi-inf-rows" style="color:var(--warn);">0</b></div>
       </div>
     </section>
 
-    <section id="section-vanhanh" class="tab-content" style="display:none; flex-direction:column; gap:16px;">
-      <div class="panel">
-        <div class="ph"><h2>BẢNG CHỈ SỐ VẬN HÀNH</h2></div>
-        <div class="tw"><table><thead id="thead-vanhanh"></thead><tbody id="table-body-vanhanh"></tbody></table></div>
-      </div>
+    <section id="section-vanhanh" class="card tab-content" style="display:none;">
+      <div class="card-hd"><h2>I. Vận hành</h2></div>
+      <div class="tw"><table><tbody id="table-body-vanhanh"></tbody></table></div>
     </section>
 
-    <section id="section-trienkhai" class="tab-content" style="display:none; flex-direction:column; gap:16px;">
-      <div class="panel">
-        <div class="ph"><h2>BẢNG DỮ LIỆU TRIỂN KHAI</h2></div>
-        <div class="tw"><table><thead id="thead-trienkhai"></thead><tbody id="table-body-trienkhai"></tbody></table></div>
-      </div>
+    <section id="section-trienkhai" class="card tab-content" style="display:none;">
+      <div class="card-hd"><h2>II. Triển khai</h2></div>
+      <div class="tw"><table><tbody id="table-body-trienkhai"></tbody></table></div>
     </section>
 
-    <section id="section-khaithac" class="tab-content" style="display:none; flex-direction:column; gap:16px;">
-      <div class="panel">
-        <div class="ph"><h2>DANH SÁCH POP KHAI THÁC</h2></div>
-        <div class="tw"><table><thead id="thead-khaithac"></thead><tbody id="table-body-khaithac"></tbody></table></div>
-      </div>
+    <section id="section-khaithac" class="card tab-content" style="display:none;">
+      <div class="card-hd"><h2>III. Khai thác</h2></div>
+      <div class="tw"><table><tbody id="table-body-khaithac"></tbody></table></div>
     </section>
   </div>
 
@@ -111,27 +90,44 @@
 
     function switchTab(tabId) {
       document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
-      document.getElementById(`section-${tabId}`).style.display = 'flex';
+      document.getElementById(`section-${tabId}`).style.display = 'block';
       document.querySelectorAll('#main-tabs button').forEach(btn => btn.setAttribute('aria-pressed', 'false'));
       document.getElementById(`tab-btn-${tabId}`).setAttribute('aria-pressed', 'true');
+    }
+
+    function renderRowsToBody(tbodyId, rows) {
+      const tb = document.getElementById(tbodyId);
+      if (!tb) return;
+      tb.innerHTML = rows.length
+        ? rows.slice(0, 200).map(r => `<tr>${r.map(c => `<td>${c ?? ''}</td>`).join('')}</tr>`).join('')
+        : '<tr><td style="text-align:center;padding:24px;color:var(--muted);">Chưa có dữ liệu.</td></tr>';
     }
 
     function applyBundle(res) {
       const r = res || {};
       const matrix = r.matrix || [];
-      document.getElementById('lastUpdatedTime').textContent = `${r.fromCache ? 'CACHE' : 'LIVE'}: ${r.syncedAt || new Date().toLocaleTimeString('vi-VN')}`;
-      if (!matrix.length) return;
-      document.getElementById('table-body-vanhanh').innerHTML = matrix.slice(0, 20).map(row => `<tr>${row.slice(0, 8).map(c => `<td>${c ?? ''}</td>`).join('')}</tr>`).join('');
+      const rpRows = r.rpRows || [];
+      const scRows = r.scRows || [];
+
+      document.getElementById('lastUpdatedTime').textContent = `${r.fromCache ? 'CACHE' : 'LIVE'} · Đồng bộ: ${r.syncedAt || new Date().toLocaleTimeString('vi-VN')}`;
+      document.getElementById('kpi-inf-rows').textContent = matrix.length + rpRows.length + scRows.length;
+
+      const portSum = rpRows.reduce((acc, row) => acc + (parseFloat(String(row[2] || '0').replace(/,/g, '')) || 0), 0);
+      document.getElementById('kpi-total-h20-ports').textContent = Math.round(portSum).toLocaleString('vi-VN');
+
+      renderRowsToBody('table-body-vanhanh', scRows.length ? scRows : matrix);
+      renderRowsToBody('table-body-trienkhai', rpRows.length ? rpRows : matrix);
+      renderRowsToBody('table-body-khaithac', matrix);
     }
 
     async function syncGoogleSheetNow(forceRefresh) {
-      document.getElementById('lastUpdatedTime').textContent = 'ĐANG TẢI...';
+      document.getElementById('lastUpdatedTime').textContent = 'Đang đồng bộ dữ liệu...';
       if (window.google && google.script && google.script.run) {
-        google.script.run.withSuccessHandler(applyBundle).withFailureHandler(() => { document.getElementById('lastUpdatedTime').textContent = 'LỖI KẾT NỐI'; }).getInfBundle(Boolean(forceRefresh));
+        google.script.run.withSuccessHandler(applyBundle).withFailureHandler(() => { document.getElementById('lastUpdatedTime').textContent = 'Lỗi tải dữ liệu'; }).getInfBundle(Boolean(forceRefresh));
         return;
       }
       if (!DATA_API_URL) {
-        document.getElementById('lastUpdatedTime').textContent = 'CHƯA CẤU HÌNH DATA_API_URL';
+        document.getElementById('lastUpdatedTime').textContent = 'Chưa cấu hình DATA_API_URL';
         return;
       }
       try {
@@ -139,7 +135,7 @@
         const resp = await fetch(`${DATA_API_URL}${sep}type=inf&refresh=${forceRefresh ? 1 : 0}`);
         applyBundle(await resp.json());
       } catch (e) {
-        document.getElementById('lastUpdatedTime').textContent = 'LỖI KẾT NỐI API';
+        document.getElementById('lastUpdatedTime').textContent = 'Lỗi kết nối API: ' + e.message;
       }
     }
 
