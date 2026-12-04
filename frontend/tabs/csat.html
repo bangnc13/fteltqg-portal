@@ -1,658 +1,250 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Dashboard Kiểm Soát Ca Tồn & Checklist (CLL) - Terminal UI</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
-    <style>
-        :root {
-            --bg: #030b0c; --bg-grid: rgba(45,226,196,.055);
-            --panel: #07191c; --panel-2: #051214;
-            --line: #0f4b4f; --line-hi: #1b8a86;
-            --cyan: #2de2c4; --cyan-dim: #1a8f7c;
-            --text: #c4eee6; --muted: #5b9690;
-            --ok: #35e08f; --err: #ff5c63; --warn: #f2b84b;
-            --font-ui: "Chakra Petch", "JetBrains Mono", system-ui, sans-serif;
-            --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
-            color-scheme: dark;
-        }
-        *, *::before, *::after { box-sizing: border-box; }
-        body {
-            margin: 0; padding: 0;
-            background-color: var(--bg);
-            background-image: linear-gradient(var(--bg-grid) 1px, transparent 1px), linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
-            background-size: 36px 36px;
-            color: var(--text); font-family: var(--font-mono); font-size: 12px; line-height: 1.5;
-        }
-        .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--line); background: rgba(3, 11, 12, 0.85); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 40; }
-        .brand { display: flex; align-items: center; gap: 12px; }
-        .brand svg { width: 22px; height: 22px; color: var(--cyan); }
-        .brand h1 { margin: 0; font: 700 17px/1.1 var(--font-ui); letter-spacing: .04em; color: var(--cyan); text-transform: uppercase; }
-        .brand p { margin: 2px 0 0; font-size: 10px; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
-        .chip { border: 1px solid var(--line); background: var(--panel-2); padding: 6px 12px; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-        .chip b { color: var(--text); }
-        .panel { position: relative; background: linear-gradient(180deg, var(--panel), var(--panel-2)); border: 1px solid var(--line); min-width: 0; margin-bottom: 20px; }
-        .panel::before, .panel::after { content: ""; position: absolute; width: 10px; height: 10px; border: 1px solid var(--cyan); pointer-events: none; }
-        .panel::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
-        .panel::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
-        .ph { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: rgba(45,226,196,.04); }
-        .ph .tag { font-size: 10px; color: var(--muted); letter-spacing: .06em; white-space: nowrap; }
-        .ph h2 { margin: 0; font: 700 13px/1.2 var(--font-ui); letter-spacing: .07em; text-transform: uppercase; color: #fff; text-align: left; flex: 1; }
-        .pb { padding: 14px; }
-        label.l { display: block; margin: 0 0 5px; font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--cyan-dim); }
-        .f { width: 100%; background: #030c0e; border: 1px solid var(--line); padding: 8px 10px; font-size: 11.5px; outline: none; color: var(--text); font-family: var(--font-mono); }
-        .f:focus { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan) inset; }
-        select.f { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--cyan) 50%), linear-gradient(135deg, var(--cyan) 50%, transparent 50%); background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 28px; cursor: pointer; }
-        select.f option { background: #041012; }
-        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 12px; border: 1px solid var(--line-hi); background: rgba(45,226,196,.06); color: var(--cyan); font: 700 10.5px/1 var(--font-ui); letter-spacing: .09em; text-transform: uppercase; cursor: pointer; transition: all 0.2s; }
-        .btn:hover:not(:disabled) { background: rgba(45,226,196,.16); border-color: var(--cyan); }
-        .btn:disabled { opacity: .35; cursor: not-allowed; }
-        .btn.ghost { background: transparent; border-color: var(--line); color: var(--muted); }
-        .btn.ghost:hover { color: var(--cyan); border-color: var(--line-hi); }
-        .btn.active { background: rgba(45,226,196,.2); border-color: var(--cyan); color: #fff; }
-        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-        .stat { border: 1px solid var(--line); background: #030c0e; padding: 12px 10px; position: relative; }
-        .stat small { display: block; font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
-        .stat b { display: block; font: 700 22px/1.2 var(--font-ui); color: #fff; }
-        .stat .tag { position: absolute; top: 12px; right: 10px; font-size: 9px; padding: 2px 6px; background: rgba(45,226,196,.1); color: var(--cyan); border: 1px solid var(--line); }
-        .stat.er b { color: var(--err); }
-        .stat.er .tag { background: rgba(255,92,99,.1); color: var(--err); border-color: rgba(255,92,99,.3); }
-        .stat.warn b { color: var(--warn); }
-        .stat.warn .tag { background: rgba(242,184,75,.1); color: var(--warn); border-color: rgba(242,184,75,.3); }
-        .stat.ok b { color: var(--ok); }
-        .tw { overflow: auto; max-height: 500px; border-top: 1px solid var(--line); }
-        table { width: 100%; border-collapse: collapse; min-width: 1100px; font-size: 10.5px; }
-        thead th { position: sticky; top: 0; background: #061719; z-index: 1; text-align: left; padding: 9px 10px; font-size: 9.5px; font-weight: 700; letter-spacing: .06em; color: var(--cyan-dim); border-bottom: 1px solid var(--line); white-space: nowrap; cursor: pointer; }
-        thead th:hover { background: #0a2124; color: var(--cyan); }
-        tbody td { padding: 8px 10px; border-bottom: 1px solid rgba(15,75,79,.55); white-space: nowrap; color: #a9dcd2; }
-        tbody tr:hover td { background: rgba(45,226,196,.05); }
-        td.n { color: var(--muted); width: 40px; text-align: center; }
-        td.id { color: #fff; font-weight: 700; }
-        td.mut { color: var(--muted); }
-        .status { padding: 2px 6px; font-size: 10px; font-weight: 700; border: 1px solid; border-radius: 2px; }
-        .status.bad { border-color: rgba(255,92,99,.4); background: rgba(255,92,99,.1); color: var(--err); }
-        .status.warn { border-color: rgba(242,184,75,.4); background: rgba(242,184,75,.1); color: var(--warn); }
-        .status.ok { border-color: rgba(53,224,143,.4); background: rgba(53,224,143,.1); color: var(--ok); }
-        .status.info { border-color: rgba(45,226,196,.4); background: rgba(45,226,196,.1); color: var(--cyan); }
-        .modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(1,6,7,.82); backdrop-filter: blur(2px); }
-        .modal[hidden] { display: none !important; }
-        .modal .box { width: min(400px, 100%); background: var(--panel); border: 1px solid var(--cyan); box-shadow: 0 0 20px rgba(45,226,196,.1); }
-        .modal .mf { display: flex; justify-content: flex-end; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line); }
-        .chart-wrap { background: #030c0e; border: 1px solid var(--line); padding: 10px; position: relative; min-height: 280px; display: flex; flex-direction: column; }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #020708; }
-        ::-webkit-scrollbar-thumb { background: var(--line-hi); }
-        ::-webkit-scrollbar-thumb:hover { background: var(--cyan); }
-        #toastContainer { position: fixed; bottom: 20px; right: 20px; z-index: 60; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
-        .t-log { background: #030c0e; border: 1px solid var(--line); border-left: 3px solid var(--cyan); padding: 10px 14px; font-size: 11px; color: var(--text); box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
-        .t-log.err { border-left-color: var(--err); color: var(--err); }
-        .t-log.ok { border-left-color: var(--ok); color: var(--ok); }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Báo cáo chất lượng dịch vụ CSAT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+  <style>
+    :root {
+      --bg: #030b0c; --bg-grid: rgba(45,226,196,.055);
+      --panel: #07191c; --panel-2: #051214;
+      --line: #0f4b4f; --line-hi: #1b8a86;
+      --cyan: #2de2c4; --cyan-dim: #1a8f7c;
+      --text: #c4eee6; --muted: #5b9690;
+      --ok: #35e08f; --err: #ff5c63; --warn: #f2b84b;
+      --font-ui: "Chakra Petch", "JetBrains Mono", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+      color-scheme: dark;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0 0 24px;
+      background-color: var(--bg);
+      background-image: linear-gradient(var(--bg-grid) 1px, transparent 1px), linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+      background-size: 36px 36px;
+      color: var(--text); font-family: var(--font-mono); font-size: 12px; line-height: 1.5;
+    }
+    .top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--line);
+      background: rgba(3, 11, 12, 0.9); position: sticky; top: 0; z-index: 40;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand svg { width: 22px; height: 22px; flex: none; color: var(--cyan); }
+    .brand h1 { margin: 0; font: 700 17px/1.1 var(--font-ui); color: var(--cyan); text-transform: uppercase; }
+    .brand p { margin: 2px 0 0; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 1px solid var(--line-hi); background: rgba(45,226,196,.06); color: var(--cyan); font: 700 10.5px/1 var(--font-ui); text-transform: uppercase; cursor: pointer; }
+    .btn:hover { background: rgba(45,226,196,.16); border-color: var(--cyan); }
+    .panel { background: linear-gradient(180deg, var(--panel), var(--panel-2)); border: 1px solid var(--line); min-width: 0; margin-bottom: 18px; }
+    .ph { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: rgba(45,226,196,.04); }
+    .ph h2 { margin: 0; font: 700 13px/1.2 var(--font-ui); text-transform: uppercase; color: #fff; }
+    .pb { padding: 14px; }
+    label.l { display: block; margin: 0 0 5px; font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--cyan-dim); }
+    .f { width: 100%; background: #030c0e; border: 1px solid var(--line); padding: 8px 10px; font-size: 11.5px; color: var(--text); outline: none; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+    .stat { border: 1px solid var(--line); background: #030c0e; padding: 12px; }
+    .stat small { display: block; font-size: 9px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+    .stat b { display: block; margin-top: 6px; font: 700 24px/1.1 var(--font-ui); color: #fff; }
+    .stat.ok b { color: var(--ok); }
+    .stat.er b { color: var(--err); }
+    .stat.warn b { color: var(--warn); }
+    .tw { overflow: auto; max-height: 480px; }
+    table { width: 100%; border-collapse: collapse; min-width: 900px; font-size: 11px; }
+    thead th { position: sticky; top: 0; background: #061719; text-align: left; padding: 9px 10px; font-size: 9.5px; color: var(--cyan-dim); border-bottom: 1px solid var(--line); white-space: nowrap; }
+    tbody td { padding: 8px 10px; border-bottom: 1px solid rgba(15,75,79,.55); white-space: nowrap; color: #a9dcd2; }
+    .badge-bad { padding: 2px 6px; border: 1px solid rgba(255,92,99,.4); background: rgba(255,92,99,.1); color: var(--err); font-weight: 700; }
+    .badge-ok { padding: 2px 6px; border: 1px solid rgba(53,224,143,.4); background: rgba(53,224,143,.1); color: var(--ok); font-weight: 700; }
+  </style>
 </head>
 <body>
-    <div id="toastContainer"></div>
-
-
-    <div class="modal" id="passwordModal" hidden>
-        <div class="box">
-            <div class="ph"><span class="tag">[SYS-AUTH]</span><h2 id="modalTitle">SECURITY VERIFICATION</h2></div>
-            <div class="pb" style="padding-top: 20px;">
-                <p id="modalDesc" style="margin: 0 0 15px; font-size: 11px; color: var(--muted);">Nhập mật khẩu để mở khóa tính năng nạp file Excel.</p>
-                <input type="password" id="importPasswordInput" class="f" placeholder="ENTER_PASSWORD_HERE" onkeyup="if(event.key==='Enter') verifyPassword()" autocomplete="off">
-                <p id="passwordError" style="color: var(--err); font-size: 10px; margin-top: 8px; display: none;">[!] ACCESS DENIED: Sai mật khẩu.</p>
-            </div>
-            <div class="mf">
-                <button class="btn ghost" onclick="closePasswordModal()">ABORT</button>
-                <button class="btn" onclick="verifyPassword()">PROCEED</button>
-            </div>
-        </div>
-    </div>
-
-
-    <header class="top">
-        <div class="brand">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg>
-            <div>
-                <h1>CHECKLIST KIỂM SOÁT TỒN CA</h1>
-                <p id="syncMeta"> ĐANG KHỞI TẠO...</p>
-            </div>
-        </div>
-        <div class="flex flex-wrap gap-2 items-center">
-            <div class="chip mr-2 hidden sm:block">STATUS: <b style="color: var(--ok);">ONLINE</b></div>
-            <button id="syncBtn" class="btn" onclick="fetchGoogleSheetData(true)">
-                <i id="syncIcon" class="fa-solid fa-arrows-rotate"></i> SYNC
-            </button>
-        </div>
-    </header>
-
-
-    <div class="max-w-[1600px] mx-auto p-4 space-y-5 mt-2">
-        <section class="panel">
-            <div class="ph"><span class="tag">[01]</span><h2>Bộ lọc</h2></div>
-            <div class="pb grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
-                <div class="lg:col-span-2">
-                    <label class="l" for="filterColAN">Trưởng Bảy (Manager)</label>
-                    <select id="filterColAN" onchange="applyFilters()" class="f"><option value="">-- ALL MANAGERS --</option></select>
-                </div>
-                <div class="lg:col-span-2">
-                    <label class="l" for="searchInput">Tìm Kiếm (Search)</label>
-                    <input type="text" id="searchInput" class="f" oninput="applyFilters()" placeholder="Số HĐ, Khách hàng, Lịch hẹn...">
-                </div>
-                <div>
-                    <label class="l" for="filterTech">Nhân sự (Tech)</label>
-                    <select id="filterTech" onchange="applyFilters()" class="f"><option value="">-- ALL --</option></select>
-                </div>
-                <div>
-                    <label class="l" for="filterUrgent">Giục (Urgent)</label>
-                    <select id="filterUrgent" onchange="applyFilters()" class="f">
-                        <option value="">-- ALL --</option><option value="YES">TRUE (Có)</option><option value="NO">FALSE (Không)</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="l" for="filterRepeat">Lặp (Repeat)</label>
-                    <select id="filterRepeat" onchange="applyFilters()" class="f">
-                        <option value="">-- ALL --</option><option value=">0">> 0 Lần</option><option value="1">= 1 Lần</option><option value="2">= 2 Lần</option><option value="3">>= 3 Lần</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="l" for="filterBlock">Block ID</label>
-                    <select id="filterBlock" onchange="applyFilters()" class="f"><option value="">-- ALL --</option></select>
-                </div>
-                <div class="lg:col-span-2 flex items-end gap-2 pb-1">
-                    <label class="flex items-center gap-2 cursor-pointer text-[11px] text-[var(--cyan)] border border-[var(--line)] bg-[#030c0e] px-3 py-2 hover:bg-[rgba(45,226,196,0.1)] transition-colors w-full justify-center">
-                        <input type="checkbox" id="chkNonZero" onchange="applyFilters()" style="accent-color: var(--cyan);">
-                        <span>CHỈ HIỂN THỊ CL LẶP > 0</span>
-                    </label>
-                </div>
-                <div class="lg:col-span-2 flex items-end pb-1">
-                    <button class="btn ghost w-full" onclick="resetFilters()"><i class="fa-solid fa-arrows-rotate"></i> RESET BỘ LỌC</button>
-                </div>
-            </div>
-        </section>
-
-
-        <section class="panel">
-            <div class="ph"><span class="tag">[02]</span><h2>Checklist tồn</h2></div>
-            <div class="pb">
-                <div class="stats">
-                    <div class="stat"><small>Tổng Ca Tồn</small><b id="kpiTotal">0</b><span class="tag">Total</span></div>
-                    <div class="stat er"><small>KH Giục Tiến Độ</small><b id="kpiUrgent">0</b><span id="kpiUrgentPct" class="tag">0%</span></div>
-                    <div class="stat warn"><small>CLL Đang Tồn</small><b id="kpiRepeat">0</b><span id="kpiRepeatCases" class="tag">0 ca</span></div>
-                    <div class="stat ok"><small>Quá hạn L1 (Hạn < 0)</small><b id="kpiOverdue">0</b><span id="kpiOverduePct" class="tag">0%</span></div>
-                    <div class="stat" style="border-color: var(--cyan);"><small>Đang Xử Lý</small><b id="kpiProcessing" style="color: var(--cyan);">0</b><span id="kpiProcessingPct" class="tag" style="background: transparent; color: var(--cyan);">0%</span></div>
-                </div>
-            </div>
-        </section>
-
-
-        <section class="panel">
-            <div class="ph"><span class="tag">[03]</span><h2>Tổng quan</h2></div>
-            <div class="pb grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="chart-wrap">
-                    <label class="l pb-2 text-center border-b border-[var(--line)] mb-2">1. Thống Kê Checklist Lặp</label>
-                    <div class="relative flex-1 w-full min-h-[220px]"><canvas id="chartRepeatPriority"></canvas></div>
-                </div>
-                <div class="chart-wrap">
-                    <label class="l pb-2 text-center border-b border-[var(--line)] mb-2">2. Top Block Tồn Ca</label>
-                    <div class="relative flex-1 w-full min-h-[220px]"><canvas id="chartTopBlock"></canvas></div>
-                </div>
-                <div class="chart-wrap">
-                    <label class="l pb-2 text-center border-b border-[var(--line)] mb-2">3. Tồn theo POP</label>
-                    <div class="relative flex-1 w-full min-h-[220px]"><canvas id="chartTopPop"></canvas></div>
-                </div>
-                <div class="chart-wrap">
-                    <label class="l pb-2 text-center border-b border-[var(--line)] mb-2">4. Top KTV Tồn Ca</label>
-                    <div class="relative flex-1 w-full min-h-[220px]"><canvas id="chartTopTech"></canvas></div>
-                </div>
-            </div>
-        </section>
-
-
-        <section class="panel">
-            <div class="ph left"><span class="tag">[04]</span><h2>Bảng chi tiết</h2>
-                <div class="text-[10px] text-[var(--muted)] tracking-widest hidden md:block">DISPLAYING <span id="startIndex" class="text-white">0</span>-<span id="endIndex" class="text-white">0</span> OF <span id="totalCount" class="text-white">0</span></div>
-            </div>
-            <div class="tw">
-                <table>
-                    <thead>
-                        <tr>
-                            <th class="n">#</th>
-                            <th onclick="handleSort('Số HĐ')">SỐ HĐ <i id="sortIcon-SốHĐ" class="fa-solid fa-sort ml-1"></i></th>
-                            <th onclick="handleSort('Block')">BLOCK <i id="sortIcon-Block" class="fa-solid fa-sort ml-1"></i></th>
-                            <th onclick="handleSort('Ngày hẹn')">NGÀY HẸN <i id="sortIcon-Ngàyhẹn" class="fa-solid fa-sort ml-1"></i></th>
-                            <th onclick="handleSort('Lịch hẹn')">LỊCH HẸN <i id="sortIcon-Lịchhẹn" class="fa-solid fa-sort ml-1"></i></th>
-                            <th onclick="handleSort('Số lần hẹn')" style="text-align: center;">LẦN HẸN <i id="sortIcon-Sốlầnhẹn" class="fa-solid fa-sort ml-1"></i></th>
-                            <th onclick="handleSort('CL Lặp')" style="text-align: center;">CL LẶP <i id="sortIcon-CLLặp" class="fa-solid fa-sort ml-1"></i></th>
-                            <th onclick="handleSort('Nhân sự')">NHÂN SỰ <i id="sortIcon-Nhânsự" class="fa-solid fa-sort ml-1"></i></th>
-                            <th onclick="handleSort('Cột AN')" style="color: var(--cyan);">QUẢN LÝ <i id="sortIcon-CộtAN" class="fa-solid fa-sort ml-1"></i></th>
-                            <th onclick="handleSort('KH Giục Tiến Độ')">KH GIỤC <i id="sortIcon-KHGiụcTiếnĐộ" class="fa-solid fa-sort ml-1"></i></th>
-                            <th onclick="handleSort('Hạn còn lại')" style="text-align: center;">HẠN <i id="sortIcon-Hạncònlại" class="fa-solid fa-sort ml-1"></i></th>
-                        </tr>
-                    </thead>
-                    <tbody id="tableBody"></tbody>
-                </table>
-            </div>
-            <div class="flex items-center justify-between p-3 border-t border-[var(--line)] bg-[rgba(3,12,14,0.5)]">
-                <div class="text-[10px] text-[var(--muted)] md:hidden"><span id="startIndexMob">0</span>-<span id="endIndexMob">0</span> / <span id="totalCountMob">0</span></div>
-                <div id="paginationControls" class="flex items-center gap-1 mx-auto md:mx-0 md:ml-auto"></div>
-            </div>
-        </section>
-
-
-        <footer style="text-align: center; font-size: 10px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 15px; padding-bottom: 20px;">
-            TIN TQG // BẢO TRÌ & CHECKLIST LẶP
-        </footer>
-    </div>
-
-
-    <script>
-        Chart.defaults.font.family = "'JetBrains Mono', monospace";
-        Chart.defaults.color = '#5b9690';
-        Chart.defaults.scale.grid.color = 'rgba(15, 75, 79, 0.4)';
-        Chart.defaults.scale.grid.borderColor = '#0f4b4f';
-
-
-        const DEFAULT_PASSWORD = "1900";
-        const PAGE_SIZE = 20;
-        let currentPage = 1, pendingAction = null, currentSortColumn = '', currentSortAsc = true;
-
-
-        const managerMapping = {
-            "TQGTI.GIANGVH2": "ANHHV15", "TQGTI.THANHNV41": "ANHHV15", "TQGTI.CAONB": "ANHHV15", "TQGTI.KHANHLQ1": "ANHHV15",
-            "TQGTI.CUHA": "HUONGTT33", "TQGTI.QUANDM2": "HUONGTT33", "TQGTI.ANHPH3": "HUONGTT33", "TQGTI.HOANQV": "HUONGTT33", "TQGTI.CHIENMM": "HUONGTT33", "TQGTI.HUNGDQ5": "HUONGTT33",
-            "TQGTI.CUONGLM8": "LYHK7", "TQGTI.NGHIANV6": "LYHK7", "TQGTI.CONGND4": "LYHK7",
-            "TQGTI.QUYETNT1": "TAMVTT5", "TQGTI.BINHLV6": "TAMVTT5", "TQGTI.DUNGNT26": "TAMVTT5", "TQGTI.QUANHV1": "TAMVTT5",
-            "TQGTI.HIEUNV38": "HANGVTT12", "TQGTI.HUYNHNX": "HANGVTT12", "TQGTI.HANHPB": "HANGVTT12", "TQGTI.GIANGLV2": "HANGVTT12",
-            "TQGTI.NAMVD2": "TRANGDTH35", "TQGTI.THANHNV8": "TRANGDTH35", "TQGTI.TUANQD": "TRANGDTH35", "TQGTI.CUORGDD9": "TRANGDTH35",
-            "TQGTI.DANGNV": "TRANGHT28", "TQGTI.BINHTH1": "TRANGHT28", "TQGTI.TRUNGNX3": "TRANGHT28", "TQGTI.TUNGDT4": "TRANGHT28",
-            "TQGTI.TIENVT3": "UYENHT15", "TQGTI.LUCMDC": "UYENHT15", "TQGTI.CAOTT": "UYENHT15", "TQGTI.TUANLQ2": "UYENHT15", "TQGTI.HUNGCV4": "UYENHT15"
-        };
-
-
-        let currentDataset = [];
-        let chartRepeatPriority = null, chartTopBlock = null, chartTopPop = null, chartTopTech = null;
-
-
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toastContainer');
-            if (!container) return;
-            const toast = document.createElement('div');
-            let cls = 't-log', prefix = '[INFO]';
-            if (type === 'error') { cls += ' err'; prefix = '[ERR]'; }
-            if (type === 'success') { cls += ' ok'; prefix = '[OK]'; }
-            const time = new Date().toLocaleTimeString('vi-VN', { hour12: false });
-            toast.className = cls;
-            toast.innerHTML = `<span style="color: var(--muted); margin-right: 5px;">[${time}]</span> ${prefix} ${message}`;
-            container.appendChild(toast);
-            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3500);
-        }
-
-
-        function handleSort(column) {
-            if (currentSortColumn === column) currentSortAsc = !currentSortAsc;
-            else { currentSortColumn = column; currentSortAsc = true; }
-            applyFilters();
-        }
-
-
-        function openPasswordModal(actionType = 'EXCEL') {
-            pendingAction = actionType;
-            document.getElementById('importPasswordInput').value = '';
-            document.getElementById('passwordError').style.display = 'none';
-            document.getElementById('passwordModal').hidden = false;
-            setTimeout(() => document.getElementById('importPasswordInput').focus(), 100);
-        }
-        function closePasswordModal() { document.getElementById('passwordModal').hidden = true; pendingAction = null; }
-        function verifyPassword() {
-            if (document.getElementById('importPasswordInput').value === DEFAULT_PASSWORD) {
-                const action = pendingAction; closePasswordModal();
-                if (action === 'EXCEL') document.getElementById('excelFileInput').click();
-            } else document.getElementById('passwordError').style.display = 'block';
-        }
-
-
-        function populateFilterOptions() {
-            const colANSelect = document.getElementById('filterColAN');
-            const techSelect = document.getElementById('filterTech');
-            const blockSelect = document.getElementById('filterBlock');
-            const currentAN = colANSelect.value, currentTech = techSelect.value, currentBlock = blockSelect.value;
-
-
-            const managers = [...new Set(currentDataset.map(d => d["Cột AN"]).filter(Boolean))].sort();
-            const techs = [...new Set(currentDataset.map(d => d["Nhân sự"]).filter(Boolean))].sort();
-            const blocks = [...new Set(currentDataset.map(d => d["Block"]).filter(Boolean))].sort();
-
-
-            colANSelect.innerHTML = '<option value="">-- ALL MANAGERS --</option>' + managers.map(m => `<option value="${m}">${m}</option>`).join('');
-            colANSelect.value = currentAN;
-            techSelect.innerHTML = '<option value="">-- ALL --</option>' + techs.map(t => `<option value="${t}">${t}</option>`).join('');
-            techSelect.value = currentTech;
-            blockSelect.innerHTML = '<option value="">-- ALL --</option>' + blocks.map(b => `<option value="${b}">${b}</option>`).join('');
-            blockSelect.value = currentBlock;
-        }
-
-
-        function resetFilters() {
-            ['filterColAN', 'searchInput', 'filterTech', 'filterUrgent', 'filterRepeat', 'filterBlock'].forEach(id => document.getElementById(id).value = '');
-            document.getElementById('chkNonZero').checked = false;
-            applyFilters();
-        }
-
-
-        function getFilteredData() {
-            const managerFilter = document.getElementById('filterColAN').value || '';
-            const searchFilter = document.getElementById('searchInput').value.toLowerCase().trim();
-            const techFilter = document.getElementById('filterTech').value || '';
-            const urgentFilter = document.getElementById('filterUrgent').value || '';
-            const repeatFilter = document.getElementById('filterRepeat').value || '';
-            const blockFilter = document.getElementById('filterBlock').value || '';
-            const chkNonZero = document.getElementById('chkNonZero').checked;
-
-
-            let filteredData = currentDataset.filter(item => {
-                if (managerFilter && item["Cột AN"] !== managerFilter) return false;
-                if (techFilter && item["Nhân sự"] !== techFilter) return false;
-                if (blockFilter && item["Block"] !== blockFilter) return false;
-                if (chkNonZero && item["CL Lặp"] === 0) return false;
-                if (urgentFilter) {
-                    const hasUrgent = Boolean(item["KH Giục Tiến Độ"] && item["KH Giục Tiến Độ"].trim() !== '');
-                    if (urgentFilter === 'YES' && !hasUrgent) return false;
-                    if (urgentFilter === 'NO' && hasUrgent) return false;
-                }
-                if (repeatFilter) {
-                    if (repeatFilter === '>0' && item["CL Lặp"] <= 0) return false;
-                    if (repeatFilter === '1' && item["CL Lặp"] !== 1) return false;
-                    if (repeatFilter === '2' && item["CL Lặp"] !== 2) return false;
-                    if (repeatFilter === '3' && item["CL Lặp"] < 3) return false;
-                }
-                if (searchFilter) {
-                    const hay = [item["Số HĐ"], item["Tên đầy đủ"], item["KH Giục Tiến Độ"], item["Lịch hẹn"], item["Ngày hẹn"]].join(' ').toLowerCase();
-                    if (!hay.includes(searchFilter)) return false;
-                }
-                return true;
-            });
-
-
-            if (currentSortColumn) {
-                filteredData.sort((a, b) => {
-                    let valA = a[currentSortColumn] ?? '', valB = b[currentSortColumn] ?? '';
-                    if (['Hạn còn lại', 'Số lần hẹn', 'CL Lặp'].includes(currentSortColumn)) {
-                        valA = parseFloat(valA) || 0; valB = parseFloat(valB) || 0;
-                        return currentSortAsc ? (valA - valB) : (valB - valA);
-                    }
-                    valA = String(valA).toLowerCase(); valB = String(valB).toLowerCase();
-                    return (valA < valB ? -1 : valA > valB ? 1 : 0) * (currentSortAsc ? 1 : -1);
-                });
-            }
-            return filteredData;
-        }
-
-
-        function applyFilters() {
-            currentPage = 1;
-            const filtered = getFilteredData();
-            updateKPIs(filtered);
-            renderCharts(filtered);
-            renderTable(filtered);
-        }
-
-
-        function updateKPIs(data) {
-            const total = data.length;
-            const repeatCount = data.filter(d => (d["CL Lặp"] || 0) > 0).length;
-            const negativeCases = data.filter(d => (d["Hạn còn lại"] || 0) < 0).length;
-            const processingCases = data.filter(d => d["TTCL"] === 'Đang XL').length;
-            const urgentCases = data.filter(d => d["KH Giục Tiến Độ"] && d["KH Giục Tiến Độ"].trim() !== '').length;
-
-
-            document.getElementById('kpiTotal').textContent = total;
-            document.getElementById('kpiUrgent').textContent = urgentCases;
-            document.getElementById('kpiUrgentPct').textContent = total ? Math.round((urgentCases / total) * 100) + '%' : '0%';
-            document.getElementById('kpiRepeat').textContent = repeatCount;
-            document.getElementById('kpiRepeatCases').textContent = repeatCount + ' ca';
-            document.getElementById('kpiOverdue').textContent = negativeCases;
-            document.getElementById('kpiOverduePct').textContent = total ? Math.round((negativeCases / total) * 100) + '%' : '0%';
-            document.getElementById('kpiProcessing').textContent = processingCases;
-            document.getElementById('kpiProcessingPct').textContent = total ? Math.round((processingCases / total) * 100) + '%' : '0%';
-        }
-
-
-        function goToPage(page) { currentPage = page; renderTable(getFilteredData()); }
-
-
-        function renderTable(data) {
-            const tbody = document.getElementById('tableBody');
-            const total = data.length;
-            const totalPages = Math.ceil(total / PAGE_SIZE) || 1;
-            if (currentPage > totalPages) currentPage = totalPages;
-            const startIdx = (currentPage - 1) * PAGE_SIZE;
-            const endIdx = Math.min(startIdx + PAGE_SIZE, total);
-
-
-            document.getElementById('startIndex').textContent = total > 0 ? startIdx + 1 : 0;
-            document.getElementById('endIndex').textContent = endIdx;
-            document.getElementById('totalCount').textContent = total;
-            document.getElementById('startIndexMob').textContent = total > 0 ? startIdx + 1 : 0;
-            document.getElementById('endIndexMob').textContent = endIdx;
-            document.getElementById('totalCountMob').textContent = total;
-
-
-            const container = document.getElementById('paginationControls');
-            if (totalPages <= 1) container.innerHTML = '';
-            else {
-                let html = `<button onclick="goToPage(${currentPage - 1})" class="btn ghost" ${currentPage === 1 ? 'disabled' : ''} style="padding:4px 8px;"><</button>`;
-                for (let p = Math.max(1, currentPage - 2); p <= Math.min(totalPages, currentPage + 2); p++) {
-                    html += `<button onclick="goToPage(${p})" class="btn ${p === currentPage ? 'active' : 'ghost'}" style="padding:4px 8px;">${p}</button>`;
-                }
-                html += `<button onclick="goToPage(${currentPage + 1})" class="btn ghost" ${currentPage === totalPages ? 'disabled' : ''} style="padding:4px 8px;">></button>`;
-                container.innerHTML = html;
-            }
-
-
-            if (total === 0) {
-                tbody.innerHTML = '<tr><td colspan="11" style="text-align: center; padding: 20px; color: var(--err);">[!] Không có dữ liệu khớp với bộ lọc.</td></tr>';
-                return;
-            }
-
-
-            tbody.innerHTML = data.slice(startIdx, endIdx).map((item, idx) => {
-                const isRepeat = (item["CL Lặp"] || 0) > 0;
-                const isNegative = (item["Hạn còn lại"] || 0) < 0;
-                const repeatBadge = isRepeat ? `<span class="status warn">${item["CL Lặp"]}</span>` : '<span class="mut">-</span>';
-                const urgentBadge = item["KH Giục Tiến Độ"] ? `<span class="status bad">${item["KH Giục Tiến Độ"]}</span>` : '<span class="mut">-</span>';
-                const ngayHenDisplay = item["Ngày hẹn"] ? `<span class="status info">${item["Ngày hẹn"]}</span>` : '<span class="mut">-</span>';
-                const lichHenDisplay = item["Lịch hẹn"] ? `<span style="color: #60a5fa;">${item["Lịch hẹn"]}</span>` : '<span class="mut">-</span>';
-                const tonGioColor = isNegative ? 'var(--err)' : 'var(--text)';
-                return `<tr>
-                    <td class="n">${startIdx + idx + 1}</td>
-                    <td class="id">${item["Số HĐ"] || '-'}</td>
-                    <td>${item["Block"] || '-'}</td>
-                    <td>${ngayHenDisplay}</td>
-                    <td>${lichHenDisplay}</td>
-                    <td style="text-align: center;">${item["Số lần hẹn"] || 0}</td>
-                    <td style="text-align: center; background: rgba(242,184,75,0.03);">${repeatBadge}</td>
-                    <td>${item["Nhân sự"] || '-'}</td>
-                    <td style="color: var(--cyan); font-weight: bold;">${item["Cột AN"] || '-'}</td>
-                    <td>${urgentBadge}</td>
-                    <td style="text-align: center; font-weight: bold; color: ${tonGioColor};">${item["Hạn còn lại"] ?? 0}h</td>
-                </tr>`;
-            }).join('');
-        }
-
-
-        function renderCharts(data) {
-            const textColor = '#c4eee6', gridColor = 'rgba(15, 75, 79, 0.4)';
-            const hasRepeat = data.filter(d => (d["CL Lặp"] || 0) > 0).length;
-            const noRepeat = data.filter(d => (d["CL Lặp"] || 0) === 0).length;
-
-
-            if (chartRepeatPriority) chartRepeatPriority.destroy();
-            chartRepeatPriority = new Chart(document.getElementById('chartRepeatPriority').getContext('2d'), {
-                type: 'doughnut',
-                data: { labels: ['Có CL Lặp (>0)', 'Không Lặp (=0)'], datasets: [{ data: [hasRepeat, noRepeat], backgroundColor: ['#f2b84b', '#1b8a86'], borderWidth: 1, borderColor: '#030b0c' }] },
-                options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'bottom', labels: { color: textColor, font: { size: 10 } } } } }
-            });
-
-
-            const countBy = (key) => {
-                const m = {}; data.forEach(d => { if (d[key]) m[d[key]] = (m[d[key]] || 0) + 1; });
-                return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 8);
-            };
-            const topBlocks = countBy('Block'), topPops = countBy('POP'), topTechs = countBy('Nhân sự');
-
-
-            if (chartTopBlock) chartTopBlock.destroy();
-            chartTopBlock = new Chart(document.getElementById('chartTopBlock').getContext('2d'), {
-                type: 'bar',
-                data: { labels: topBlocks.map(b => b[0]), datasets: [{ data: topBlocks.map(b => b[1]), backgroundColor: '#2de2c4' }] },
-                options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: textColor }, grid: { color: gridColor } }, y: { ticks: { color: textColor }, grid: { display: false } } } }
-            });
-
-
-            if (chartTopPop) chartTopPop.destroy();
-            chartTopPop = new Chart(document.getElementById('chartTopPop').getContext('2d'), {
-                type: 'bar',
-                data: { labels: topPops.map(p => p[0]), datasets: [{ data: topPops.map(p => p[1]), backgroundColor: '#35e08f' }] },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: textColor }, grid: { display: false } }, y: { ticks: { color: textColor }, grid: { color: gridColor } } } }
-            });
-
-
-            if (chartTopTech) chartTopTech.destroy();
-            chartTopTech = new Chart(document.getElementById('chartTopTech').getContext('2d'), {
-                type: 'bar',
-                data: { labels: topTechs.map(t => t[0]), datasets: [{ data: topTechs.map(t => t[1]), backgroundColor: '#ff5c63' }] },
-                options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: textColor }, grid: { color: gridColor } }, y: { ticks: { color: textColor }, grid: { display: false } } } }
-            });
-        }
-
-
-        function fetchGoogleSheetData(manual = false) {
-            const syncIcon = document.getElementById('syncIcon');
-            if (syncIcon) syncIcon.classList.add('fa-spin');
-            document.getElementById('syncMeta').textContent = ' ĐANG TẢI DỮ LIỆU...';
-
-
-            google.script.run
-                .withSuccessHandler(function(res) {
-                    if (syncIcon) syncIcon.classList.remove('fa-spin');
-                    const r = res || {};
-                    if (processRowsMatrix(r.matrix || [])) {
-                        document.getElementById('syncMeta').textContent =
-                            ' ' + (r.fromCache ? 'CACHE' : 'LIVE') + ' · SYNCED: ' + (r.syncedAt || '');
-                        if (manual) showToast(`SYNC SUCCESS: ${currentDataset.length} records.`, 'success');
-                    }
-                })
-                .withFailureHandler(function(err) {
-                    if (syncIcon) syncIcon.classList.remove('fa-spin');
-                    document.getElementById('syncMeta').textContent = ' LỖI TẢI DỮ LIỆU';
-                    showToast('SYNC FAILED: ' + (err && err.message ? err.message : err), 'error');
-                })
-                .getBaoTriData(Boolean(manual));
-        }
-
-
-        function processRowsMatrix(rowsMatrix) {
-            if (!rowsMatrix || rowsMatrix.length <= 1) return false;
-            let headerRowIdx = 0;
-            for (let r = 0; r < Math.min(10, rowsMatrix.length); r++) {
-                const rowStr = rowsMatrix[r].map(c => String(c).toUpperCase()).join(' ');
-                if (rowStr.indexOf('SỐ HĐ') !== -1 || rowStr.indexOf('HẠN CÒN LẠI') !== -1 || rowStr.indexOf('BLOCK') !== -1) { headerRowIdx = r; break; }
-            }
-            const headers = rowsMatrix[headerRowIdx].map(c => String(c).trim());
-            const getCol = (names, fb) => {
-                const idx = headers.findIndex(h => names.some(n => h.toLowerCase().includes(n.toLowerCase())));
-                return idx !== -1 ? idx : fb;
-            };
-
-
-            const colBlockIdx = getCol(['Block', 'Mã Block'], 4);
-            const colSoHDIdx = getCol(['Số HĐ', 'So HD', 'Mã HĐ'], 5);
-            const colTenKHIdx = getCol(['Tên đầy đủ', 'Khách hàng', 'Tên KH'], 6);
-            const colTonGioJIdx = 9, colNgayHenKIdx = 10, colLichHenMIdx = 12, colPopIdx = 20;
-            const colHenIdx = getCol(['Số lần hẹn', 'Lần hẹn'], 14);
-            const colCLLapIdx = getCol(['CL Lặp', 'CL Lap', 'Lặp'], 15);
-            const colTechIdx = getCol(['Nhân sự', 'KTV'], 18);
-            const colTtclIdx = getCol(['TTCL', 'Trạng Thái'], 19);
-            const colUrgentIdx = getCol(['KH Giục Tiến Độ', 'Giục'], 21);
-            const colControlIdx = getCol(['Kiểm soát', 'Đánh giá'], 38);
-            const colANIdx = getCol(['cột an', 'an', 'quản lý'], 39);
-
-
-            const parsedRecords = [];
-            for (let r = headerRowIdx + 1; r < rowsMatrix.length; r++) {
-                const row = rowsMatrix[r] || [];
-                const soHD = String(row[colSoHDIdx] || '').trim();
-                const block = String(row[colBlockIdx] || '').trim();
-                if (!soHD && !block) continue;
-
-
-                const nhanSuKey = String(row[colTechIdx] || '').trim();
-                const quanLyName = managerMapping[nhanSuKey] || String(row[colANIdx] || '').trim();
-                const rawTon = String(row[colTonGioJIdx] || '').trim().replace(',', '.').replace(/[^0-9.-]/g, '');
-
-
-                parsedRecords.push({
-                    "STT": parsedRecords.length + 1,
-                    "Block": block,
-                    "Số HĐ": soHD,
-                    "Tên đầy đủ": String(row[colTenKHIdx] || '').trim(),
-                    "Ngày hẹn": String(row[colNgayHenKIdx] || '').trim(),
-                    "Lịch hẹn": String(row[colLichHenMIdx] || '').trim(),
-                    "Hạn còn lại": rawTon !== '' ? parseFloat(rawTon) : 0,
-                    "Số lần hẹn": parseInt(row[colHenIdx], 10) || 0,
-                    "CL Lặp": parseInt(row[colCLLapIdx], 10) || 0,
-                    "Nhân sự": nhanSuKey,
-                    "KH Giục Tiến Độ": String(row[colUrgentIdx] || '').trim(),
-                    "TTCL": String(row[colTtclIdx] || 'Đang XL').trim(),
-                    "POP": String(row[colPopIdx] || '').trim().substring(0, 7),
-                    "Kiểm soát": String(row[colControlIdx] || '').trim(),
-                    "Cột AN": quanLyName
-                });
-            }
-            if (parsedRecords.length > 0) {
-                currentDataset = parsedRecords;
-                populateFilterOptions();
-                applyFilters();
-                return true;
-            }
-            return false;
-        }
-
-
-        function handleFileUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-                const rowsMatrix = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
-                if (processRowsMatrix(rowsMatrix)) showToast(`LOCAL LOAD: ${currentDataset.length} records.`, 'success');
-            };
-            reader.readAsArrayBuffer(file);
-            event.target.value = '';
-        }
-
-
-        function exportDataCSV() {
-            const dataToExport = getFilteredData();
-            if (!dataToExport.length) return;
-            const ws = XLSX.utils.json_to_sheet(dataToExport);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, "Kiem_Soat_Ca_Ton");
-            XLSX.writeFile(wb, "Bao_Cao_Kiem_Soat_Ca_Ton_Terminal.xlsx");
-        }
-
-
-        window.onload = function() {
-            fetchGoogleSheetData(false);
-            setInterval(() => fetchGoogleSheetData(false), 300000);
-        };
-    </script>
+  <header class="top">
+    <div class="brand">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+      </svg>
+      <div>
+        <h1>BÁO CÁO CHẤT LƯỢNG DỊCH VỤ CSAT</h1>
+        <p id="syncMeta">ĐANG KHỞI TẠO...</p>
+      </div>
+    </div>
+    <button type="button" class="btn" onclick="loadCsatData(true)">SYNC</button>
+  </header>
+
+  <div class="max-w-[1600px] mx-auto p-4 space-y-5 mt-2">
+    <section class="panel">
+      <div class="ph"><h2>[01] Bộ lọc khảo sát</h2></div>
+      <div class="pb grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div>
+          <label class="l" for="fTeam">Đội trưởng</label>
+          <select id="fTeam" class="f" onchange="render()"><option value="">-- TẤT CẢ --</option></select>
+        </div>
+        <div>
+          <label class="l" for="fTech">Nhân viên (KTV)</label>
+          <select id="fTech" class="f" onchange="render()"><option value="">-- TẤT CẢ --</option></select>
+        </div>
+        <div>
+          <label class="l" for="fScore">Điểm CSAT</label>
+          <select id="fScore" class="f" onchange="render()">
+            <option value="">-- TẤT CẢ --</option>
+            <option value="BAD">Điểm 1 - 2 (Không hài lòng)</option>
+            <option value="GOOD">Điểm 4 - 5 (Hài lòng)</option>
+          </select>
+        </div>
+        <div>
+          <label class="l" for="fSearch">Tìm kiếm</label>
+          <input id="fSearch" type="text" class="f" oninput="render()" placeholder="Số HĐ, SĐT, nội dung...">
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><h2>[02] Tổng quan CSAT</h2></div>
+      <div class="pb stats">
+        <div class="stat"><small>Tổng phiếu khảo sát</small><b id="kTotal">0</b></div>
+        <div class="stat ok"><small>Tỷ lệ hài lòng (4-5đ)</small><b id="kSatRate">0%</b></div>
+        <div class="stat er"><small>Phiếu 1 - 2 điểm</small><b id="kBad">0</b></div>
+        <div class="stat warn"><small>Điểm trung bình</small><b id="kAvg">0.0</b></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><h2>[03] Danh sách chi tiết phản hồi</h2></div>
+      <div class="tw">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Số HĐ</th>
+              <th>Khách hàng</th>
+              <th>KTV</th>
+              <th>Đội trưởng</th>
+              <th>Điểm</th>
+              <th>Ngày khảo sát</th>
+              <th>Ghi chú / Phản ánh</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const DATA_API_URL = "";
+    let DATASET = [];
+
+    function render() {
+      const team = document.getElementById('fTeam').value;
+      const tech = document.getElementById('fTech').value;
+      const score = document.getElementById('fScore').value;
+      const q = document.getElementById('fSearch').value.toLowerCase().trim();
+
+      const filtered = DATASET.filter(d => {
+        if (team && d.team !== team) return false;
+        if (tech && d.tech !== tech) return false;
+        if (score === 'BAD' && d.score > 2) return false;
+        if (score === 'GOOD' && d.score < 4) return false;
+        if (q && !JSON.stringify(d).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const total = filtered.length;
+      const bad = filtered.filter(d => d.score > 0 && d.score <= 2).length;
+      const good = filtered.filter(d => d.score >= 4).length;
+      const sum = filtered.reduce((acc, d) => acc + (Number(d.score) || 0), 0);
+
+      document.getElementById('kTotal').textContent = total;
+      document.getElementById('kBad').textContent = bad;
+      document.getElementById('kSatRate').textContent = total ? ((good / total) * 100).toFixed(1) + '%' : '0%';
+      document.getElementById('kAvg').textContent = total ? (sum / total).toFixed(2) : '0.0';
+
+      const tbody = document.getElementById('tableBody');
+      if (!total) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:var(--muted);">Chưa có dữ liệu CSAT.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered.map((d, i) => `
+        <tr>
+          <td style="color:var(--muted);">${i + 1}</td>
+          <td style="color:#fff;font-weight:700;">${d.contract || '-'}</td>
+          <td>${d.customer || '-'}</td>
+          <td>${d.tech || '-'}</td>
+          <td style="color:var(--cyan);">${d.team || '-'}</td>
+          <td><span class="${d.score <= 2 ? 'badge-bad' : 'badge-ok'}">${d.score || '-'}</span></td>
+          <td>${d.date || '-'}</td>
+          <td>${d.note || '-'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function populateFilters() {
+      const fill = (id, arr) => {
+        const el = document.getElementById(id), cur = el.value;
+        el.innerHTML = '<option value="">-- TẤT CẢ --</option>' + arr.map(x => `<option value="${x}">${x}</option>`).join('');
+        if (arr.includes(cur)) el.value = cur;
+      };
+      fill('fTeam', [...new Set(DATASET.map(d => d.team).filter(Boolean))].sort());
+      fill('fTech', [...new Set(DATASET.map(d => d.tech).filter(Boolean))].sort());
+    }
+
+    function applyData(res) {
+      const r = res || {};
+      const rows = r.rows || r.matrix || [];
+      if (Array.isArray(rows) && rows.length > 1 && Array.isArray(rows[0])) {
+        const h = rows[0].map(c => String(c || '').toLowerCase());
+        const find = keys => h.findIndex(col => keys.some(k => col.includes(k)));
+        const iHd = Math.max(0, find(['hđ', 'hợp đồng']));
+        const iKh = find(['khách hàng', 'tên']);
+        const iTech = find(['nhân sự', 'ktv', 'nhân viên']);
+        const iTeam = find(['đội trưởng', 'tổ', 'quản lý']);
+        const iScore = find(['điểm', 'csat', 'đánh giá']);
+        const iDate = find(['ngày']);
+        const iNote = find(['ghi chú', 'nội dung', 'lý do']);
+        DATASET = rows.slice(1).map(row => ({
+          contract: String(row[iHd] || '').trim(),
+          customer: iKh >= 0 ? String(row[iKh] || '').trim() : '',
+          tech: iTech >= 0 ? String(row[iTech] || '').trim() : '',
+          team: iTeam >= 0 ? String(row[iTeam] || '').trim() : '',
+          score: iScore >= 0 ? (parseFloat(row[iScore]) || 0) : 0,
+          date: iDate >= 0 ? String(row[iDate] || '').trim() : '',
+          note: iNote >= 0 ? String(row[iNote] || '').trim() : ''
+        })).filter(x => x.contract || x.tech);
+      } else if (Array.isArray(r.items)) {
+        DATASET = r.items;
+      }
+      populateFilters();
+      render();
+      document.getElementById('syncMeta').textContent = `${r.fromCache ? 'CACHE' : 'LIVE'} · SYNCED: ${r.syncedAt || new Date().toLocaleTimeString('vi-VN')}`;
+    }
+
+    async function loadCsatData(manual = false) {
+      document.getElementById('syncMeta').textContent = 'ĐANG TẢI DỮ LIỆU...';
+      if (window.google && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(applyData)
+          .withFailureHandler(() => { document.getElementById('syncMeta').textContent = 'LỖI TẢI DỮ LIỆU'; })
+          .getCsatData(Boolean(manual));
+        return;
+      }
+      if (!DATA_API_URL) {
+        document.getElementById('syncMeta').textContent = 'CHƯA CẤU HÌNH DATA_API_URL';
+        render();
+        return;
+      }
+      try {
+        const sep = DATA_API_URL.includes('?') ? '&' : '?';
+        const resp = await fetch(`${DATA_API_URL}${sep}type=csat&refresh=${manual ? 1 : 0}`);
+        applyData(await resp.json());
+      } catch (e) {
+        document.getElementById('syncMeta').textContent = 'LỖI KẾT NỐI API';
+      }
+    }
+
+    window.addEventListener('load', () => { loadCsatData(false); setInterval(() => loadCsatData(false), 300000); });
+  </script>
 </body>
 </html>
