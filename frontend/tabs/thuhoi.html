@@ -1,847 +1,246 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard Tỉ Lệ Thu Hồi Thiết Bị - TQG</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#030b0c; --bg-grid:rgba(45,226,196,.055);
-  --panel:#07191c; --panel-2:#051214;
-  --line:#0f4b4f; --line-hi:#1b8a86;
-  --cyan:#2de2c4; --cyan-dim:#1a8f7c;
-  --text:#c4eee6; --muted:#5b9690;
-  --ok:#35e08f; --err:#ff5c63; --warn:#f2b84b;
-  --s-nk:#4aa8ff; --s-cnk:#35e08f; --s-fail:#ff8a4c; --s-pend:#3b5f5c;
-  --font-ui:"Chakra Petch","JetBrains Mono",system-ui,sans-serif;
-  --font-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
-  color-scheme:dark;
-}
-*{box-sizing:border-box}
-html,body{min-height:100%}
-body{
-  margin:0;background-color:var(--bg);
-  background-image:linear-gradient(var(--bg-grid) 1px,transparent 1px),linear-gradient(90deg,var(--bg-grid) 1px,transparent 1px);
-  background-size:36px 36px;color:var(--text);
-  font-family:var(--font-mono);font-size:12px;line-height:1.5;
-  padding:0 max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));
-}
-button,input,select{font:inherit;color:inherit}
-.wrap{max-width:1600px;margin:0 auto}
-.num{font-variant-numeric:tabular-nums}
-::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--line-hi)}::-webkit-scrollbar-track{background:#041012}
-
-
-/* header */
-.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 12px;border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:12px;min-width:0}
-.brand svg{flex:none;width:22px;height:22px;color:var(--cyan)}
-.brand h1{margin:0;font:700 17px/1.1 var(--font-ui);letter-spacing:.04em;color:var(--cyan);text-transform:uppercase}
-.brand p{margin:2px 0 0;font-size:10px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
-.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.tabs{display:flex;gap:8px;margin-top:14px;overflow-x:auto}
-.tab{padding:9px 16px;border:1px solid var(--line);background:var(--panel-2);color:var(--muted);font:700 11px/1 var(--font-ui);letter-spacing:.09em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
-.tab:hover{border-color:var(--cyan);color:var(--text)}
-.tab.on{background:rgba(45,226,196,.14);border-color:var(--cyan);color:var(--cyan)}
-.tab .badge{margin-left:8px;padding:2px 6px;border:1px solid var(--line-hi);color:var(--text);font-size:10px}
-
-
-/* panel */
-.stack{display:flex;flex-direction:column;gap:16px;margin-top:16px}
-.panel{position:relative;background:linear-gradient(180deg,var(--panel),var(--panel-2));border:1px solid var(--line);min-width:0}
-.panel::before,.panel::after{content:"";position:absolute;width:10px;height:10px;border:1px solid var(--cyan);pointer-events:none}
-.panel::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
-.panel::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
-.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);background:rgba(45,226,196,.04)}
-.ph .tag{font-size:10px;color:var(--muted);letter-spacing:.06em;white-space:nowrap}
-.ph h2,.ph h3{margin:0;font:700 12px/1.2 var(--font-ui);letter-spacing:.07em;text-transform:uppercase;color:#fff}
-.ph .ttl{display:flex;gap:10px;align-items:center;flex:1;min-width:0}
-.pb{padding:14px}
-.grid12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
-.c5{grid-column:span 5}.c7{grid-column:span 7}
-@media (max-width:1000px){.c5,.c7{grid-column:span 12}}
-
-
-/* form */
-label.l{display:block;margin:0 0 5px;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--cyan-dim)}
-.f{width:100%;background:#030c0e;border:1px solid var(--line);padding:9px 10px;font-size:11.5px;outline:none;min-width:0;border-radius:0}
-.f:focus{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan) inset}
-select.f{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--cyan) 50%),linear-gradient(135deg,var(--cyan) 50%,transparent 50%);background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px}
-select.f option{background:#041012}
-input[type=date].f{color-scheme:dark}
-.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
-.frow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
-.chk{display:inline-flex;align-items:center;gap:8px;font-size:11px;color:var(--text);cursor:pointer}
-.chk input{accent-color:var(--cyan);width:14px;height:14px}
-
-
-/* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 14px;border:1px solid var(--line-hi);background:rgba(45,226,196,.06);color:var(--cyan);font:700 10.5px/1 var(--font-ui);letter-spacing:.09em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
-.btn svg{width:12px;height:12px;flex:none}
-.btn:hover{background:rgba(45,226,196,.16);border-color:var(--cyan)}
-.btn:focus-visible,.tab:focus-visible,.seg button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-.btn.ghost{padding:8px 12px;background:transparent;border-color:var(--line);color:var(--text)}
-.btn.ok{background:rgba(53,224,143,.1);border-color:var(--ok);color:var(--ok)}
-.seg{display:inline-flex;border:1px solid var(--line);background:#030c0e;flex-wrap:wrap}
-.seg button{padding:8px 12px;border:0;background:transparent;color:var(--muted);font:700 10px/1 var(--font-ui);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
-.seg button+button{border-left:1px solid var(--line)}
-.seg button:hover{color:var(--text)}
-.seg button.on{background:rgba(45,226,196,.16);color:var(--cyan)}
-.seglbl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-
-
-/* KPI */
-.kpis{display:grid;grid-template-columns:1.3fr repeat(4,minmax(0,1fr));gap:12px}
-@media (max-width:1200px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis .kpi:first-child{grid-column:1/-1}}
-@media (max-width:560px){.kpis{grid-template-columns:minmax(0,1fr)}}
-.kpi{border:1px solid var(--line);background:#030c0e;padding:14px}
-.kpi.main{border-color:var(--cyan);background:rgba(45,226,196,.06)}
-.kpi small{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.kpi .tg{padding:2px 7px;border:1px solid var(--line-hi);color:var(--cyan);letter-spacing:.05em}
-.kpi b{display:block;margin-top:8px;font:700 28px/1.1 var(--font-ui);font-variant-numeric:tabular-nums;color:#fff;letter-spacing:.02em}
-.kpi.main b{font-size:36px;color:var(--cyan)}
-.kpi.ok b,.kpi.ok small{color:var(--ok)}
-.kpi.er b,.kpi.er small{color:var(--err)}
-.kpi .sub{margin-top:8px;font-size:10px;color:var(--muted);letter-spacing:.03em}
-.kpi .sub b{display:inline;font:700 11px var(--font-mono);color:var(--text);margin:0}
-.kpi .gap{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-.bar{position:relative;height:10px;background:#041012;border:1px solid var(--line);overflow:hidden;margin-top:10px}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#14a58f,var(--cyan));transition:width .4s ease}
-
-
-/* categories */
-.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-.cat{border:1px solid var(--line);background:#030c0e;padding:14px}
-.cat .hd{display:flex;justify-content:space-between;align-items:baseline}
-.cat h4{margin:0;font:700 12px var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--cyan-dim)}
-.cat .v{font:700 24px var(--font-ui);color:#fff}
-.cat .ft{display:flex;justify-content:space-between;gap:8px;margin-top:10px;font-size:10px;color:var(--muted)}
-.cat .ft b{color:var(--text)}
-
-
-/* charts */
-.chart{position:relative}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:10px;font-size:10px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
-.dot{display:inline-block;width:9px;height:9px;vertical-align:middle;margin-right:6px}
-.scroll{overflow-y:auto;max-height:520px}
-
-
-/* tables */
-.tw{overflow:auto}
-table{width:100%;border-collapse:collapse;font-size:11px}
-thead th{position:sticky;top:0;background:#061719;z-index:1;text-align:left;padding:10px;font-size:9.5px;font-weight:700;letter-spacing:.06em;color:var(--cyan-dim);border-bottom:1px solid var(--line);white-space:nowrap;text-transform:uppercase}
-th.r,td.r{text-align:right}th.c,td.c{text-align:center}
-tbody td{padding:9px 10px;border-bottom:1px solid rgba(15,75,79,.55);color:#a9dcd2;white-space:nowrap}
-tbody tr:hover td{background:rgba(45,226,196,.05)}
-tbody tr.zero td{color:var(--muted)}
-td.k{color:#fff;font-weight:700}
-td.recc{background:rgba(53,224,143,.06);color:var(--ok);font-weight:700}
-td.pendc{background:rgba(255,92,99,.06);color:var(--err);font-weight:700}
-th.recc{color:var(--ok)}th.pendc{color:var(--err)}
-tfoot td{padding:11px 10px;background:rgba(45,226,196,.1);color:#fff;font-weight:700;border-top:1px solid var(--cyan)}
-.rc{display:flex;align-items:center;gap:8px;min-width:150px}
-.rc .bar{flex:1;margin:0;height:8px}
-.rc span{width:56px;text-align:right;font-weight:700;color:#fff}
-.good{color:var(--ok);font-weight:700}.bad{color:var(--err);font-weight:700}
-.dmax{max-height:650px}
-.pager{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--line);font-size:10.5px;color:var(--muted)}
-.pager div{display:flex;gap:8px}
-.hidden{display:none!important}
-
-
-/* toast */
-#toast{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;flex-direction:column;gap:8px;max-width:380px}
-.tt{padding:11px 14px;border:1px solid var(--line-hi);border-left:3px solid var(--cyan);background:#041012;font-size:11px;font-weight:700;letter-spacing:.03em}
-.tt.error{border-color:var(--err);color:var(--err)}.tt.ok{border-color:var(--ok);color:var(--ok)}
-footer{margin:24px auto 0;max-width:1600px;padding:14px 0 4px;border-top:1px solid var(--line);text-align:center;font-size:10px;letter-spacing:.05em;color:var(--muted)}
-@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Báo cáo tỉ lệ thu hồi thiết bị</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #030b0c; --bg-grid: rgba(45,226,196,.055);
+      --panel: #07191c; --panel-2: #051214;
+      --line: #0f4b4f; --line-hi: #1b8a86;
+      --cyan: #2de2c4; --cyan-dim: #1a8f7c;
+      --text: #c4eee6; --muted: #5b9690;
+      --ok: #35e08f; --err: #ff5c63; --warn: #f2b84b;
+      --font-ui: "Chakra Petch", "JetBrains Mono", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+      color-scheme: dark;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { min-height: 100%; margin: 0; }
+    body {
+      background-color: var(--bg);
+      background-image: linear-gradient(var(--bg-grid) 1px, transparent 1px), linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+      background-size: 36px 36px;
+      color: var(--text); font-family: var(--font-mono); font-size: 12px; line-height: 1.5;
+      padding: 0 16px 24px;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    .wrap { max-width: 1600px; margin: 0 auto; }
+    .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0 12px; border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand svg { width: 22px; height: 22px; flex: none; color: var(--cyan); }
+    .brand h1 { margin: 0; font: 700 17px/1.1 var(--font-ui); color: var(--cyan); text-transform: uppercase; }
+    .brand p { margin: 2px 0 0; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .stack { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
+    .panel { background: linear-gradient(180deg, var(--panel), var(--panel-2)); border: 1px solid var(--line); min-width: 0; }
+    .ph { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: rgba(45,226,196,.04); }
+    .ph h2 { margin: 0; font: 700 12px/1.2 var(--font-ui); text-transform: uppercase; color: #fff; }
+    .pb { padding: 14px; }
+    label.l { display: block; margin: 0 0 5px; font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--cyan-dim); }
+    .f { width: 100%; background: #030c0e; border: 1px solid var(--line); padding: 8px 10px; font-size: 11.5px; outline: none; }
+    .fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 12px; border: 1px solid var(--line-hi); background: rgba(45,226,196,.06); color: var(--cyan); font: 700 10.5px/1 var(--font-ui); text-transform: uppercase; cursor: pointer; }
+    .btn.ok { background: rgba(53,224,143,.1); border-color: var(--ok); color: var(--ok); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .kpi { border: 1px solid var(--line); background: #030c0e; padding: 14px; }
+    .kpi small { font-size: 9.5px; font-weight: 700; text-transform: uppercase; color: var(--muted); display: block; }
+    .kpi b { display: block; margin-top: 8px; font: 700 28px/1.1 var(--font-ui); color: #fff; }
+    .kpi.main b { color: var(--cyan); }
+    .kpi.ok b { color: var(--ok); }
+    .kpi.er b { color: var(--err); }
+    .tw { overflow: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    thead th { position: sticky; top: 0; background: #061719; text-align: left; padding: 10px; font-size: 9.5px; color: var(--cyan-dim); border-bottom: 1px solid var(--line); white-space: nowrap; text-transform: uppercase; }
+    tbody td { padding: 9px 10px; border-bottom: 1px solid rgba(15,75,79,.55); white-space: nowrap; }
+    th.r, td.r { text-align: right; }
+  </style>
 </head>
 <body>
-<div id="toast"></div>
-<div class="wrap">
-  <header>
-    <div class="top">
-      <div class="brand">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg>
-        <div>
-          <h1>Báo cáo tỉ lệ thu hồi thiết bị · Tin TQG</h1>
-          <p id="syncStatus">APPS SCRIPT DIRECT ENGINE</p>
-        </div>
-      </div>
-      <div class="tools">
-        <button class="btn" onclick="loadFromSheet(true)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg>Làm mới</button>
-        <button class="btn ok" onclick="exportWorkbook()">Xuất Excel</button>
-      </div>
-    </div>
-    <div class="tabs">
-      <button id="tab-baocao" class="tab on" onclick="switchTab('baocao')">Báo cáo</button>
-      <button id="tab-chitiet" class="tab" onclick="switchTab('chitiet')">Chi tiết thu hồi<span class="badge" id="badgeRows">0</span></button>
-    </div>
-  </header>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+        </svg>
+        <div>
+          <h1>Báo cáo tỉ lệ thu hồi thiết bị · Tin TQG</h1>
+          <p id="syncStatus">ĐANG KHỞI TẠO...</p>
+        </div>
+      </div>
+      <div class="tools">
+        <button class="btn" type="button" onclick="loadFromSheet(true)">Làm mới</button>
+        <button class="btn ok" type="button" onclick="exportWorkbook()">Xuất Excel</button>
+      </div>
+    </header>
 
+    <main class="stack">
+      <section class="panel">
+        <div class="ph"><h2>Bộ lọc</h2></div>
+        <div class="pb fgrid">
+          <div><label class="l" for="fCaptain">Đội trưởng</label><select id="fCaptain" class="f"><option value="ALL">Tất cả</option></select></div>
+          <div><label class="l" for="fStaff">Nhân viên</label><select id="fStaff" class="f"><option value="ALL">Tất cả</option></select></div>
+          <div><label class="l" for="fCat">Chủng loại</label><select id="fCat" class="f"><option value="ALL">Tất cả</option></select></div>
+          <div><label class="l" for="fKpi">KPI %</label><input id="fKpi" type="number" min="0" max="100" value="60" class="f"></div>
+        </div>
+      </section>
 
-  <main class="stack">
-    <!-- SEC-01 FILTERS -->
-    <section class="panel" aria-labelledby="h01">
-      <div class="ph"><span class="ttl"><span class="tag"></span><h2 id="h01">Bộ lọc</h2></span></div>
-      <div class="pb">
-        <div class="fgrid">
-          <div><label class="l" for="fCaptain">Đội trưởng</label><select id="fCaptain" class="f"></select></div>
-          <div><label class="l" for="fStaff">Nhân viên</label><select id="fStaff" class="f"></select></div>
-          <div><label class="l" for="fCat">Chủng loại</label><select id="fCat" class="f"></select></div>
-          <div><label class="l" for="fReason">Lý do thu hồi</label><select id="fReason" class="f"></select></div>
-          <div><label class="l" for="fMonth">Tháng tạo</label><select id="fMonth" class="f"></select></div>
-          <div><label class="l" for="fFrom">Tạo từ ngày</label><input type="date" id="fFrom" class="f"></div>
-          <div><label class="l" for="fTo">Đến ngày</label><input type="date" id="fTo" class="f"></div>
-          <div style="display:flex;gap:10px;align-items:end">
-            <div style="width:80px"><label class="l" for="fKpi">KPI %</label><input id="fKpi" type="number" min="0" max="100" value="60" class="f num"></div>
-            <button class="btn ghost" style="flex:1" onclick="resetFilters()">Bỏ lọc</button>
-          </div>
-        </div>
-        <div class="frow">
-          <label class="chk"><input type="checkbox" id="fAccessory"> Tính cả phụ kiện</label>
-          <div class="seglbl">
-            <label class="l" style="margin:0">Chọn nhanh</label>
-            <div class="seg" id="quickSeg">
-              <button data-q="today">Hôm nay</button><button data-q="7d">7 ngày</button><button data-q="month">Tháng này</button><button data-q="prev">Tháng trước</button><button data-q="all">Tất cả</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+      <section class="panel">
+        <div class="ph"><h2>Tỉ lệ thu hồi</h2></div>
+        <div class="pb kpis">
+          <div class="kpi main"><small>Tỉ lệ thu hồi (theo HĐ)</small><b id="kRate">0%</b></div>
+          <div class="kpi"><small>Tổng HĐ cần thu</small><b id="kTotal">0</b></div>
+          <div class="kpi ok"><small>Đã thu hồi</small><b id="kRec">0</b></div>
+          <div class="kpi er"><small>Chưa thu hồi (tồn)</small><b id="kPend">0</b></div>
+        </div>
+      </section>
 
+      <section class="panel">
+        <div class="ph"><h2>Bảng tổng hợp</h2></div>
+        <div class="pb tw">
+          <table>
+            <thead>
+              <tr>
+                <th>Nhân sự / Nhóm</th>
+                <th class="r">Tổng HĐ</th>
+                <th class="r">Đã TH</th>
+                <th class="r">Chưa TH</th>
+                <th class="r">Tỉ lệ</th>
+              </tr>
+            </thead>
+            <tbody id="sumBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
 
-    <div id="view-baocao" class="stack" style="margin-top:0">
-      <!-- SEC-02 KPI -->
-      <section class="panel" aria-labelledby="h02">
-        <div class="ph"><span class="ttl"><span class="tag"></span><h2 id="h02">Tỉ lệ</h2></span></div>
-        <div class="pb">
-          <div class="kpis">
-            <div class="kpi main">
-              <small>Tỉ lệ thu hồi (theo HĐ)<span class="tg" id="kTarget">KPI 60%</span></small>
-              <b id="kRate">0%</b>
-              <div class="gap" id="kGap">--</div>
-              <div class="bar"><i id="kRateBar"></i></div>
-              <div class="sub">Tỉ lệ theo thiết bị: <b id="kDevRate">0%</b></div>
-            </div>
-            <div class="kpi">
-              <small>HĐ thu được / Tổng HĐ</small>
-              <b><span id="kRatioRec" style="color:var(--ok)">0</span><span style="color:var(--muted)"> / </span><span id="kRatioTotal">0</span></b>
-              <div class="sub" id="kRatioSub"></div>
-            </div>
-            <div class="kpi">
-              <small>Tổng HĐ cần thu</small>
-              <b id="kTotal">0</b>
-              <div class="sub" id="kTotalSub"></div>
-            </div>
-            <div class="kpi ok">
-              <small>Đã thu hồi</small>
-              <b id="kRec">0</b>
-              <div class="sub" id="kRecSub"></div>
-            </div>
-            <div class="kpi er">
-              <small>Chưa thu hồi (tồn)</small>
-              <b id="kPend">0</b>
-              <div class="sub" id="kPendSub"></div>
-            </div>
-          </div>
-        </div>
-      </section>
+  <script>
+    const DATA_API_URL = "";
+    let RAW = [];
+    const $ = id => document.getElementById(id);
 
+    function render() {
+      const cap = $('fCaptain').value, stf = $('fStaff').value, cat = $('fCat').value;
+      const rows = RAW.filter(r =>
+        (cap === 'ALL' || r.dt === cap) &&
+        (stf === 'ALL' || r.nv === stf) &&
+        (cat === 'ALL' || r.cat === cat)
+      );
+      const contracts = new Map();
+      rows.forEach(r => {
+        const isRec = /da nhap kho|da th|chua nhap kho/i.test(String(r.st || ''));
+        contracts.set(r.hd, contracts.get(r.hd) || isRec);
+      });
+      const total = contracts.size;
+      const rec = [...contracts.values()].filter(Boolean).length;
+      const pend = Math.max(0, total - rec);
+      const rate = total ? ((rec / total) * 100).toFixed(1).replace('.', ',') + '%' : '0%';
 
-      <!-- SEC-03 CATEGORIES -->
-      <section class="panel" aria-labelledby="h03">
-        <div class="ph"><span class="ttl"><span class="tag"></span><h2 id="h03">Tỉ trọng thiết bị</h2></span></div>
-        <div class="pb"><div class="cats" id="catCards"></div></div>
-      </section>
+      $('kRate').textContent = rate;
+      $('kTotal').textContent = total;
+      $('kRec').textContent = rec;
+      $('kPend').textContent = pend;
 
+      const byNv = new Map();
+      rows.forEach(r => {
+        const k = r.nv || 'Chưa phân công';
+        if (!byNv.has(k)) byNv.set(k, new Map());
+        const isRec = /da nhap kho|da th|chua nhap kho/i.test(String(r.st || ''));
+        byNv.get(k).set(r.hd, byNv.get(k).get(r.hd) || isRec);
+      });
 
-      <!-- SEC-04 CHARTS 1 -->
-      <div class="grid12">
-        <section class="panel c5" aria-labelledby="h04">
-          <div class="ph"><span class="ttl"><span class="tag"></span><h2 id="h04">Tỉ lệ thu hồi theo Đội trưởng</h2></span></div>
-          <div class="pb"><div class="chart" style="height:280px"><canvas id="cCaptain"></canvas></div></div>
-        </section>
-        <section class="panel c7" aria-labelledby="h05">
-          <div class="ph"><span class="ttl"><span class="tag"></span><h2 id="h05">Tỉ trọng HĐ theo Đội trưởng</h2></span></div>
-          <div class="pb">
-            <div id="legendStatus" class="legend"></div>
-            <div class="chart" style="height:256px"><canvas id="cStatus"></canvas></div>
-          </div>
-        </section>
-      </div>
+      const list = [...byNv.entries()].map(([k, map]) => {
+        const t = map.size, d = [...map.values()].filter(Boolean).length;
+        return { k, t, d, c: Math.max(0, t - d), r: t ? ((d / t) * 100).toFixed(1).replace('.', ',') + '%' : '0%' };
+      });
 
+      $('sumBody').innerHTML = list.length ? list.map(x => `
+        <tr>
+          <td><b>${x.k}</b></td>
+          <td class="r">${x.t}</td>
+          <td class="r" style="color:var(--ok);">${x.d}</td>
+          <td class="r" style="color:var(--err);">${x.c}</td>
+          <td class="r"><b>${x.r}</b></td>
+        </tr>
+      `).join('') : '<tr><td colspan="5" style="padding:18px;color:var(--muted);">Chưa có dữ liệu.</td></tr>';
+    }
 
-      <!-- SEC-06 CHARTS 2 -->
-      <div class="grid12">
-        <section class="panel c7" aria-labelledby="h06">
-          <div class="ph"><span class="ttl"><span class="tag"></span><h2 id="h06">Xếp hạng theo Nhân viên</h2></span></div>
-          <div class="pb"><div class="scroll"><div class="chart" id="staffWrap"><canvas id="cStaff"></canvas></div></div></div>
-        </section>
-        <section class="panel c5" aria-labelledby="h07">
-          <div class="ph"><span class="ttl"><span class="tag"></span><h2 id="h07">Xu hướng theo tháng tạo</h2></span></div>
-          <div class="pb"><div class="chart" style="height:300px"><canvas id="cMonth"></canvas></div></div>
-        </section>
-      </div>
+    function buildFilters() {
+      const uniq = k => [...new Set(RAW.map(r => r[k]).filter(Boolean))].sort();
+      const fill = (id, arr) => {
+        const el = $(id), cur = el.value;
+        el.innerHTML = '<option value="ALL">Tất cả</option>' + arr.map(x => `<option value="${x}">${x}</option>`).join('');
+        if (arr.includes(cur)) el.value = cur;
+      };
+      fill('fCaptain', uniq('dt'));
+      fill('fStaff', uniq('nv'));
+      fill('fCat', uniq('cat'));
+    }
 
+    function ingest(headers, rows) {
+      const idx = name => headers.findIndex(h => String(h || '').trim().toLowerCase() === name.toLowerCase());
+      const iHd = Math.max(0, idx('Số hợp đồng'));
+      const iNv = idx('Nhân viên') >= 0 ? idx('Nhân viên') : 7;
+      const iSt = idx('Tình trạng thu hồi') >= 0 ? idx('Tình trạng thu hồi') : 11;
+      const iCat = idx('Đếm') >= 0 ? idx('Đếm') : 32;
+      const iDt = idx('Đội trưởng') >= 0 ? idx('Đội trưởng') : 33;
 
-      <!-- SEC-08 SUMMARY -->
-      <section class="panel" aria-labelledby="h08">
-        <div class="ph">
-          <span class="ttl"><span class="tag"></span><h2 id="h08">Bảng tổng hợp tỉ lệ thu hồi</h2></span>
-          <div class="seg" id="grpSeg">
-            <button data-g="captain" class="on">Đội trưởng</button><button data-g="staff">Nhân viên</button><button data-g="cat">Chủng loại</button><button data-g="reason">Lý do thu hồi</button>
-          </div>
-        </div>
-        <div class="tw">
-          <table>
-            <thead><tr>
-              <th class="c" style="width:48px">STT</th><th id="thKey">Đội trưởng</th>
-              <th class="r">Tổng HĐ</th><th class="r">SL TB</th><th class="r">Đã NK</th><th class="r">Đã TH chưa NK</th>
-              <th class="r recc">Cộng đã TH</th><th class="r">TH không TC</th><th class="r pendc">Chưa thu hồi</th>
-              <th style="min-width:190px">Tỉ lệ thu hồi</th><th class="c">Đánh giá</th>
-            </tr></thead>
-            <tbody id="sumBody"></tbody>
-            <tfoot id="sumFoot"></tfoot>
-          </table>
-        </div>
-      </section>
-    </div>
+      RAW = (rows || []).map(r => ({
+        hd: String(r[iHd] || '').trim(),
+        nv: String(r[iNv] || '').trim() || 'Chưa phân công',
+        st: String(r[iSt] || '').trim(),
+        cat: String(r[iCat] || '').trim().toUpperCase(),
+        dt: String(r[iDt] || '').trim() || 'Chưa xác định'
+      })).filter(x => x.hd);
 
+      buildFilters();
+      render();
+    }
 
-    <!-- DETAIL -->
-    <section id="view-chitiet" class="panel hidden" aria-labelledby="h09">
-      <div class="ph">
-        <span class="ttl"><span class="tag"></span><h2 id="h09">Chi tiết thu hồi</h2></span>
-        <div style="display:flex;flex-wrap:wrap;gap:10px">
-          <select id="dStatus" class="f" style="width:auto"></select>
-          <input id="dSearch" type="text" class="f" style="width:280px;max-width:100%" placeholder="Tìm Số HĐ, KH, thiết bị, MAC, NV…">
-        </div>
-      </div>
-      <div class="tw dmax">
-        <table><thead><tr id="dHead"></tr></thead><tbody id="dBody"></tbody></table>
-      </div>
-      <div class="pager">
-        <span id="dPageInfo"></span>
-        <div><button class="btn ghost" onclick="dPage(-1)">‹ Trước</button><button class="btn ghost" onclick="dPage(1)">Sau ›</button></div>
-      </div>
-    </section>
-  </main>
-</div>
-<footer></footer>
+    function applyRes(res) {
+      const r = res || {};
+      ingest(r.headers || [], r.rows || []);
+      $('syncStatus').textContent = `${r.fromCache ? 'CACHE' : 'LIVE'} · SYNCED: ${r.syncedAt || new Date().toLocaleTimeString('vi-VN')}`;
+    }
 
+    async function loadFromSheet(manual = false) {
+      $('syncStatus').textContent = 'ĐANG TẢI DỮ LIỆU...';
+      if (window.google && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(applyRes)
+          .withFailureHandler(() => { $('syncStatus').textContent = 'LỖI TẢI DỮ LIỆU'; })
+          .getThuHoiData(Boolean(manual));
+        return;
+      }
+      if (!DATA_API_URL) {
+        $('syncStatus').textContent = 'CHƯA CẤU HÌNH DATA_API_URL';
+        render();
+        return;
+      }
+      try {
+        const sep = DATA_API_URL.includes('?') ? '&' : '?';
+        const resp = await fetch(`${DATA_API_URL}${sep}type=thuhoi&refresh=${manual ? 1 : 0}`);
+        applyRes(await resp.json());
+      } catch (e) {
+        $('syncStatus').textContent = 'LỖI KẾT NỐI API';
+      }
+    }
 
-<script>
-/* ================== CẤU HÌNH ================== */
-const CAPTAIN_LABEL = { 'NghiaVM1':'TK1 · NghiaVM1', 'LongTT':'TK2 · LongTT', 'HaHH':'TK3 · HaHH' };
-const MAIN_CATS = ['MODEM','BOX','CAM'];
-const CAT_LABEL = { MODEM:'MODEM', BOX:'BOX', CAM:'CAMERA', 'PHỤ KIỆN':'Phụ kiện' };
+    function exportWorkbook() {
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(RAW);
+      XLSX.utils.book_append_sheet(wb, ws, 'ThuHoi');
+      XLSX.writeFile(wb, 'Bao_cao_thu_hoi.xlsx');
+    }
 
-
-const STATUS = {
-  NK:   { label:'Đã nhập kho',           hex:'#4aa8ff' },
-  CNK:  { label:'Đã TH - Chưa nhập kho', hex:'#35e08f' },
-  FAIL: { label:'TH không thành công',   hex:'#ff8a4c' },
-  PEND: { label:'Chưa thu hồi',          hex:'#3b5f5c' },
-};
-const ORDER = ['NK','CNK','FAIL','PEND'];
-const C = { cyan:'#2de2c4', grid:'rgba(45,226,196,.12)', axis:'#1b8a86', text:'#7fb9b0', err:'#ff5c63', panel:'#07191c' };
-
-
-let RAW = [];
-let HEADERS = [];
-let state = { group:'captain', page:0 };
-const charts = {};
-
-
-/* ================== TIỆN ÍCH ================== */
-const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/[^a-z0-9]/g,'');
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt = n => Number(n).toLocaleString('vi-VN');
-const pct = (a,b) => b ? a/b*100 : 0;
-const pctTxt = v => v.toFixed(1).replace('.', ',') + '%';
-const $ = id => document.getElementById(id);
-function toast(msg, type='info'){
-  const el = document.createElement('div');
-  el.className = 'tt ' + type; el.textContent = msg; $('toast').appendChild(el);
-  setTimeout(()=>el.remove(), type==='error' ? 12000 : 5000);
-}
-const pad = n => String(n).padStart(2,'0');
-function mkDT(y, mo, d, h, mi){
-  y = +y; mo = +mo; d = +d; h = +h || 0; mi = +mi || 0;
-  if (y < 100) y += 2000;
-  if (!y || mo < 1 || mo > 12 || d < 1 || d > 31) return { iso:'', disp:'' };
-  return { iso: `${y}-${pad(mo)}-${pad(d)}`, disp: `${pad(d)}/${pad(mo)}/${y}` + (h || mi ? ` ${pad(h)}:${pad(mi)}` : '') };
-}
-function parseDT(v){
-  if (v === null || v === undefined || v === '') return { iso:'', disp:'' };
-  if (v instanceof Date && !isNaN(v)) return mkDT(v.getFullYear(), v.getMonth()+1, v.getDate(), v.getHours(), v.getMinutes());
-  if (typeof v === 'number' && v > 20000 && v < 80000) {
-    const d = new Date(Math.round((v - 25569) * 86400) * 1000);
-    return mkDT(d.getUTCFullYear(), d.getUTCMonth()+1, d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes());
-  }
-  const s = String(v).trim();
-  let m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})(?:[ T]+(\d{1,2}):(\d{2}))?/);
-  if (m) return mkDT(m[3], m[2], m[1], m[4], m[5]);
-  m = s.match(/^Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+))?/);
-  if (m) return mkDT(m[1], +m[2] + 1, m[3], m[4], m[5]);
-  m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T]+(\d{1,2}):(\d{2}))?/);
-  if (m) return mkDT(m[1], m[2], m[3], m[4], m[5]);
-  if (/^\d+(\.\d+)?$/.test(s)) return parseDT(+s);
-  return { iso:'', disp:s };
-}
-function statusCode(s){
-  const n = norm(s);
-  if (!n) return 'PEND';
-  if (n.includes('chuanhapkho')) return 'CNK';
-  if (n.includes('danhapkho')) return 'NK';
-  if (n.includes('khongthanhcong') || n.includes('chuathanhcong')) return 'FAIL';
-  return 'PEND';
-}
-
-
-/* ================== NẠP DỮ LIỆU ================== */
-function colIndex(headers, names, fallback){
-  const nh = headers.map(norm);
-  for (const n of names){ const i = nh.indexOf(norm(n)); if (i >= 0) return i; }
-  return fallback;
-}
-function ingest(headers, rows){
-  HEADERS = headers;
-  const I = {
-    hd:   colIndex(headers, ['Số hợp đồng'], 1),
-    kh:   colIndex(headers, ['Tên khách hàng'], 5),
-    nv:   colIndex(headers, ['Nhân viên'], 7),
-    tb:   colIndex(headers, ['Thiết bị thu hồi'], 8),
-    mac:  colIndex(headers, ['MAC'], 9),
-    st:   colIndex(headers, ['Tình trạng thu hồi'], 11),
-    ly:   colIndex(headers, ['Lý do thu hồi'], 12),
-    tao:  colIndex(headers, ['Ngày tạo'], 19),
-    th:   colIndex(headers, ['Ngày thu hồi'], 22),
-    nk:   colIndex(headers, ['Ngày nhập kho'], 23),
-    cat:  colIndex(headers, ['Đếm'], 32),
-    dt:   colIndex(headers, ['Đội trưởng'], 33),
-  };
-  RAW = [];
-  rows.forEach(r => {
-    const hd = String(r[I.hd] ?? '').trim();
-    if (!hd) return;
-    let cat = String(r[I.cat] ?? '').trim().toUpperCase();
-    if (cat === 'CAMERA') cat = 'CAM';
-    const isMain = MAIN_CATS.includes(cat);
-    let dt = String(r[I.dt] ?? '').trim();
-    if (!dt || dt.startsWith('#')) dt = 'Chưa xác định ĐT';
-    const taoDT = parseDT(r[I.tao]), thDT = parseDT(r[I.th]), nkDT = parseDT(r[I.nk]);
-    const tao = taoDT.iso;
-    const st = statusCode(r[I.st]);
-    // Ngày lọc: Đã NK -> ngày nhập kho (X) | Đã TH chưa NK -> ngày thu hồi (W) | còn lại -> ngày tạo (T)
-    const dayDT = st === 'NK' ? (nkDT.iso ? nkDT : thDT) : st === 'CNK' ? (thDT.iso ? thDT : nkDT) : taoDT;
-    RAW.push({
-      row: r, hd, kh: r[I.kh] ?? '', nv: String(r[I.nv] ?? '').trim() || 'Chưa phân công',
-      tb: r[I.tb] ?? '', mac: r[I.mac] ?? '', statusRaw: String(r[I.st] ?? '').trim() || 'Chưa thu hồi',
-      st, day: dayDT.iso, dayDisp: dayDT.disp, ly: String(r[I.ly] ?? '').trim() || 'Không rõ',
-      tao, month: tao.slice(0,7), taoDisp: taoDT.disp, th: thDT.iso, thDisp: thDT.disp, nk: nkDT.iso, nkDisp: nkDT.disp,
-      cat: isMain ? cat : 'PHỤ KIỆN', isMain, dt,
-    });
-  });
-  $('badgeRows').textContent = fmt(RAW.length);
-  buildFilters();
-  render();
-}
-
-
-function loadFromSheet(manual){
-  $('syncStatus').textContent = manual
-    ? ' ĐANG LÀM MỚI DỮ LIỆU...'
-    : ' ĐANG TẢI DỮ LIỆU...';
-
-
-  google.script.run
-    .withSuccessHandler(function(res){
-      const r = res || {};
-      ingest(r.headers || [], r.rows || []);
-      $('syncStatus').textContent =
-        ' ' + (r.fromCache ? 'CACHE' : 'LIVE') + ' · SYNCED: ' + (r.syncedAt || '');
-      if (manual) toast('✓ Đã làm mới dữ liệu từ Google Sheet', 'ok');
-    })
-    .withFailureHandler(function(err){
-      const why = (err && err.message) ? err.message : String(err || 'Lỗi không xác định');
-      $('syncStatus').textContent = ' LỖI TẢI DỮ LIỆU';
-      toast(`Không đọc được dữ liệu (${why}).`, 'error');
-    })
-    .getThuHoiData(Boolean(manual));
-}
-
-
-/* ================== BỘ LỌC ================== */
-function fillSelect(id, items, allLabel, labeler = x => x){
-  const el = $(id), cur = el.value;
-  el.innerHTML = `<option value="ALL">${allLabel}</option>` + items.map(i => `<option value="${esc(i)}">${esc(labeler(i))}</option>`).join('');
-  if (items.includes(cur)) el.value = cur;
-}
-const capLabel = c => CAPTAIN_LABEL[c] || c;
-function buildFilters(){
-  const uniq = k => [...new Set(RAW.map(r => r[k]).filter(Boolean))].sort();
-  fillSelect('fCaptain', uniq('dt'), 'Tất cả', capLabel);
-  fillSelect('fStaff', uniq('nv'), 'Tất cả');
-  fillSelect('fCat', ['MODEM','BOX','CAM','PHỤ KIỆN'].filter(c => RAW.some(r => r.cat === c)), 'Tất cả', c => CAT_LABEL[c]);
-  fillSelect('fReason', uniq('ly'), 'Tất cả');
-  fillSelect('fMonth', uniq('month').reverse(), 'Tất cả', m => `Tháng ${m.slice(5)}/${m.slice(0,4)}`);
-  $('dStatus').innerHTML = `<option value="ALL">Mọi tình trạng</option>` + ORDER.map(k => `<option value="${k}">${STATUS[k].label}</option>`).join('');
-}
-['fCaptain','fStaff','fCat','fReason','fMonth','fFrom','fTo','fKpi','fAccessory'].forEach(id => $(id).addEventListener('change', render));
-$('fKpi').addEventListener('input', render);
-$('dStatus').addEventListener('change', () => { state.page = 0; renderDetail(); });
-$('dSearch').addEventListener('input', () => { state.page = 0; renderDetail(); });
-function setDefaultDates(){
-  const now = new Date();
-  const y = now.getFullYear(), m = pad(now.getMonth() + 1);
-  $('fFrom').value = `${y}-${m}-01`;
-  $('fTo').value = `${y}-${m}-${pad(now.getDate())}`;
-}
-const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-function quickRange(q){
-  const now = new Date(), y = now.getFullYear(), m = now.getMonth();
-  if (q === 'today') return [ymd(now), ymd(now)];
-  if (q === '7d')    return [ymd(new Date(y, m, now.getDate() - 6)), ymd(now)];
-  if (q === 'month') return [ymd(new Date(y, m, 1)), ymd(now)];
-  if (q === 'prev')  return [ymd(new Date(y, m - 1, 1)), ymd(new Date(y, m, 0))];
-  return ['', ''];
-}
-function updateQuick(){
-  const from = $('fFrom').value, to = $('fTo').value, noMonth = $('fMonth').value === 'ALL';
-  document.querySelectorAll('#quickSeg button').forEach(b => {
-    const [f, t] = quickRange(b.dataset.q);
-    b.classList.toggle('on', noMonth && f === from && t === to);
-  });
-}
-document.querySelectorAll('#quickSeg button').forEach(b => b.addEventListener('click', () => {
-  const [f, t] = quickRange(b.dataset.q);
-  $('fFrom').value = f; $('fTo').value = t; $('fMonth').value = 'ALL';
-  render();
-}));
-function resetFilters(){
-  ['fCaptain','fStaff','fCat','fReason','fMonth'].forEach(id => $(id).value = 'ALL');
-  setDefaultDates(); $('fAccessory').checked = false;
-  render();
-}
-setDefaultDates();
-function dateRange(){
-  let from = $('fFrom').value || '', to = $('fTo').value || '';
-  const m = $('fMonth').value;
-  if (m && m !== 'ALL') {
-    const mf = m + '-01', mt = m + '-31';
-    if (!from || mf > from) from = mf;
-    if (!to || mt < to) to = mt;
-  }
-  return [from, to];
-}
-const inRange = (d, [from, to]) => (!from && !to) ? true : (!!d && (!from || d >= from) && (!to || d <= to));
-const isRecSt = st => st === 'NK' || st === 'CNK';
-function filtered(opts = {}){
-  const v = id => $(id).value;
-  const acc = $('fAccessory').checked;
-  const range = opts.range || dateRange();
-  const out = [];
-  RAW.forEach(r => {
-    if (!acc && !r.isMain && v('fCat') !== 'PHỤ KIỆN') return;
-    if (v('fCaptain') !== 'ALL' && r.dt !== v('fCaptain')) return;
-    if (v('fStaff') !== 'ALL' && r.nv !== v('fStaff')) return;
-    if (v('fCat') !== 'ALL' && r.cat !== v('fCat')) return;
-    if (v('fReason') !== 'ALL' && r.ly !== v('fReason')) return;
-    if (inRange(r.day, range)) out.push(r);
-  });
-  return out;
-}
-
-
-/* ================== TÍNH TOÁN (lọc trùng theo Số HĐ) ================== */
-function contractStatus(set){
-  if (set.has('NK')) return 'NK';
-  if (set.has('CNK')) return 'CNK';
-  if (set.has('FAIL')) return 'FAIL';
-  return 'PEND';
-}
-function metrics(recs){
-  const m = new Map();
-  recs.forEach(r => { if (!m.has(r.hd)) m.set(r.hd, new Set()); m.get(r.hd).add(r.st); });
-  const c = { NK:0, CNK:0, FAIL:0, PEND:0 };
-  m.forEach(st => c[contractStatus(st)]++);
-  const total = m.size, rec = c.NK + c.CNK, pend = c.FAIL + c.PEND;
-  const devRec = recs.filter(r => isRecSt(r.st)).length;
-  return { total, rec, pend, ...c, devices: recs.length, devRec,
-           rate: pct(rec, total), devRate: pct(devRec, recs.length) };
-}
-function groupBy(recs, keyFn){
-  const g = new Map();
-  recs.forEach(r => { const k = keyFn(r); if (!g.has(k)) g.set(k, []); g.get(k).push(r); });
-  return [...g.entries()].map(([k, rs]) => ({ key:k, ...metrics(rs) }));
-}
-function groupByAll(recs, keyFn){
-  const rows = groupBy(recs, keyFn);
-  const have = new Set(rows.map(r => r.key));
-  const zero = metrics([]);
-  filtered({ range:['',''] }).forEach(r => { const k = keyFn(r); if (!have.has(k)) { have.add(k); rows.push({ key:k, ...zero }); } });
-  return rows;
-}
-const byRate = (a,b) => (b.total > 0) - (a.total > 0) || b.rate - a.rate || b.total - a.total || b.rec - a.rec || String(a.key).localeCompare(String(b.key));
-
-
-/* ================== RENDER ================== */
-function render(){
-  const recs = filtered();
-  const kpi = Math.max(0, Math.min(100, +$('fKpi').value || 0));
-  const M = metrics(recs);
-
-
-  $('kRate').textContent = pctTxt(M.rate);
-  $('kRateBar').style.width = Math.min(100, M.rate) + '%';
-  $('kTarget').textContent = `KPI ${kpi}%`;
-  const gap = M.rate - kpi;
-  $('kGap').textContent = (gap >= 0 ? '▲ Đạt KPI +' : '▼ Dưới KPI ') + gap.toFixed(1).replace('.', ',') + ' điểm';
-  $('kGap').style.color = gap >= 0 ? 'var(--ok)' : 'var(--warn)';
-  $('kDevRate').textContent = `${pctTxt(M.devRate)} (${fmt(M.devRec)}/${fmt(M.devices)} TB)`;
-  $('kRatioRec').textContent = fmt(M.rec);
-  $('kRatioTotal').textContent = fmt(M.total);
-  $('kRatioSub').textContent = `Đã TH chưa NK ${fmt(M.CNK)} · Đã NK ${fmt(M.NK)} · ${pctTxt(M.rate)} số HĐ`;
-  $('kTotal').textContent = fmt(M.total);
-  $('kTotalSub').textContent = `Lọc trùng từ ${fmt(M.devices)} thiết bị`;
-  $('kRec').textContent = fmt(M.rec);
-  $('kRecSub').textContent = `Đã NK ${fmt(M.NK)} · Đã TH chưa NK ${fmt(M.CNK)}`;
-  $('kPend').textContent = fmt(M.pend);
-  $('kPendSub').textContent = `Chưa TH ${fmt(M.PEND)} · TH không thành công ${fmt(M.FAIL)} · ${pctTxt(pct(M.pend, M.total))}`;
-
-
-  updateQuick();
-  renderCatCards(recs, kpi);
-  renderCharts(recs, kpi);
-  renderSummary(recs, kpi);
-  renderDetail();
-}
-
-
-function renderCatCards(recs, kpi){
-  const cats = $('fAccessory').checked || $('fCat').value === 'PHỤ KIỆN' ? ['MODEM','BOX','CAM','PHỤ KIỆN'] : MAIN_CATS;
-  $('catCards').innerHTML = cats.map(c => {
-    const m = metrics(recs.filter(r => r.cat === c));
-    const ok = m.rate >= kpi;
-    return `<div class="cat">
-      <div class="hd"><h4>${CAT_LABEL[c]}</h4><span class="v num">${pctTxt(m.rate)}</span></div>
-      <div class="bar"><i style="width:${Math.min(100,m.rate)}%"></i></div>
-      <div class="ft">
-        <span>Đã thu hồi <b class="num">${fmt(m.rec)}</b> / ${fmt(m.total)} HĐ</span>
-        <span class="${ok ? 'good' : 'bad'}">${ok ? '✓ Đạt' : '✕ Chưa đạt'} KPI</span>
-      </div>
-    </div>`;
-  }).join('');
-}
-
-
-Chart.defaults.font.family = '"JetBrains Mono", monospace';
-Chart.defaults.font.size = 10.5;
-Chart.defaults.color = C.text;
-const gridOpt = { color:C.grid, drawTicks:false };
-const tooltipOpt = { backgroundColor:'#020708', borderColor:C.cyan, borderWidth:1, padding:10, cornerRadius:0, titleColor:'#fff', bodyColor:'#c4eee6', titleFont:{ weight:'700' } };
-const kpiLine = {
-  id:'kpiLine',
-  afterDatasetsDraw(chart, args, o){
-    if (o.value == null) return;
-    const { ctx, chartArea:a, scales } = chart;
-    const horiz = chart.options.indexAxis === 'y';
-    const sc = horiz ? scales.x : scales.y;
-    const p = sc.getPixelForValue(o.value);
-    ctx.save(); ctx.strokeStyle = C.err; ctx.lineWidth = 1.5; ctx.setLineDash([5,4]);
-    ctx.beginPath();
-    if (horiz) { ctx.moveTo(p, a.top); ctx.lineTo(p, a.bottom); } else { ctx.moveTo(a.left, p); ctx.lineTo(a.right, p); }
-    ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = C.err; ctx.font = '700 10px "JetBrains Mono"';
-    if (horiz) { ctx.textAlign = 'center'; ctx.fillText(`KPI ${o.value}%`, p, a.top - 4); }
-    else { ctx.textAlign = 'right'; ctx.fillText(`KPI ${o.value}%`, a.right, p - 4); }
-    ctx.restore();
-  }
-};
-const endLabels = {
-  id:'endLabels',
-  afterDatasetsDraw(chart, args, o){
-    if (!o.on) return;
-    const { ctx } = chart;
-    chart.getDatasetMeta(0).data.forEach((bar, i) => {
-      const v = chart.data.datasets[0].data[i];
-      ctx.save(); ctx.fillStyle = '#c4eee6'; ctx.font = '700 10px "JetBrains Mono"'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-      ctx.fillText(pctTxt(v), bar.x + 4, bar.y); ctx.restore();
-    });
-  }
-};
-function mk(id, cfg){ if (charts[id]) charts[id].destroy(); charts[id] = new Chart($(id), cfg); }
-
-
-function renderCharts(recs, kpi){
-  const caps = groupBy(recs, r => r.dt).sort((a,b) => b.total - a.total);
-  mk('cCaptain', {
-    type:'bar',
-    data:{ labels: caps.map(c => capLabel(c.key)),
-      datasets:[{ data: caps.map(c => +c.rate.toFixed(1)), backgroundColor:C.cyan, borderRadius:0, barThickness:22 }] },
-    options:{ indexAxis:'y', maintainAspectRatio:false, layout:{ padding:{ right:48, top:14 } },
-      scales:{ x:{ min:0, max:100, grid:gridOpt, border:{ display:false }, ticks:{ callback:v => v + '%' } }, y:{ grid:{ display:false }, border:{ color:C.axis } } },
-      plugins:{ legend:{ display:false }, kpiLine:{ value:kpi }, endLabels:{ on:true },
-        tooltip:{ ...tooltipOpt, callbacks:{ label: ctx => { const m = caps[ctx.dataIndex]; return [`Tỉ lệ: ${pctTxt(m.rate)}`, `Đã thu hồi: ${fmt(m.rec)} / ${fmt(m.total)} HĐ`, `Tồn: ${fmt(m.pend)} HĐ`]; } } } } },
-    plugins:[kpiLine, endLabels]
-  });
-
-
-  $('legendStatus').innerHTML = ORDER.map(k => `<span><span class="dot" style="background:${STATUS[k].hex}"></span>${STATUS[k].label}</span>`).join('');
-  mk('cStatus', {
-    type:'bar',
-    data:{ labels: caps.map(c => capLabel(c.key)),
-      datasets: ORDER.map(k => ({ label: STATUS[k].label, data: caps.map(c => c[k]), backgroundColor: STATUS[k].hex,
-        borderColor:C.panel, borderWidth:{ right:2 }, borderSkipped:false, barThickness:22 })) },
-    options:{ indexAxis:'y', maintainAspectRatio:false,
-      scales:{ x:{ stacked:true, grid:gridOpt, border:{ display:false }, title:{ display:true, text:'Số HĐ' } }, y:{ stacked:true, grid:{ display:false }, border:{ color:C.axis } } },
-      plugins:{ legend:{ display:false }, tooltip:{ ...tooltipOpt, mode:'index', intersect:false,
-        callbacks:{ label: ctx => { const m = caps[ctx.dataIndex]; return `${ctx.dataset.label}: ${fmt(ctx.raw)} HĐ (${pctTxt(pct(ctx.raw, m.total))})`; } } } } }
-  });
-
-
-  const staffs = groupByAll(recs, r => r.nv).sort(byRate);
-  $('staffWrap').style.height = Math.max(220, staffs.length * 24 + 50) + 'px';
-  mk('cStaff', {
-    type:'bar',
-    data:{ labels: staffs.map(s => s.key.replace(/^TQGTI\./,'')),
-      datasets:[{ data: staffs.map(s => +s.rate.toFixed(1)), backgroundColor:C.cyan, borderRadius:0, barThickness:14 }] },
-    options:{ indexAxis:'y', maintainAspectRatio:false, layout:{ padding:{ right:48, top:14 } },
-      scales:{ x:{ min:0, max:100, position:'top', grid:gridOpt, border:{ display:false }, ticks:{ callback:v => v + '%' } }, y:{ grid:{ display:false }, border:{ color:C.axis }, ticks:{ autoSkip:false } } },
-      plugins:{ legend:{ display:false }, kpiLine:{ value:kpi }, endLabels:{ on:true },
-        tooltip:{ ...tooltipOpt, callbacks:{ title: it => staffs[it[0].dataIndex].key, label: ctx => { const m = staffs[ctx.dataIndex]; return [`Tỉ lệ: ${pctTxt(m.rate)}`, `Đã thu hồi: ${fmt(m.rec)} / ${fmt(m.total)} HĐ`]; } } } } },
-    plugins:[kpiLine, endLabels]
-  });
-
-
-  const monthKeys = [...new Set(RAW.map(r => r.month).filter(Boolean))].sort();
-  const months = monthKeys.map(k => ({ key:k, ...metrics(filtered({ range:[k + '-01', k + '-31'] })) }));
-  const shown = months.filter(m => m.total >= 20);
-  mk('cMonth', {
-    type:'line',
-    data:{ labels: shown.map(m => `T${+m.key.slice(5)}/${m.key.slice(2,4)}`),
-      datasets:[{ data: shown.map(m => +m.rate.toFixed(1)), borderColor:C.cyan, backgroundColor:C.cyan, borderWidth:2,
-        pointRadius:5, pointHoverRadius:7, pointBorderColor:C.panel, pointBorderWidth:2, tension:0 }] },
-    options:{ maintainAspectRatio:false, interaction:{ mode:'index', intersect:false }, layout:{ padding:{ top:14 } },
-      scales:{ y:{ min:0, max:100, grid:gridOpt, border:{ display:false }, ticks:{ callback:v => v + '%' } }, x:{ grid:{ display:false }, border:{ color:C.axis } } },
-      plugins:{ legend:{ display:false }, kpiLine:{ value:kpi },
-        tooltip:{ ...tooltipOpt, callbacks:{ label: ctx => { const m = shown[ctx.dataIndex]; return [`Tỉ lệ: ${pctTxt(m.rate)}`, `Đã thu hồi: ${fmt(m.rec)} / ${fmt(m.total)} HĐ`]; } } } } },
-    plugins:[kpiLine]
-  });
-}
-
-
-/* ---- Bảng tổng hợp ---- */
-const GROUPS = {
-  captain:{ th:'Đội trưởng', fn:r => r.dt, label:capLabel },
-  staff:  { th:'Nhân viên', fn:r => r.nv, label:x => x },
-  cat:    { th:'Chủng loại', fn:r => r.cat, label:x => CAT_LABEL[x] || x },
-  reason: { th:'Lý do thu hồi', fn:r => r.ly, label:x => x },
-};
-document.querySelectorAll('#grpSeg button').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('#grpSeg button').forEach(x => x.classList.toggle('on', x === b));
-  state.group = b.dataset.g; render();
-}));
-function rateCell(rate){
-  return `<div class="rc"><div class="bar"><i style="width:${Math.min(100,rate)}%"></i></div><span class="num">${pctTxt(rate)}</span></div>`;
-}
-function renderSummary(recs, kpi){
-  const G = GROUPS[state.group];
-  $('thKey').textContent = G.th;
-  const rows = groupByAll(recs, G.fn).sort(byRate);
-  $('sumBody').innerHTML = rows.map((r,i) => {
-    const ok = r.rate >= kpi, none = r.total === 0;
-    return `<tr class="${none ? 'zero' : ''}">
-      <td class="c">${i+1}</td>
-      <td class="k">${esc(G.label(r.key))}</td>
-      <td class="r num k">${fmt(r.total)}</td>
-      <td class="r num">${fmt(r.devices)}</td>
-      <td class="r num">${fmt(r.NK)}</td>
-      <td class="r num">${fmt(r.CNK)}</td>
-      <td class="r num recc">${fmt(r.rec)}</td>
-      <td class="r num">${fmt(r.FAIL)}</td>
-      <td class="r num pendc">${fmt(r.pend)}</td>
-      <td>${none ? '<div style="text-align:right">—</div>' : rateCell(r.rate)}</td>
-      <td class="c ${none ? '' : ok ? 'good' : 'bad'}">${none ? '—' : ok ? '✓ Đạt' : '✕ Chưa đạt'}</td>
-    </tr>`;
-  }).join('') || `<tr><td colspan="11" class="c" style="padding:28px;color:var(--muted)">Không có dữ liệu phù hợp bộ lọc</td></tr>`;
-  const M = metrics(recs);
-  $('sumFoot').innerHTML = `<tr>
-    <td></td><td>TỔNG CỘNG</td>
-    <td class="r num">${fmt(M.total)}</td><td class="r num">${fmt(M.devices)}</td>
-    <td class="r num">${fmt(M.NK)}</td><td class="r num">${fmt(M.CNK)}</td>
-    <td class="r num">${fmt(M.rec)}</td><td class="r num">${fmt(M.FAIL)}</td>
-    <td class="r num">${fmt(M.pend)}</td>
-    <td class="num">${pctTxt(M.rate)}</td>
-    <td class="c">${M.rate >= kpi ? '✓ Đạt' : '✕ Chưa đạt'}</td></tr>`;
-}
-
-
-/* ---- Chi tiết ---- */
-const PAGE = 100;
-const DCOLS = [
-  ['Số HĐ', r => r.hd, 'k'], ['Khách hàng', r => r.kh], ['Nhân viên', r => r.nv],
-  ['Thiết bị', r => r.tb], ['MAC', r => r.mac], ['Chủng loại', r => CAT_LABEL[r.cat] || r.cat],
-  ['Tình trạng', r => r.statusRaw, 'status'], ['Lý do', r => r.ly], ['Ngày tạo', r => r.taoDisp], ['Ngày thu hồi', r => r.thDisp], ['Ngày nhập kho', r => r.nkDisp], ['Ngày tính', r => r.dayDisp],
-  ['Đội trưởng', r => capLabel(r.dt)],
-];
-function detailRows(){
-  const q = norm($('dSearch').value), st = $('dStatus').value;
-  return filtered().filter(r => (st === 'ALL' || r.st === st) &&
-    (!q || norm([r.hd, r.kh, r.nv, r.tb, r.mac, r.dt].join(' ')).includes(q)));
-}
-function renderDetail(){
-  const rows = detailRows();
-  const pages = Math.max(1, Math.ceil(rows.length / PAGE));
-  state.page = Math.min(state.page, pages - 1);
-  const slice = rows.slice(state.page * PAGE, (state.page + 1) * PAGE);
-  $('dHead').innerHTML = `<th class="c">#</th>` + DCOLS.map(c => `<th>${c[0]}</th>`).join('');
-  $('dBody').innerHTML = slice.map((r,i) => `<tr><td class="c" style="color:var(--muted)">${state.page*PAGE + i + 1}</td>` +
-    DCOLS.map(c => c[2] === 'status'
-      ? `<td><span class="dot" style="background:${STATUS[r.st].hex}"></span>${esc(c[1](r))}</td>`
-      : `<td class="${c[2] || ''}">${esc(c[1](r))}</td>`).join('') + `</tr>`).join('')
-    || `<tr><td colspan="14" class="c" style="padding:28px;color:var(--muted)">Không có dòng nào</td></tr>`;
-  $('dPageInfo').textContent = `${fmt(rows.length)} thiết bị · trang ${state.page + 1}/${pages}`;
-}
-function dPage(d){ state.page = Math.max(0, state.page + d); renderDetail(); }
-
-
-function switchTab(t){
-  ['baocao','chitiet'].forEach(x => {
-    $('view-' + x).classList.toggle('hidden', x !== t);
-    $('tab-' + x).classList.toggle('on', x === t);
-  });
-  if (t === 'baocao') Object.values(charts).forEach(c => c.resize());
-}
-
-
-/* ---- Xuất Excel ---- */
-function exportWorkbook(){
-  if (!RAW.length) { toast('Chưa có dữ liệu', 'error'); return; }
-  const recs = filtered(); const kpi = +$('fKpi').value || 0;
-  const wb = XLSX.utils.book_new();
-  Object.entries(GROUPS).forEach(([g, G]) => {
-    const rows = groupByAll(recs, G.fn).sort(byRate);
-    const aoa = [[G.th, 'Tổng HĐ', 'SL TB', 'Đã NK', 'Đã TH chưa NK', 'Cộng đã TH', 'TH không TC', 'Chưa thu hồi', 'Tỉ lệ (%)', 'Đánh giá']];
-    rows.forEach(r => aoa.push([G.label(r.key), r.total, r.devices, r.NK, r.CNK, r.rec, r.FAIL, r.pend, +r.rate.toFixed(2), r.rate >= kpi ? 'Đạt' : 'Chưa đạt']));
-    const M = metrics(recs);
-    aoa.push(['TỔNG', M.total, M.devices, M.NK, M.CNK, M.rec, M.FAIL, M.pend, +M.rate.toFixed(2), M.rate >= kpi ? 'Đạt' : 'Chưa đạt']);
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'Theo ' + G.th.slice(0, 20));
-  });
-  const det = [DCOLS.map(c => c[0])].concat(recs.map(r => DCOLS.map(c => c[1](r))));
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(det), 'Chi tiết');
-  XLSX.writeFile(wb, `Bao_cao_ti_le_thu_hoi_${new Date().toISOString().slice(0,10)}.xlsx`);
-}
-
-
-window.addEventListener('load', () => loadFromSheet(false));
-</script>
+    ['fCaptain', 'fStaff', 'fCat'].forEach(id => $(id).addEventListener('change', render));
+    window.addEventListener('load', () => { loadFromSheet(false); setInterval(() => loadFromSheet(false), 300000); });
+  </script>
 </body>
 </html>
