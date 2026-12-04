@@ -7,14 +7,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
       --bg: #f1f5f9; --card: #ffffff; --subtle: #f8fafc;
       --border: #e2e8f0; --border-strong: #cbd5e1;
       --text: #0f172a; --text-2: #475569; --muted: #64748b;
       --brand: #0d9488; --brand-soft: #f0fdfa; --brand-border: #99f6e4;
-      --ok: #059669; --ok-soft: #ecfdf5; --bad: #e11d48; --bad-soft: #fff1f2;
-      --warn: #d97706; --warn-soft: #fffbeb;
       --radius: 14px; --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
       --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
       --font-mono: "JetBrains Mono", ui-monospace, monospace;
@@ -36,6 +35,8 @@
     .kpi.accent { background: var(--brand-soft); border-color: var(--brand-border); }
     .kpi small { display: block; font-size: 11.5px; font-weight: 600; color: var(--text-2); }
     .kpi b { display: block; margin-top: 8px; font-size: 26px; font-weight: 700; font-family: var(--font-mono); }
+    .charts-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+    .chart-stage { position: relative; height: 240px; border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #fff; }
     .input { height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--border-strong); background: #fff; color: var(--text); font-family: var(--font-sans); min-width: 240px; }
     .tw { overflow: auto; max-height: 500px; }
     table { width: 100%; border-collapse: collapse; min-width: 820px; font-size: 12.5px; }
@@ -56,13 +57,19 @@
     </header>
 
     <section class="card">
-      <div class="card-hd"><h2>Tổng quan năng suất</h2></div>
-      <div class="card-bd kpis">
-        <div class="kpi accent"><small>Điểm NSLĐ toàn đội</small><b id="k-diem">–</b></div>
-        <div class="kpi"><small>Triển khai hoàn tất</small><b id="k-tk">0</b></div>
-        <div class="kpi"><small>Triển khai mới hoàn tất</small><b id="k-tkmoi">0</b></div>
-        <div class="kpi"><small>Bảo trì hoàn tất</small><b id="k-bt">0</b></div>
-        <div class="kpi"><small>KTV đi làm</small><b id="k-dd">0</b></div>
+      <div class="card-hd"><h2>Tổng quan năng suất & biểu đồ</h2></div>
+      <div class="card-bd" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="kpis">
+          <div class="kpi accent"><small>Điểm NSLĐ toàn đội</small><b id="k-diem">–</b></div>
+          <div class="kpi"><small>Triển khai hoàn tất</small><b id="k-tk">0</b></div>
+          <div class="kpi"><small>Triển khai mới hoàn tất</small><b id="k-tkmoi">0</b></div>
+          <div class="kpi"><small>Bảo trì hoàn tất</small><b id="k-bt">0</b></div>
+          <div class="kpi"><small>KTV đi làm</small><b id="k-dd">0</b></div>
+        </div>
+        <div class="charts-2">
+          <div class="chart-stage"><canvas id="chartNsldDone"></canvas></div>
+          <div class="chart-stage"><canvas id="chartNsldTon"></canvas></div>
+        </div>
       </div>
     </section>
 
@@ -75,14 +82,8 @@
         <table>
           <thead>
             <tr>
-              <th>KTV</th>
-              <th>Tổ</th>
-              <th class="r">Điểm NSLĐ</th>
-              <th class="r">HT TK</th>
-              <th class="r">HT BT</th>
-              <th class="r">Tồn TK</th>
-              <th class="r">Tồn BT</th>
-              <th class="r">Tổng tồn</th>
+              <th>KTV</th><th>Tổ</th><th class="r">Điểm NSLĐ</th><th class="r">HT TK</th>
+              <th class="r">HT BT</th><th class="r">Tồn TK</th><th class="r">Tồn BT</th><th class="r">Tổng tồn</th>
             </tr>
           </thead>
           <tbody id="ns-tb"></tbody>
@@ -92,11 +93,40 @@
   </div>
 
   <script>
-    const DATA_API_URL = "https://script.google.com/macros/s/AKfycbz40z1AUHVWy9oXR_qb94PK9GLynfEwmjID37Vt5fGREUpsLmkgAIkAV2o22g-_Svjj/exec";
+    const DATA_API_URL = "";
     const CONFIG = { diemTK: 2, diemBT: 1 };
-    let currentData = null, query = "";
+    let currentData = null, query = "", nsCharts = {};
     const $ = id => document.getElementById(id);
     const fmt2 = n => Number(n || 0).toFixed(2).replace('.', ',');
+
+    function renderCharts(items) {
+      const top = items.slice(0, 8);
+      if (nsCharts.done) nsCharts.done.destroy();
+      nsCharts.done = new Chart($('chartNsldDone').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: top.map(r => r.ten || r.ma || 'KTV'),
+          datasets: [
+            { label: 'HT TK', data: top.map(r => Number(r.ht_tk || 0)), backgroundColor: '#0d9488', borderRadius: 4 },
+            { label: 'HT BT', data: top.map(r => Number(r.ht_bt || 0)), backgroundColor: '#0284c7', borderRadius: 4 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      if (nsCharts.ton) nsCharts.ton.destroy();
+      nsCharts.ton = new Chart($('chartNsldTon').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: top.map(r => r.ten || r.ma || 'KTV'),
+          datasets: [
+            { label: 'Tồn TK', data: top.map(r => Number(r.ton_tk || 0)), backgroundColor: '#f59e0b', borderRadius: 4 },
+            { label: 'Tồn BT', data: top.map(r => Number(r.ton_bt || 0)), backgroundColor: '#e11d48', borderRadius: 4 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
 
     function render(d) {
       if (!d) return;
@@ -114,6 +144,8 @@
 
       const q = query.trim().toLowerCase();
       const items = (d.items || []).filter(r => !q || JSON.stringify(r).toLowerCase().includes(q));
+      renderCharts(items);
+
       $('ns-tb').innerHTML = items.length ? items.map(r => `
         <tr>
           <td style="font-weight:700;">${r.ten || r.ma || '-'}</td>
