@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
   <style>
     :root {
       --bg: #f1f5f9; --card: #ffffff; --subtle: #f8fafc;
@@ -30,14 +31,29 @@
     .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
     .card-hd { padding: 12px 18px; border-bottom: 1px solid var(--border); background: var(--subtle); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .card-hd h2 { margin: 0; font-size: 13.5px; font-weight: 700; }
-    .card-bd { padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
-    .select { height: 36px; padding: 0 11px; border-radius: 9px; border: 1px solid var(--border-strong); background: #fff; color: var(--text); font-family: var(--font-sans); }
-    .charts-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
-    .charts-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-    .chart-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #fff; display: flex; flex-direction: column; align-items: center; }
-    .chart-stage { position: relative; width: 100%; height: 190px; }
-    .chart-cap { margin-top: 10px; font-size: 11.5px; font-weight: 700; color: var(--text-2); background: var(--subtle); border: 1px solid var(--border); padding: 3px 12px; border-radius: 999px; }
-    .tw { overflow: auto; max-height: 500px; }
+    .card-bd { padding: 16px 18px; display: flex; flex-direction: column; gap: 16px; }
+    .select { height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--border-strong); background: #fff; color: var(--text); font-family: var(--font-sans); font-weight: 600; }
+
+    .charts-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+    .charts-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .top5-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .top5-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 1200px) {
+      .charts-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .charts-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .top5-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .charts-5, .charts-4, .top5-pair { grid-template-columns: 1fr; }
+    }
+
+    .chart-card { border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: #fff; display: flex; flex-direction: column; align-items: center; }
+    .chart-stage-lg { position: relative; width: 100%; height: 245px; }
+    .chart-stage-top { position: relative; width: 100%; height: 260px; }
+    .chart-cap { margin-top: 12px; font-size: 12px; font-weight: 700; color: var(--text-2); background: var(--subtle); border: 1px solid var(--border); padding: 4px 14px; border-radius: 999px; text-align: center; }
+    .sub-hd { font-size: 12px; font-weight: 700; color: var(--text-2); margin-bottom: 8px; }
+
+    .tw { overflow: auto; max-height: 520px; }
     table { width: 100%; border-collapse: collapse; min-width: 1150px; font-size: 12px; font-family: var(--font-mono); }
     thead th { position: sticky; top: 0; background: var(--subtle); color: var(--text-2); font-size: 11px; font-weight: 700; text-align: center; padding: 10px; border-bottom: 1px solid var(--border-strong); white-space: nowrap; }
     thead th.l, tbody td.l { text-align: left; }
@@ -56,35 +72,74 @@
         <h1 class="hd-title">Theo dõi tỷ trọng & hoàn thành Bill</h1>
         <p class="hd-sub" id="sync-status">Đang khởi tạo dữ liệu...</p>
       </div>
-      <button type="button" class="btn primary" onclick="window.App.fetchData(true)">Đồng bộ dữ liệu</button>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <select id="deptSelector" class="select" onchange="window.App.onDeptChange()">
+          <option value="ALL">Hiển thị tất cả các phòng</option>
+        </select>
+        <button type="button" class="btn primary" onclick="window.App.fetchData(true)">Đồng bộ dữ liệu</button>
+      </div>
     </header>
 
-    <section class="card">
-      <div class="card-hd"><h2>Tỷ trọng & tỷ lệ thu Bill theo phòng</h2></div>
-      <div class="card-bd">
-        <div class="charts-5">
-          <div class="chart-card"><div class="chart-stage"><canvas id="chartC"></canvas></div><div class="chart-cap">CN30</div></div>
-          <div class="chart-card"><div class="chart-stage"><canvas id="chartD"></canvas></div><div class="chart-cap">TẠI NHÀ</div></div>
-          <div class="chart-card"><div class="chart-stage"><canvas id="chartE"></canvas></div><div class="chart-cap">RECARE</div></div>
-          <div class="chart-card"><div class="chart-stage"><canvas id="chartG"></canvas></div><div class="chart-cap">CN30 ĐÃ THU</div></div>
-          <div class="chart-card"><div class="chart-stage"><canvas id="chartK"></canvas></div><div class="chart-cap">TỒN CN 30</div></div>
+    <section id="top5Section" class="card" style="display:none;">
+      <div class="card-hd">
+        <h2 id="top5Title">TOP 5 cao nhất & thấp nhất theo phòng</h2>
+        <span class="hd-sub">Tỷ lệ trả sau & Tỷ lệ trả trước</span>
+      </div>
+      <div class="card-bd top5-grid">
+        <div class="chart-card" style="align-items:stretch;">
+          <div class="sub-hd" style="color:#0f766e;">1. Tỷ lệ trả sau — TOP 5 cao nhất & TOP 5 thấp nhất</div>
+          <div class="top5-pair">
+            <div>
+              <div class="sub-hd" style="color:var(--ok);">▲ TOP 5 cao nhất</div>
+              <div class="chart-stage-top"><canvas id="chartPostHigh"></canvas></div>
+            </div>
+            <div>
+              <div class="sub-hd" style="color:var(--bad);">▼ TOP 5 thấp nhất</div>
+              <div class="chart-stage-top"><canvas id="chartPostLow"></canvas></div>
+            </div>
+          </div>
+          <div class="chart-cap" style="align-self:center;">Tỷ lệ trả sau</div>
         </div>
-        <div class="charts-4">
-          <div class="chart-card"><div class="chart-stage"><canvas id="chartH"></canvas></div><div class="chart-cap">Tỷ lệ trả sau</div></div>
-          <div class="chart-card"><div class="chart-stage"><canvas id="chartN"></canvas></div><div class="chart-cap">Tỷ lệ DC tại nhà</div></div>
-          <div class="chart-card"><div class="chart-stage"><canvas id="chartS"></canvas></div><div class="chart-cap">Tỷ lệ DC chia mới</div></div>
-          <div class="chart-card"><div class="chart-stage"><canvas id="chartU"></canvas></div><div class="chart-cap">Tỷ lệ trả trước</div></div>
+
+        <div class="chart-card" style="align-items:stretch;">
+          <div class="sub-hd" style="color:#0f766e;">2. Tỷ lệ trả trước — TOP 5 cao nhất & TOP 5 thấp nhất</div>
+          <div class="top5-pair">
+            <div>
+              <div class="sub-hd" style="color:var(--ok);">▲ TOP 5 cao nhất</div>
+              <div class="chart-stage-top"><canvas id="chartPreHigh"></canvas></div>
+            </div>
+            <div>
+              <div class="sub-hd" style="color:var(--bad);">▼ TOP 5 thấp nhất</div>
+              <div class="chart-stage-top"><canvas id="chartPreLow"></canvas></div>
+            </div>
+          </div>
+          <div class="chart-cap" style="align-self:center;">Tỷ lệ trả trước</div>
         </div>
       </div>
     </section>
 
     <section class="card">
-      <div class="card-hd">
-        <h2>Bảng chi tiết từng phòng</h2>
-        <select id="deptSelector" class="select" onchange="window.App.renderTable()">
-          <option value="ALL">Hiển thị tất cả các phòng</option>
-        </select>
+      <div class="card-hd"><h2>Tỷ trọng & tỷ lệ thu Bill theo phòng</h2></div>
+      <div class="card-bd">
+        <div class="charts-5">
+          <div class="chart-card"><div class="chart-stage-lg"><canvas id="chartC"></canvas></div><div class="chart-cap">CN30</div></div>
+          <div class="chart-card"><div class="chart-stage-lg"><canvas id="chartD"></canvas></div><div class="chart-cap">TẠI NHÀ</div></div>
+          <div class="chart-card"><div class="chart-stage-lg"><canvas id="chartE"></canvas></div><div class="chart-cap">RECARE</div></div>
+          <div class="chart-card"><div class="chart-stage-lg"><canvas id="chartG"></canvas></div><div class="chart-cap">CN30 ĐÃ THU</div></div>
+          <div class="chart-card"><div class="chart-stage-lg"><canvas id="chartK"></canvas></div><div class="chart-cap">TỒN CN 30</div></div>
+        </div>
+
+        <div class="charts-4">
+          <div class="chart-card"><div class="chart-stage-lg"><canvas id="chartH"></canvas></div><div class="chart-cap">Tỷ lệ trả sau</div></div>
+          <div class="chart-card"><div class="chart-stage-lg"><canvas id="chartN"></canvas></div><div class="chart-cap">Tỷ lệ DC tại nhà</div></div>
+          <div class="chart-card"><div class="chart-stage-lg"><canvas id="chartS"></canvas></div><div class="chart-cap">Tỷ lệ DC chia mới</div></div>
+          <div class="chart-card"><div class="chart-stage-lg"><canvas id="chartU"></canvas></div><div class="chart-cap">Tỷ lệ trả trước</div></div>
+        </div>
       </div>
+    </section>
+
+    <section class="card">
+      <div class="card-hd"><h2>Bảng chi tiết từng phòng</h2></div>
       <div class="tw">
         <table>
           <thead>
@@ -105,12 +160,20 @@
   <script>
     const DATA_API_URL = "https://script.google.com/macros/s/AKfycbz40z1AUHVWy9oXR_qb94PK9GLynfEwmjID37Vt5fGREUpsLmkgAIkAV2o22g-_Svjj/exec";
     const PALETTE = ['#0d9488', '#0284c7', '#10b981', '#f59e0b', '#6366f1', '#ec4899', '#64748b'];
+    if (window.ChartDataLabels) {
+      Chart.register(ChartDataLabels);
+    }
     Chart.defaults.font.family = "'Be Vietnam Pro', sans-serif";
     Chart.defaults.color = '#475569';
 
     (function() {
       let parsedData = [], departments = [], summaryData = [], chartInstances = {};
       const $ = id => document.getElementById(id);
+
+      function parseNum(v) {
+        const n = parseFloat(String(v ?? '').replace(/[% ,]/g, ''));
+        return Number.isFinite(n) ? n : 0;
+      }
 
       function fmtPct(v) {
         if (!v || String(v).trim() === '' || String(v).includes('#DIV/0!')) return '—';
@@ -154,6 +217,73 @@
         return out;
       }
 
+      function renderTop5Bar(canvasId, rows, color) {
+        const el = $(canvasId);
+        if (!el) return;
+        if (chartInstances[canvasId]) chartInstances[canvasId].destroy();
+        chartInstances[canvasId] = new Chart(el.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: rows.map(x => x.acc),
+            datasets: [{
+              data: rows.map(x => Number(x.val.toFixed(2))),
+              backgroundColor: color,
+              borderRadius: 6,
+              barThickness: 20
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: { padding: { right: 42 } },
+            plugins: {
+              legend: { display: false },
+              datalabels: {
+                anchor: 'end',
+                align: 'right',
+                color: '#0f172a',
+                font: { weight: '700', size: 11, family: "'JetBrains Mono', monospace" },
+                formatter: v => `${v.toFixed(1)}%`
+              }
+            },
+            scales: {
+              x: { beginAtZero: true, max: 110, ticks: { font: { size: 10.5 } } },
+              y: { ticks: { font: { size: 11, weight: '600' } } }
+            }
+          }
+        });
+      }
+
+      function renderTop5Section(selectedDept) {
+        const sec = $('top5Section');
+        if (!selectedDept || selectedDept === 'ALL') {
+          sec.style.display = 'none';
+          return;
+        }
+        const staffRows = parsedData.filter(d => d.phong === selectedDept && !d.isTotal);
+        if (!staffRows.length) {
+          sec.style.display = 'none';
+          return;
+        }
+
+        sec.style.display = 'block';
+        $('top5Title').textContent = `TOP 5 cao nhất & thấp nhất — ${selectedDept}`;
+
+        const buildRanked = (key, asc) => {
+          const valid = staffRows
+            .filter(r => r[key] && !String(r[key]).includes('#DIV/0!') && String(r[key]).trim() !== '')
+            .map(r => ({ acc: r.acc, val: parseNum(r[key]) }));
+          valid.sort((a, b) => asc ? a.val - b.val : b.val - a.val);
+          return valid.slice(0, 5);
+        };
+
+        renderTop5Bar('chartPostHigh', buildRanked('h', false), '#059669');
+        renderTop5Bar('chartPostLow', buildRanked('h', true), '#e11d48');
+        renderTop5Bar('chartPreHigh', buildRanked('u', false), '#0d9488');
+        renderTop5Bar('chartPreLow', buildRanked('u', true), '#f59e0b');
+      }
+
       function renderCharts() {
         [['C', 'c'], ['D', 'd'], ['E', 'e'], ['G', 'g'], ['K', 'k']].forEach(([cid, key]) => {
           const el = $('chart' + cid);
@@ -164,7 +294,7 @@
             data: {
               labels: summaryData.map(d => d.acc),
               datasets: [{
-                data: summaryData.map(d => parseFloat(String(d[key] || 0).replace(/,/g, '')) || 0),
+                data: summaryData.map(d => parseNum(d[key])),
                 backgroundColor: PALETTE,
                 borderColor: '#ffffff',
                 borderWidth: 2
@@ -173,8 +303,15 @@
             options: {
               responsive: true,
               maintainAspectRatio: false,
-              cutout: '62%',
-              plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10.5 } } } }
+              cutout: '60%',
+              plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } },
+                datalabels: {
+                  color: '#ffffff',
+                  font: { weight: '700', size: 10.5, family: "'JetBrains Mono', monospace" },
+                  formatter: v => v > 0 ? v.toLocaleString('vi-VN') : ''
+                }
+              }
             }
           });
         });
@@ -188,7 +325,7 @@
             data: {
               labels: summaryData.map(d => d.acc),
               datasets: [{
-                data: summaryData.map(d => parseFloat(String(d[key] || 0).replace(/[% ,]/g, '')) || 0),
+                data: summaryData.map(d => parseNum(d[key])),
                 backgroundColor: '#0d9488',
                 borderRadius: 6
               }]
@@ -196,8 +333,21 @@
             options: {
               responsive: true,
               maintainAspectRatio: false,
-              plugins: { legend: { display: false } },
-              scales: { y: { beginAtZero: true, max: 110 } }
+              layout: { padding: { top: 22 } },
+              plugins: {
+                legend: { display: false },
+                datalabels: {
+                  anchor: 'end',
+                  align: 'top',
+                  color: '#0f172a',
+                  font: { weight: '700', size: 10.5, family: "'JetBrains Mono', monospace" },
+                  formatter: v => `${v.toFixed(1)}%`
+                }
+              },
+              scales: {
+                y: { beginAtZero: true, max: 115, ticks: { font: { size: 10.5 } } },
+                x: { ticks: { font: { size: 10.5 } } }
+              }
             }
           });
         });
@@ -217,15 +367,23 @@
         `).join('') : '<tr><td colspan="16" style="text-align:center;padding:24px;color:var(--muted);">Chưa có dữ liệu Bill.</td></tr>';
       }
 
+      function onDeptChange() {
+        const selected = $('deptSelector')?.value || 'ALL';
+        renderTop5Section(selected);
+        renderTable();
+      }
+
       function applyRes(res) {
         const r = res || {};
         parsedData = processRowData(r.rows || []);
         departments = [...new Set(parsedData.map(x => x.phong))];
         summaryData = parsedData.filter(x => x.phong === 'Bảng tổng hợp' && !x.isTotal);
+        const cur = $('deptSelector')?.value || 'ALL';
         $('deptSelector').innerHTML = '<option value="ALL">Hiển thị tất cả các phòng</option>' +
           departments.filter(d => d !== 'Bảng tổng hợp').map(d => `<option value="${d}">${d}</option>`).join('');
+        if ([...$('deptSelector').options].some(o => o.value === cur)) $('deptSelector').value = cur;
         renderCharts();
-        renderTable();
+        onDeptChange();
         $('sync-status').textContent = `${r.fromCache ? 'CACHE' : 'LIVE'} · Đồng bộ: ${r.syncedAt || new Date().toLocaleTimeString('vi-VN')}`;
       }
 
@@ -250,7 +408,7 @@
         }
       }
 
-      window.App = { fetchData, renderTable };
+      window.App = { fetchData, renderTable, onDeptChange };
       window.onload = function() { fetchData(false); setInterval(() => fetchData(false), 300000); };
     })();
   </script>
