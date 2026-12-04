@@ -1,180 +1,528 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Hạ tầng INF · FTEL-TQG</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Vận hành, triển khai &amp; khai thác INF · FTEL-TQG</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
   <style>
     :root {
-      --bg: #f1f5f9; --card: #ffffff; --subtle: #f8fafc;
-      --border: #e2e8f0; --border-strong: #cbd5e1;
-      --text: #0f172a; --text-2: #475569; --muted: #64748b;
-      --brand: #0d9488; --brand-soft: #f0fdfa; --brand-border: #99f6e4;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-2: #475569;
+      --muted: #64748b;
+      --brand: #0d9488;
+      --brand-soft: #f0fdfa;
+      --brand-border: #99f6e4;
+      --blue: #0284c7;
       --warn: #d97706;
-      --radius: 14px; --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
       --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
       --font-mono: "JetBrains Mono", ui-monospace, monospace;
     }
+
     *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 13px; line-height: 1.5; }
-    .wrap { max-width: 1560px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-    .hd { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; box-shadow: var(--shadow); }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 1560px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hd {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+
     .hd-title { margin: 0; font-size: 18px; font-weight: 700; }
     .hd-sub { margin: 3px 0 0; font-size: 12px; color: var(--muted); font-family: var(--font-mono); }
-    .btn { height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--card); color: var(--text); font-family: var(--font-sans); font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
-    .seg { display: inline-flex; flex-wrap: wrap; gap: 6px; background: var(--card); padding: 8px; border-radius: 12px; border: 1px solid var(--border); }
-    .seg button { height: 34px; padding: 0 14px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--text-2); font-family: var(--font-sans); font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .seg button[aria-pressed="true"] { background: var(--brand-soft); border-color: var(--brand-border); color: #0f766e; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
-    .card-hd { padding: 12px 18px; border-bottom: 1px solid var(--border); background: var(--subtle); }
+
+    .btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    .subtabs {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .subtab {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-2);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .subtab:hover { background: var(--subtle); color: var(--text); }
+    .subtab.active {
+      background: var(--brand-soft);
+      border-color: var(--brand-border);
+      color: #0f766e;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-hd {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
     .card-hd h2 { margin: 0; font-size: 13.5px; font-weight: 700; }
-    .card-bd { padding: 16px 18px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
-    .kpi-box { border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: var(--subtle); }
-    .kpi-box small { display: block; font-size: 12px; font-weight: 600; color: var(--text-2); }
-    .kpi-box b { display: block; margin-top: 8px; font-size: 30px; font-weight: 700; font-family: var(--font-mono); color: #0f766e; }
-    .chart-stage { position: relative; height: 250px; border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #fff; }
-    .tw { overflow: auto; max-height: 460px; }
+    .card-bd { padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+
+    .kpis-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 768px) {
+      .kpis-2 { grid-template-columns: 1fr; }
+    }
+
+    .kpi {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: #fff;
+    }
+    .kpi small { display: block; font-size: 12px; font-weight: 600; color: var(--text-2); }
+    .kpi b { display: block; margin-top: 8px; font-size: 28px; font-weight: 700; font-family: var(--font-mono); }
+    .kpi b.brand { color: var(--brand); }
+    .kpi b.warn { color: var(--warn); }
+
+    .charts-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 900px) {
+      .charts-2 { grid-template-columns: 1fr; }
+    }
+
+    .chart-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fff;
+    }
+    .chart-stage { position: relative; height: 230px; }
+
+    .search-input {
+      height: 34px;
+      min-width: 240px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+    }
+
+    .tw { overflow: auto; max-height: 540px; }
     table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: 12.5px; }
-    thead th { position: sticky; top: 0; background: var(--subtle); color: var(--text-2); font-size: 11.5px; font-weight: 700; text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-strong); white-space: nowrap; }
-    tbody td { padding: 9px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    thead th {
+      position: sticky;
+      top: 0;
+      background: var(--subtle);
+      color: var(--text-2);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      font-family: var(--font-mono);
+    }
+    tbody td.txt { font-family: var(--font-sans); white-space: normal; }
     tbody tr:hover td { background: var(--subtle); }
+    th.r, td.r { text-align: right; }
+    th.c, td.c { text-align: center; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header class="hd">
       <div>
-        <h1 class="hd-title">Vận hành, triển khai & khai thác hạ tầng INF</h1>
-        <p class="hd-sub" id="lastUpdatedTime">Đang khởi tạo dữ liệu...</p>
+        <h1 class="hd-title">Vận hành, triển khai &amp; khai thác hạ tầng INF</h1>
+        <p class="hd-sub" id="inf-stamp">Đang khởi tạo dữ liệu...</p>
       </div>
-      <button type="button" class="btn primary" onclick="syncGoogleSheetNow(true)">Đồng bộ dữ liệu</button>
+      <button type="button" class="btn primary" id="inf-reload">Đồng bộ dữ liệu</button>
     </header>
 
-    <div class="seg" id="main-tabs">
-      <button type="button" onclick="switchTab('all')" id="tab-btn-all" aria-pressed="true">Tổng quan hệ thống</button>
-      <button type="button" onclick="switchTab('vanhanh')" id="tab-btn-vanhanh" aria-pressed="false">I. Vận hành</button>
-      <button type="button" onclick="switchTab('trienkhai')" id="tab-btn-trienkhai" aria-pressed="false">II. Triển khai</button>
-      <button type="button" onclick="switchTab('khaithac')" id="tab-btn-khaithac" aria-pressed="false">III. Khai thác</button>
+    <div class="subtabs" role="tablist">
+      <button type="button" class="subtab active" data-sub="overview">Tổng quan hệ thống</button>
+      <button type="button" class="subtab" data-sub="vh">I. Vận hành</button>
+      <button type="button" class="subtab" data-sub="tk">II. Triển khai</button>
+      <button type="button" class="subtab" data-sub="kt">III. Khai thác</button>
     </div>
 
-    <section id="section-all" class="card tab-content">
+    <section class="card" id="sec-overview">
       <div class="card-hd"><h2>Tổng quan hạ tầng INF</h2></div>
-      <div class="card-bd" style="display:flex;flex-direction:column;gap:14px;">
-        <div class="grid-2">
-          <div class="kpi-box"><small>Ra port trong tháng</small><b id="kpi-total-h20-ports">0</b></div>
-          <div class="kpi-box"><small>Số dòng dữ liệu đồng bộ</small><b id="kpi-inf-rows" style="color:var(--warn);">0</b></div>
+      <div class="card-bd">
+        <div class="kpis-2">
+          <div class="kpi"><small>Ra port trong tháng</small><b class="brand" id="inf-port">0</b></div>
+          <div class="kpi"><small>Số dòng dữ liệu đồng bộ</small><b class="warn" id="inf-rows">0</b></div>
         </div>
-        <div class="grid-2">
-          <div class="chart-stage"><canvas id="chartInfBar"></canvas></div>
-          <div class="chart-stage"><canvas id="chartInfDoughnut"></canvas></div>
+        <div class="charts-2">
+          <div class="chart-box"><div class="chart-stage"><canvas id="chartInfBar"></canvas></div></div>
+          <div class="chart-box"><div class="chart-stage"><canvas id="chartInfDonut"></canvas></div></div>
         </div>
       </div>
     </section>
 
-    <section id="section-vanhanh" class="card tab-content" style="display:none;">
-      <div class="card-hd"><h2>I. Vận hành</h2></div>
-      <div class="tw"><table><tbody id="table-body-vanhanh"></tbody></table></div>
+    <section class="card" id="sec-vh" style="display:none;">
+      <div class="card-hd">
+        <h2>I. Vận hành</h2>
+        <input type="search" class="search-input" id="search-vh" placeholder="Tìm chi nhánh, nguyên nhân, thiết bị...">
+      </div>
+      <div class="tw">
+        <table>
+          <thead><tr id="thead-vh"></tr></thead>
+          <tbody id="tbody-vh"></tbody>
+        </table>
+      </div>
     </section>
 
-    <section id="section-trienkhai" class="card tab-content" style="display:none;">
-      <div class="card-hd"><h2>II. Triển khai</h2></div>
-      <div class="tw"><table><tbody id="table-body-trienkhai"></tbody></table></div>
+    <section class="card" id="sec-tk" style="display:none;">
+      <div class="card-hd">
+        <h2>II. Triển khai</h2>
+        <input type="search" class="search-input" id="search-tk" placeholder="Tìm PoP, ngày mở port...">
+      </div>
+      <div class="tw">
+        <table>
+          <thead><tr id="thead-tk"></tr></thead>
+          <tbody id="tbody-tk"></tbody>
+        </table>
+      </div>
     </section>
 
-    <section id="section-khaithac" class="card tab-content" style="display:none;">
-      <div class="card-hd"><h2>III. Khai thác</h2></div>
-      <div class="tw"><table><tbody id="table-body-khaithac"></tbody></table></div>
+    <section class="card" id="sec-kt" style="display:none;">
+      <div class="card-hd">
+        <h2>III. Khai thác</h2>
+        <input type="search" class="search-input" id="search-kt" placeholder="Tìm chỉ số, mục khai thác...">
+      </div>
+      <div class="tw">
+        <table>
+          <thead><tr id="thead-kt"></tr></thead>
+          <tbody id="tbody-kt"></tbody>
+        </table>
+      </div>
     </section>
   </div>
 
   <script>
     const DATA_API_URL = "https://script.google.com/macros/s/AKfycbz40z1AUHVWy9oXR_qb94PK9GLynfEwmjID37Vt5fGREUpsLmkgAIkAV2o22g-_Svjj/exec";
+    if (window.ChartDataLabels) {
+      Chart.register(ChartDataLabels);
+    }
+    Chart.defaults.font.family = "'Be Vietnam Pro', sans-serif";
+    Chart.defaults.color = '#475569';
+
+    const $ = id => document.getElementById(id);
+    let currentSub = 'overview';
     let infCharts = {};
+    let STATE = {
+      portsInMonth: 0,
+      totalSyncedRows: 0,
+      vhHeaders: [],
+      vhRows: [],
+      tkHeaders: [],
+      tkRows: [],
+      ktHeaders: [],
+      ktRows: []
+    };
 
-    function switchTab(tabId) {
-      document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
-      document.getElementById(`section-${tabId}`).style.display = 'block';
-      document.querySelectorAll('#main-tabs button').forEach(btn => btn.setAttribute('aria-pressed', 'false'));
-      document.getElementById(`tab-btn-${tabId}`).setAttribute('aria-pressed', 'true');
+    function toNum(v, fallback = 0) {
+      if (v === null || v === undefined || String(v).trim() === '') return fallback;
+      const n = parseFloat(String(v).replace(/,/g, '.').replace(/[^\d.-]/g, ''));
+      return Number.isFinite(n) ? n : fallback;
     }
 
-    function renderRowsToBody(tbodyId, rows) {
-      const tb = document.getElementById(tbodyId);
-      if (!tb) return;
-      tb.innerHTML = rows.length
-        ? rows.slice(0, 200).map(r => `<tr>${r.map(c => `<td>${c ?? ''}</td>`).join('')}</tr>`).join('')
-        : '<tr><td style="text-align:center;padding:24px;color:var(--muted);">Chưa có dữ liệu.</td></tr>';
+    function rowsToObjects(arr) {
+      if (!Array.isArray(arr) || arr.length < 2) return { headers: [], rows: [] };
+      const headers = arr[0].map((h, i) => String(h || '').trim() || `Cột ${i + 1}`);
+      const rows = arr.slice(1)
+        .filter(r => Array.isArray(r) && r.some(c => String(c ?? '').trim() !== ''))
+        .map(r => {
+          const obj = {};
+          headers.forEach((h, idx) => { obj[h] = r[idx] ?? ''; });
+          return obj;
+        });
+      return { headers, rows };
     }
 
-    function renderInfCharts(matrix, rpRows, scRows) {
-      const counts = [scRows.length, rpRows.length, matrix.length];
+    function objsToTable(objs) {
+      if (!Array.isArray(objs) || !objs.length) return { headers: [], rows: [] };
+      const headers = Object.keys(objs[0]);
+      return { headers, rows: objs };
+    }
+
+    function normalizeInput(raw) {
+      const r = raw || {};
+      const nested = r.data || {};
+      const sheets = r.sheets || r.tables || nested.sheets || nested.tables || {};
+
+      let vh = { headers: [], rows: [] };
+      const rawVh = r.vh || r.vanHanh || r.van_hanh || nested.vh || sheets['Vận hành'] || sheets['I. Vận hành'] || sheets['VH'] || r.items || r.rows;
+      if (Array.isArray(rawVh) && rawVh.length) {
+        vh = Array.isArray(rawVh[0]) ? rowsToObjects(rawVh) : objsToTable(rawVh);
+      }
+
+      let tk = { headers: [], rows: [] };
+      const rawTk = r.tk || r.trienKhai || r.trien_khai || nested.tk || sheets['Triển khai'] || sheets['II. Triển khai'] || sheets['TK'] || sheets['Mở port'];
+      if (Array.isArray(rawTk) && rawTk.length) {
+        tk = Array.isArray(rawTk[0]) ? rowsToObjects(rawTk) : objsToTable(rawTk);
+      }
+
+      let kt = { headers: [], rows: [] };
+      const rawKt = r.kt || r.khaiThac || r.khai_thac || nested.kt || sheets['Khai thác'] || sheets['III. Khai thác'] || sheets['KT'];
+      if (Array.isArray(rawKt) && rawKt.length) {
+        kt = Array.isArray(rawKt[0]) ? rowsToObjects(rawKt) : objsToTable(rawKt);
+      }
+
+      const portsInMonth = toNum(
+        r.portsInMonth ?? r.raPort ?? r.portCount ?? nested.portsInMonth ?? tk.rows.reduce((s, row) => {
+          const portKey = Object.keys(row).find(k => k.toLowerCase().includes('port'));
+          return s + (portKey ? toNum(row[portKey], 0) : 0);
+        }, 0),
+        0
+      );
+
+      const totalSyncedRows = toNum(
+        r.totalRows ?? r.syncedRows ?? r.count ?? nested.totalRows ?? (vh.rows.length + tk.rows.length + kt.rows.length),
+        vh.rows.length + tk.rows.length + kt.rows.length
+      );
+
+      return {
+        portsInMonth,
+        totalSyncedRows,
+        vhHeaders: vh.headers,
+        vhRows: vh.rows,
+        tkHeaders: tk.headers,
+        tkRows: tk.rows,
+        ktHeaders: kt.headers,
+        ktRows: kt.rows
+      };
+    }
+
+    function renderOverviewCharts() {
+      const vhCount = STATE.vhRows.length;
+      const tkCount = STATE.tkRows.length;
+      const ktCount = STATE.ktRows.length;
+      const labels = ['Vận hành (VH)', 'Triển khai (TK)', 'Khai thác (KT)'];
+      const values = [vhCount, tkCount, ktCount];
+      const colors = ['#0d9488', '#0284c7', '#f59e0b'];
+
       if (infCharts.bar) infCharts.bar.destroy();
-      infCharts.bar = new Chart(document.getElementById('chartInfBar').getContext('2d'), {
+      infCharts.bar = new Chart($('chartInfBar').getContext('2d'), {
         type: 'bar',
         data: {
-          labels: ['Vận hành (SC)', 'Triển khai (RP)', 'Tổng quan'],
-          datasets: [{ label: 'Số bản ghi', data: counts, backgroundColor: ['#0d9488', '#0284c7', '#f59e0b'], borderRadius: 6 }]
+          labels,
+          datasets: [{ data: values, backgroundColor: colors, borderRadius: 6 }]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 20 } },
+          plugins: {
+            legend: { display: false },
+            datalabels: {
+              anchor: 'end',
+              align: 'top',
+              color: '#0f172a',
+              font: { weight: '700', size: 11, family: "'JetBrains Mono', monospace" },
+              formatter: v => v.toLocaleString('vi-VN')
+            }
+          },
+          scales: {
+            y: { beginAtZero: true, ticks: { precision: 0 } }
+          }
+        }
       });
 
-      const sum = counts.reduce((a, b) => a + b, 0) || 1;
-      if (infCharts.pie) infCharts.pie.destroy();
-      infCharts.pie = new Chart(document.getElementById('chartInfDoughnut').getContext('2d'), {
+      if (infCharts.donut) infCharts.donut.destroy();
+      infCharts.donut = new Chart($('chartInfDonut').getContext('2d'), {
         type: 'doughnut',
         data: {
-          labels: ['Vận hành (SC)', 'Triển khai (RP)', 'Tổng quan'],
-          datasets: [{ data: counts.map(c => Math.round((c / sum) * 100)), backgroundColor: ['#0d9488', '#0284c7', '#f59e0b'], borderColor: '#fff', borderWidth: 2 }]
+          labels,
+          datasets: [{
+            data: values,
+            backgroundColor: colors,
+            borderColor: '#ffffff',
+            borderWidth: 2
+          }]
         },
-        options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom' } } }
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11.5 } } },
+            datalabels: {
+              color: '#ffffff',
+              font: { weight: '700', size: 11, family: "'JetBrains Mono', monospace" },
+              formatter: v => v > 0 ? v.toLocaleString('vi-VN') : ''
+            }
+          }
+        }
       });
     }
 
-    function applyBundle(res) {
-      const r = res || {};
-      const matrix = r.matrix || [];
-      const rpRows = r.rpRows || [];
-      const scRows = r.scRows || [];
+    function renderDynamicTable(headId, bodyId, headers, rows, query = '') {
+      const q = String(query || '').toLowerCase().trim();
+      const filtered = !q
+        ? rows
+        : rows.filter(r => Object.values(r).some(v => String(v ?? '').toLowerCase().includes(q)));
 
-      document.getElementById('lastUpdatedTime').textContent = `${r.fromCache ? 'CACHE' : 'LIVE'} · Đồng bộ: ${r.syncedAt || new Date().toLocaleTimeString('vi-VN')}`;
-      document.getElementById('kpi-inf-rows').textContent = matrix.length + rpRows.length + scRows.length;
+      const cols = headers.length ? headers : (filtered[0] ? Object.keys(filtered[0]) : []);
+      $(headId).innerHTML = cols.map(h => `<th>${h}</th>`).join('');
 
-      const portSum = rpRows.reduce((acc, row) => acc + (parseFloat(String(row[2] || '0').replace(/,/g, '')) || 0), 0);
-      document.getElementById('kpi-total-h20-ports').textContent = Math.round(portSum).toLocaleString('vi-VN');
+      if (!filtered.length) {
+        $(bodyId).innerHTML = `<tr><td colspan="${Math.max(1, cols.length)}" style="text-align:center;padding:24px;color:var(--muted);">Chưa có dữ liệu phù hợp.</td></tr>`;
+        return;
+      }
 
-      renderInfCharts(matrix, rpRows, scRows);
-      renderRowsToBody('table-body-vanhanh', scRows.length ? scRows : matrix);
-      renderRowsToBody('table-body-trienkhai', rpRows.length ? rpRows : matrix);
-      renderRowsToBody('table-body-khaithac', matrix);
+      $(bodyId).innerHTML = filtered.map(r => `
+        <tr>
+          ${cols.map((col, idx) => {
+            const val = r[col] ?? '';
+            const isText = idx <= 1 || isNaN(Number(String(val).replace(/[,%]/g, '')));
+            return `<td class="${isText ? 'txt' : 'r'}">${val}</td>`;
+          }).join('')}
+        </tr>
+      `).join('');
     }
 
-    async function syncGoogleSheetNow(forceRefresh) {
-      document.getElementById('lastUpdatedTime').textContent = 'Đang đồng bộ dữ liệu...';
+    function renderAll() {
+      $('inf-port').textContent = STATE.portsInMonth.toLocaleString('vi-VN');
+      $('inf-rows').textContent = STATE.totalSyncedRows.toLocaleString('vi-VN');
+      renderOverviewCharts();
+      renderDynamicTable('thead-vh', 'tbody-vh', STATE.vhHeaders, STATE.vhRows, $('search-vh').value);
+      renderDynamicTable('thead-tk', 'tbody-tk', STATE.tkHeaders, STATE.tkRows, $('search-tk').value);
+      renderDynamicTable('thead-kt', 'tbody-kt', STATE.ktHeaders, STATE.ktRows, $('search-kt').value);
+    }
+
+    function switchSubtab(sub) {
+      currentSub = sub;
+      document.querySelectorAll('.subtab').forEach(btn => btn.classList.toggle('active', btn.dataset.sub === sub));
+      $('sec-overview').style.display = sub === 'overview' ? '' : 'none';
+      $('sec-vh').style.display = sub === 'vh' ? '' : 'none';
+      $('sec-tk').style.display = sub === 'tk' ? '' : 'none';
+      $('sec-kt').style.display = sub === 'kt' ? '' : 'none';
+    }
+
+    function applyRes(res) {
+      const r = res || {};
+      STATE = normalizeInput(r);
+      $('inf-stamp').textContent = `${r.fromCache ? 'CACHE' : 'LIVE'} · Đồng bộ: ${r.syncedAt || new Date().toLocaleTimeString('vi-VN')}`;
+      renderAll();
+    }
+
+    async function loadInf(forceRefresh = false) {
+      $('inf-stamp').textContent = 'Đang đồng bộ dữ liệu...';
       if (window.google && google.script && google.script.run) {
-        google.script.run.withSuccessHandler(applyBundle).withFailureHandler(() => { document.getElementById('lastUpdatedTime').textContent = 'Lỗi tải dữ liệu'; }).getInfBundle(Boolean(forceRefresh));
+        google.script.run
+          .withSuccessHandler(applyRes)
+          .withFailureHandler(() => { $('inf-stamp').textContent = 'Lỗi tải dữ liệu'; })
+          .getInfData(Boolean(forceRefresh));
         return;
       }
       if (!DATA_API_URL) {
-        document.getElementById('lastUpdatedTime').textContent = 'Chưa cấu hình DATA_API_URL';
-        renderInfCharts([], [], []);
+        $('inf-stamp').textContent = 'Chưa cấu hình DATA_API_URL';
+        renderAll();
         return;
       }
       try {
         const sep = DATA_API_URL.includes('?') ? '&' : '?';
         const resp = await fetch(`${DATA_API_URL}${sep}type=inf&refresh=${forceRefresh ? 1 : 0}`);
-        applyBundle(await resp.json());
+        applyRes(await resp.json());
       } catch (e) {
-        document.getElementById('lastUpdatedTime').textContent = 'Lỗi kết nối API: ' + e.message;
+        $('inf-stamp').textContent = 'Lỗi kết nối API: ' + e.message;
       }
     }
 
-    window.onload = function() { syncGoogleSheetNow(false); setInterval(() => syncGoogleSheetNow(false), 300000); };
+    document.querySelectorAll('.subtab').forEach(btn => {
+      btn.addEventListener('click', () => switchSubtab(btn.dataset.sub));
+    });
+    $('search-vh').addEventListener('input', () => renderDynamicTable('thead-vh', 'tbody-vh', STATE.vhHeaders, STATE.vhRows, $('search-vh').value));
+    $('search-tk').addEventListener('input', () => renderDynamicTable('thead-tk', 'tbody-tk', STATE.tkHeaders, STATE.tkRows, $('search-tk').value));
+    $('search-kt').addEventListener('input', () => renderDynamicTable('thead-kt', 'tbody-kt', STATE.ktHeaders, STATE.ktRows, $('search-kt').value));
+    $('inf-reload').addEventListener('click', () => loadInf(true));
+    window.addEventListener('load', () => { loadInf(false); setInterval(() => loadInf(false), 300000); });
   </script>
 </body>
 </html>
