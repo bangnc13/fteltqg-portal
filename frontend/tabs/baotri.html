@@ -107,9 +107,36 @@
 
   <script>
     const DATA_API_URL = "https://script.google.com/macros/s/AKfycbz40z1AUHVWy9oXR_qb94PK9GLynfEwmjID37Vt5fGREUpsLmkgAIkAV2o22g-_Svjj/exec";
+    const MANAGER_MAP = {
+      "TQGTI.HUNGCV4": "Hoàng Hải Hà", "TQGTI.TUANLQ2": "Hoàng Hải Hà", "TQGTI.TIENVT3": "Hoàng Hải Hà",
+      "TQGTI.CAOTT": "Hoàng Hải Hà", "TQGTI.HUNGDQ5": "Hoàng Hải Hà", "TQGTI.HOANQV": "Hoàng Hải Hà",
+      "TQGTI.LUCMDC": "Hoàng Hải Hà", "TQGTI.CHIENMM": "Hoàng Hải Hà", "TQGTI.HAHH": "Hoàng Hải Hà",
+      "TQGTI.CUHA": "Tạ Thanh Long", "TQGTI.CUONGLM8": "Tạ Thanh Long", "TQGTI.GIANGVH2": "Tạ Thanh Long",
+      "TQGTI.CAONB": "Tạ Thanh Long", "TQGTI.KHANHLQ1": "Tạ Thanh Long", "TQGTI.HANHPB": "Tạ Thanh Long",
+      "TQGTI.HUYNHNX": "Tạ Thanh Long", "TQGTI.QUANDM2": "Tạ Thanh Long", "TQGTI.CONGMT": "Tạ Thanh Long",
+      "TQGTI.BINHLV6": "Tạ Thanh Long", "TQGTI.DUNGNT26": "Tạ Thanh Long", "TQGTI.QUANHV1": "Tạ Thanh Long",
+      "TQGTI.GIANGLV2": "Tạ Thanh Long", "TQGTI.CONGND4": "Tạ Thanh Long", "TQGTI.NGHIANV6": "Tạ Thanh Long",
+      "TQGTI.HIEUNV38": "Tạ Thanh Long", "TQGTI.HUYL1": "Tạ Thanh Long", "TQGTI.SONCS": "Tạ Thanh Long",
+      "TQGTI.HONGTV": "Tạ Thanh Long", "TQGTI.QUYETNT1": "Tạ Thanh Long", "TQGTI.LONGTT": "Tạ Thanh Long",
+      "TQGTI.THANHNV8": "Vũ Minh Nghĩa", "TQGTI.TUANQD": "Vũ Minh Nghĩa", "TQGTI.DANGNV": "Vũ Minh Nghĩa",
+      "TQGTI.NAMVD2": "Vũ Minh Nghĩa", "TQGTI.ANHPH3": "Vũ Minh Nghĩa", "TQGTI.THANHNV41": "Vũ Minh Nghĩa",
+      "TQGTI.CUONGDD9": "Vũ Minh Nghĩa", "TQGTI.DATNT473": "Vũ Minh Nghĩa", "TQGTI.DATNVT1": "Vũ Minh Nghĩa",
+      "TQGTI.HAIVQ1": "Vũ Minh Nghĩa", "TQGTI.BINHTH1": "Vũ Minh Nghĩa", "TQGTI.CONGMH": "Vũ Minh Nghĩa",
+      "TQGTI.TOANMH": "Vũ Minh Nghĩa", "TQGTI.TRUNGNX3": "Vũ Minh Nghĩa", "TQGTI.TUNGDT4": "Vũ Minh Nghĩa",
+      "TQGTI.DATNB": "Vũ Minh Nghĩa", "TQGTI.NGHIAVM1": "Vũ Minh Nghĩa"
+    };
+
     let currentDataset = [];
     let charts = {};
     const $ = id => document.getElementById(id);
+
+    function resolveManager(tech, rawMgr) {
+      const key = String(tech || '').trim().toUpperCase();
+      if (MANAGER_MAP[key]) return MANAGER_MAP[key];
+      const mgr = String(rawMgr || '').trim();
+      if (mgr && !/^\d{1,2}\/\d{1,2}\/\d{2,4}/.test(mgr)) return mgr;
+      return 'Chưa phân quản lý';
+    }
 
     function getFilteredData() {
       const m = $('filterColAN').value || '';
@@ -117,7 +144,7 @@
       const b = $('filterBlock').value || '';
       const q = $('searchInput').value.toLowerCase().trim();
       return currentDataset.filter(it =>
-        (!m || it["Cột AN"] === m) &&
+        (!m || it["Quản lý"] === m) &&
         (!t || it["Nhân sự"] === t) &&
         (!b || it["Block"] === b) &&
         (!q || JSON.stringify(it).toLowerCase().includes(q))
@@ -169,7 +196,7 @@
           <td>${it["Lịch hẹn"] || '-'}</td>
           <td>${it["CL Lặp"] || 0}</td>
           <td>${it["Nhân sự"] || '-'}</td>
-          <td style="color:#0f766e;font-weight:600;">${it["Cột AN"] || '-'}</td>
+          <td style="color:#0f766e;font-weight:600;">${it["Quản lý"] || '-'}</td>
           <td>${it["KH Giục Tiến Độ"] || '-'}</td>
           <td style="font-weight:700;color:${(it["Hạn còn lại"] || 0) < 0 ? 'var(--bad)' : 'var(--text)'};">${it["Hạn còn lại"] ?? 0}h</td>
         </tr>
@@ -182,7 +209,7 @@
         el.innerHTML = '<option value="">Tất cả</option>' + arr.map(x => `<option value="${x}">${x}</option>`).join('');
         if (arr.includes(cur)) el.value = cur;
       };
-      fill('filterColAN', [...new Set(currentDataset.map(d => d["Cột AN"]).filter(Boolean))].sort());
+      fill('filterColAN', [...new Set(currentDataset.map(d => d["Quản lý"]).filter(Boolean))].sort());
       fill('filterTech', [...new Set(currentDataset.map(d => d["Nhân sự"]).filter(Boolean))].sort());
       fill('filterBlock', [...new Set(currentDataset.map(d => d["Block"]).filter(Boolean))].sort());
     }
@@ -193,27 +220,33 @@
       const find = keys => headers.findIndex(h => keys.some(k => h.includes(k)));
       const iBlock = find(['block']) >= 0 ? find(['block']) : 4;
       const iHd = find(['số hđ', 'hđ']) >= 0 ? find(['số hđ', 'hđ']) : 5;
-      const iHan = find(['hạn']) >= 0 ? find(['hạn']) : 9;
-      const iNgay = find(['ngày hẹn']) >= 0 ? find(['ngày hẹn']) : 10;
-      const iLich = find(['lịch hẹn']) >= 0 ? find(['lịch hẹn']) : 12;
-      const iLap = find(['lặp']) >= 0 ? find(['lặp']) : 15;
+      const iHan = find(['hạn còn lại']) >= 0 ? find(['hạn còn lại']) : 9;
+      const iNgayXanh = find(['ngày hẹn xanh']) >= 0 ? find(['ngày hẹn xanh']) : 10;
+      const iNgayDo = find(['ngày hẹn đỏ']) >= 0 ? find(['ngày hẹn đỏ']) : 11;
+      const iMuiXanh = find(['múi hẹn xanh']) >= 0 ? find(['múi hẹn xanh']) : 12;
+      const iMuiDo = find(['múi hẹn đỏ']) >= 0 ? find(['múi hẹn đỏ']) : 13;
+      const iLap = find(['cl lặp', 'lặp']) >= 0 ? find(['cl lặp', 'lặp']) : 15;
       const iTech = find(['nhân sự', 'ktv']) >= 0 ? find(['nhân sự', 'ktv']) : 18;
-      const iPop = find(['pop']) >= 0 ? find(['pop']) : 20;
+      const iPop = find(['tstc', 'pop']) >= 0 ? find(['tstc', 'pop']) : 20;
       const iGiuc = find(['giục']) >= 0 ? find(['giục']) : 21;
-      const iMgr = find(['quản lý', 'an']) >= 0 ? find(['quản lý', 'an']) : 39;
+      const iMgr = find(['quản lý', 'đội trưởng']);
 
-      currentDataset = rowsMatrix.slice(1).map(r => ({
-        "Block": String(r[iBlock] || '').trim(),
-        "Số HĐ": String(r[iHd] || '').trim(),
-        "Hạn còn lại": parseFloat(String(r[iHan] || '0').replace(',', '.')) || 0,
-        "Ngày hẹn": String(r[iNgay] || '').trim(),
-        "Lịch hẹn": String(r[iLich] || '').trim(),
-        "CL Lặp": parseInt(r[iLap], 10) || 0,
-        "Nhân sự": String(r[iTech] || '').trim(),
-        "POP": String(r[iPop] || '').trim().slice(0, 8),
-        "KH Giục Tiến Độ": String(r[iGiuc] || '').trim(),
-        "Cột AN": String(r[iMgr] || '').trim()
-      })).filter(x => x["Số HĐ"] || x["Block"]);
+      currentDataset = rowsMatrix.slice(1).map(r => {
+        const tech = String(r[iTech] || '').trim();
+        const rawMgr = iMgr >= 0 ? r[iMgr] : '';
+        return {
+          "Block": String(r[iBlock] || '').trim(),
+          "Số HĐ": String(r[iHd] || '').trim(),
+          "Hạn còn lại": parseFloat(String(r[iHan] || '0').replace(',', '.')) || 0,
+          "Ngày hẹn": String(r[iNgayDo] || r[iNgayXanh] || '').trim(),
+          "Lịch hẹn": String(r[iMuiDo] || r[iMuiXanh] || '').trim(),
+          "CL Lặp": parseInt(r[iLap], 10) || 0,
+          "Nhân sự": tech,
+          "POP": String(r[iPop] || '').trim().slice(0, 7),
+          "KH Giục Tiến Độ": String(r[iGiuc] || '').trim(),
+          "Quản lý": resolveManager(tech, rawMgr)
+        };
+      }).filter(x => x["Số HĐ"] || x["Block"]);
 
       populateFilters();
       applyFilters();
@@ -222,6 +255,11 @@
 
     function onLoaded(res) {
       const r = res || {};
+      if (r.staffMap && typeof r.staffMap === 'object') {
+        Object.entries(r.staffMap).forEach(([k, v]) => {
+          if (k && v) MANAGER_MAP[String(k).trim().toUpperCase()] = String(v).trim();
+        });
+      }
       processRowsMatrix(r.matrix || r.rows || []);
       $('syncMeta').textContent = `${r.fromCache ? 'CACHE' : 'LIVE'} · Đồng bộ: ${r.syncedAt || new Date().toLocaleTimeString('vi-VN')}`;
     }
