@@ -1,1131 +1,149 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Dashboard INF TQG - Matrix Console</title>
-
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
-
-
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
-
-
-  <style>
-    :root {
-      --bg: #030b0c;
-      --bg-grid: rgba(45, 226, 196, .055);
-      --panel: #07191c;
-      --panel-2: #051214;
-      --line: #0f4b4f;
-      --line-hi: #1b8a86;
-
-
-      --cyan: #2de2c4;
-      --cyan-dim: #1a8f7c;
-
-
-      --text: #c4eee6;
-      --muted: #5b9690;
-      --ok: #35e08f;
-      --err: #ff5c63;
-      --warn: #f2b84b;
-      --font-ui: "Chakra Petch", "JetBrains Mono", system-ui, sans-serif;
-      --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
-      color-scheme: dark;
-    }
-
-
-    *, *::before, *::after { box-sizing: border-box; }
-    html, body { min-height: 100%; }
-    body {
-      margin: 0; padding: 0 16px 24px;
-      background-color: var(--bg);
-      background-image:
-        linear-gradient(var(--bg-grid) 1px, transparent 1px),
-        linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
-      background-size: 36px 36px;
-      color: var(--text);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      line-height: 1.5;
-    }
-
-
-    .wrap { max-width: 1600px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-
-
-    /* Header */
-    .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0 12px; border-bottom: 1px solid var(--line); }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand svg { flex: none; width: 22px; height: 22px; color: var(--cyan); }
-    .brand h1 { margin: 0; font: 700 17px/1.1 var(--font-ui); letter-spacing: .04em; color: var(--cyan); text-transform: uppercase; }
-    .brand p { margin: 2px 0 0; font-size: 10px; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
-
-
-    .chip { border: 1px solid var(--line-hi); background: rgba(45, 226, 196, .06); padding: 7px 12px; font: 700 10.5px/1 var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--cyan); cursor: pointer; transition: all .2s; display: inline-flex; align-items: center; justify-content: center; }
-    .chip:hover { border-color: var(--cyan); background: rgba(45, 226, 196, .16); }
-    .chip b { color: var(--cyan); }
-
-
-    /* Status Badges */
-    .status { padding: 6px 12px; border-left: 3px solid var(--cyan); background: rgba(45, 226, 196, .06); color: var(--cyan); font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-    .status.bad { border-color: var(--err); background: rgba(255, 92, 99, .1); color: var(--err); }
-    .status.warn { border-color: var(--warn); background: rgba(242, 184, 75, .1); color: var(--warn); }
-    .status.blink { animation: pulseBorder 1.5s infinite; }
-    @keyframes pulseBorder { 0% { border-left-color: var(--cyan); } 50% { border-left-color: transparent; } 100% { border-left-color: var(--cyan); } }
-
-
-    /* Segments / Tabs */
-    .seg { display: inline-flex; border: 1px solid var(--line); background: #030c0e; flex-wrap: wrap; }
-    .seg button { font: 700 10.5px/1 var(--font-ui); letter-spacing: .06em; border: 0; background: transparent; color: var(--muted); padding: 8px 12px; cursor: pointer; border-right: 1px solid var(--line); transition: all .2s; text-transform: uppercase; }
-    .seg button:hover { background: rgba(45, 226, 196, .08); color: var(--text); }
-    .seg button:last-child { border-right: 0; }
-    .seg button[aria-pressed=true] { background: rgba(45, 226, 196, .16); color: var(--cyan); box-shadow: inset 0 -2px 0 var(--cyan); }
-
-
-    /* Panels */
-    .panel { position: relative; background: linear-gradient(180deg, var(--panel), var(--panel-2)); border: 1px solid var(--line); min-width: 0; }
-    .panel::before, .panel::after { content: ""; position: absolute; width: 10px; height: 10px; border: 1px solid var(--cyan); pointer-events: none; }
-    .panel::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
-    .panel::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
-
-
-    .ph { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: rgba(45, 226, 196, .04); }
-    .ph .tag { font-size: 10px; color: var(--muted); letter-spacing: .06em; white-space: nowrap; }
-    .ph h2 { margin: 0; font: 700 12px/1.2 var(--font-ui); letter-spacing: .07em; text-transform: uppercase; color: #fff; text-align: left; flex: 1; }
-    .pb { padding: 14px; }
-
-
-    /* Stats */
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .stat { border: 1px solid var(--line); background: #030c0e; padding: 14px 12px; position: relative; }
-    .stat h2 { margin: 0 0 10px; font: 700 11px var(--font-ui); color: var(--cyan-dim); text-transform: uppercase; letter-spacing: .05em; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
-    .stat .big { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
-    .stat .big b { font: 700 26px/1 var(--font-ui); color: #fff; font-variant-numeric: tabular-nums; }
-
-
-    /* Grids */
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    @media (max-width: 992px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
-
-
-    /* Forms / Inputs */
-    .fld { display: flex; flex-direction: column; gap: 5px; }
-    .lbl { font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--cyan-dim); }
-    input.f { width: 100%; background: #030c0e; border: 1px solid var(--line); padding: 8px 10px; font-size: 11.5px; color: var(--text); font-family: var(--font-mono); outline: none; }
-    input.f:focus { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan) inset; }
-
-
-    /* Buttons */
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 12px; border: 1px solid var(--line-hi); background: rgba(45, 226, 196, .06); color: var(--cyan); font: 700 10px/1 var(--font-ui); letter-spacing: .09em; text-transform: uppercase; cursor: pointer; transition: all .2s; }
-    .btn:hover { background: rgba(45, 226, 196, .16); border-color: var(--cyan); }
-    .btn.ghost { background: transparent; border-color: var(--line); color: var(--muted); }
-    .btn.ghost:hover { color: var(--cyan); border-color: var(--line-hi); }
-
-
-    /* Notes List */
-    .notes-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
-    .notes-list li { position: relative; padding-left: 16px; font-size: 11px; color: var(--text); }
-    .notes-list li::before { content: ">"; position: absolute; left: 0; top: 0; color: var(--cyan); font-weight: bold; }
-
-
-    /* Table */
-    .tw { overflow: auto; max-height: 420px; border-top: 1px solid var(--line); }
-    table { width: 100%; border-collapse: collapse; min-width: 800px; font-size: 11px; }
-    th, td { padding: 9px 12px; text-align: center; border-bottom: 1px solid rgba(15, 75, 79, .55); white-space: nowrap; }
-    th:first-child, td:first-child, th.l, td.l { text-align: left; }
-    thead th { background: #061719; color: var(--cyan-dim); font-size: 10px; text-transform: uppercase; letter-spacing: .05em; position: sticky; top: 0; z-index: 1; border-bottom: 1px solid var(--line); }
-    tbody td { color: #a9dcd2; }
-    tbody tr:hover td { background: rgba(45, 226, 196, .05); }
-
-
-    .n { color: var(--muted); font-weight: bold; }
-    .metric-name { color: #fff; font-weight: bold; text-align: left; }
-    .plan-val { color: var(--cyan); font-weight: bold; }
-
-
-    /* Badges */
-    .pill { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border: 1px solid; border-radius: 2px; text-transform: uppercase; }
-    .good { border-color: rgba(53, 224, 143, .45); background: rgba(53, 224, 143, .12); color: var(--ok); }
-    .warn { border-color: rgba(242, 184, 75, .45); background: rgba(242, 184, 75, .12); color: var(--warn); }
-    .bad { border-color: rgba(255, 92, 99, .45); background: rgba(255, 92, 99, .12); color: var(--err); }
-    .none { border-color: var(--line-hi); background: rgba(255, 255, 255, .04); color: var(--muted); }
-
-
-    /* Modal */
-    .modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(1, 6, 7, .82); backdrop-filter: blur(2px); }
-    .modal.hidden { display: none !important; }
-    .modal .box { width: min(600px, 100%); background: var(--panel); border: 1px solid var(--cyan); box-shadow: 0 0 20px rgba(45, 226, 196, .1); }
-    .modal .mf { display: flex; justify-content: flex-end; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line); }
-
-
-    /* Chart Wrappers */
-    .chart-wrap { min-height: 300px; position: relative; width: 100%; padding-top: 20px; background: #030c0e; border: 1px solid var(--line); padding: 12px; }
-
-
-    ::-webkit-scrollbar { width: 7px; height: 7px; }
-    ::-webkit-scrollbar-track { background: #030c0e; }
-    ::-webkit-scrollbar-thumb { background: var(--line-hi); }
-    ::-webkit-scrollbar-thumb:hover { background: var(--cyan-dim); }
-
-
-    footer { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); text-align: center; font-size: 10px; color: var(--muted); letter-spacing: .05em; text-transform: uppercase; }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Dashboard INF TQG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #030b0c; --bg-grid: rgba(45, 226, 196, .055);
+      --panel: #07191c; --panel-2: #051214;
+      --line: #0f4b4f; --line-hi: #1b8a86;
+      --cyan: #2de2c4; --cyan-dim: #1a8f7c;
+      --text: #c4eee6; --muted: #5b9690;
+      --ok: #35e08f; --err: #ff5c63; --warn: #f2b84b;
+      --font-ui: "Chakra Petch", "JetBrains Mono", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+      color-scheme: dark;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0 16px 24px;
+      background-color: var(--bg);
+      background-image: linear-gradient(var(--bg-grid) 1px, transparent 1px), linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+      background-size: 36px 36px;
+      color: var(--text); font-family: var(--font-mono); font-size: 12px; line-height: 1.5;
+    }
+    .wrap { max-width: 1600px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0 12px; border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand svg { width: 22px; height: 22px; flex: none; color: var(--cyan); }
+    .brand h1 { margin: 0; font: 700 17px/1.1 var(--font-ui); color: var(--cyan); text-transform: uppercase; }
+    .chip { border: 1px solid var(--line-hi); background: rgba(45,226,196,.06); padding: 7px 12px; font: 700 10.5px/1 var(--font-ui); color: var(--cyan); cursor: pointer; }
+    .status { padding: 6px 12px; border-left: 3px solid var(--cyan); background: rgba(45,226,196,.06); color: var(--cyan); font-size: 10px; font-weight: 700; }
+    .seg { display: inline-flex; border: 1px solid var(--line); background: #030c0e; flex-wrap: wrap; }
+    .seg button { font: 700 10.5px/1 var(--font-ui); border: 0; background: transparent; color: var(--muted); padding: 9px 14px; cursor: pointer; border-right: 1px solid var(--line); text-transform: uppercase; }
+    .seg button[aria-pressed=true] { background: rgba(45,226,196,.16); color: var(--cyan); box-shadow: inset 0 -2px 0 var(--cyan); }
+    .panel { background: linear-gradient(180deg, var(--panel), var(--panel-2)); border: 1px solid var(--line); min-width: 0; }
+    .ph { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: rgba(45,226,196,.04); }
+    .ph h2 { margin: 0; font: 700 12px/1.2 var(--font-ui); text-transform: uppercase; color: #fff; flex: 1; }
+    .pb { padding: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    @media (max-width: 992px) { .grid-2 { grid-template-columns: 1fr; } }
+    .tw { overflow: auto; max-height: 440px; }
+    table { width: 100%; border-collapse: collapse; min-width: 750px; font-size: 11px; }
+    th, td { padding: 9px 12px; text-align: center; border-bottom: 1px solid rgba(15,75,79,.55); white-space: nowrap; }
+    th:first-child, td:first-child, th.l, td.l { text-align: left; }
+    thead th { background: #061719; color: var(--cyan-dim); font-size: 10px; text-transform: uppercase; position: sticky; top: 0; }
+    .notes-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  </style>
 </head>
 <body>
-
-
-<div class="wrap">
-  <!-- Header -->
-  <header class="top">
-    <div class="brand">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg>
-      <div>
-        <h1>DASHBOARD INF TQG</h1>
-      </div>
-    </div>
-
-
-    <!-- Sync & Info Panel -->
-    <div style="display:flex; gap:10px; align-items:center; flex-wrap: wrap;">
-      <div class="status" id="updateBannerMessage" style="display: none; padding: 6px 12px; margin: 0;"></div>
-      <button type="button" class="chip" onclick="syncGoogleSheetNow(true)"><b>[ SYNC ]</b></button>
-      <div class="status" id="activeFileName" style="margin: 0;"></div>
-      <div class="status warn" id="lastUpdatedTime" style="margin: 0;">ĐANG TẢI...</div>
-    </div>
-  </header>
-
-
-  <!-- Modal Google Sheet Config -->
-  <div class="modal hidden" id="gsheetModal">
-    <div class="box">
-      <div class="ph"><span class="tag">[SYS-CONFIG]</span><h2>GOOGLE SHEET INTEGRATION</h2></div>
-      <div class="pb" style="display: flex; flex-direction: column; gap: 16px; padding-top: 20px;">
-        <p style="margin: 0; font-size: 11px; color: var(--muted);">Đồng bộ dữ liệu thời gian thực từ Google Sheets.</p>
-        <div class="fld">
-          <span class="lbl">URL SPREADSHEET</span>
-          <input type="text" id="gsheetUrlInput" class="f" value="https://docs.google.com/spreadsheets/d/1UpCxfr4MsecT5M4umP-gN7DTAj6yspJsWXOQRSuAqYo/edit?gid=0#gid=0" />
-        </div>
-      </div>
-      <div class="mf">
-        <button type="button" class="btn ghost" onclick="toggleGSheetModal()">ABORT</button>
-        <button type="button" class="btn" onclick="syncAndCloseModal()">SAVE & SYNC</button>
-      </div>
-    </div>
-  </div>
-
-
-  <!-- Main Tabs -->
-  <div class="seg" id="main-tabs">
-    <button type="button" onclick="switchTab('all')" id="tab-btn-all" aria-pressed="true">TỔNG QUAN HỆ THỐNG</button>
-    <button type="button" onclick="switchTab('vanhanh')" id="tab-btn-vanhanh">I. VẬN HÀNH</button>
-    <button type="button" onclick="switchTab('trienkhai')" id="tab-btn-trienkhai">II. TRIỂN KHAI</button>
-    <button type="button" onclick="switchTab('khaithac')" id="tab-btn-khaithac">III. KHAI THÁC</button>
-  </div>
-
-
-  <!-- SECTION: TỔNG QUAN -->
-  <section id="section-all" class="tab-content" style="display: flex; flex-direction: column; gap: 16px;">
-    <div class="grid-2">
-      <div class="panel">
-        <div class="ph"><span class="tag">[01]</span><h2>RA PORT TRONG THÁNG</h2></div>
-        <div class="pb">
-          <div class="stat" style="border: 0; padding: 0; background: transparent;">
-            <div class="big"><b id="kpi-total-h20-ports" style="font-size: 38px; color: var(--cyan);">0</b></div>
-          </div>
-          <div style="margin-top: 16px; border-top: 1px dashed var(--line); padding-top: 12px;">
-            <span class="lbl" style="display: block; margin-bottom: 8px;">> NHẬN XÉT TRIỂN KHAI</span>
-            <ul id="overview-trienkhai-notes-list" class="notes-list"></ul>
-          </div>
-        </div>
-      </div>
-      <div class="panel">
-        <div class="ph"><span class="tag">[02]</span><h2>TỶ LỆ KHAI THÁC TB</h2></div>
-        <div class="pb">
-          <div class="stat" style="border: 0; padding: 0; background: transparent;">
-            <div class="big"><b id="kpi-khaithac-avg-rate" style="font-size: 38px; color: var(--warn);">0.0%</b></div>
-            <span class="pill warn" style="margin-top: 8px;">POP Đang Khai Thác: <span id="totalPopsCount">0</span></span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-
-    <div class="grid-2">
-      <div class="panel">
-        <div class="ph"><span class="tag">[03]</span><h2>XU HƯỚNG BIẾN ĐỘNG VẬN HÀNH</h2></div>
-        <div class="pb"><div class="chart-wrap"><canvas id="overviewVanHanhChart"></canvas></div></div>
-      </div>
-      <div class="panel">
-        <div class="ph"><span class="tag">[04]</span><h2>TÌNH TRẠNG KHAI THÁC PORT</h2></div>
-        <div class="pb"><div class="chart-wrap"><canvas id="overviewKhaiThacPieChart"></canvas></div></div>
-      </div>
-    </div>
-  </section>
-
-
-  <!-- SECTION: VẬN HÀNH -->
-  <section id="section-vanhanh" class="tab-content" style="display: none; flex-direction: column; gap: 16px;">
-    <div class="panel">
-      <div class="ph"><span class="tag">[05]</span><h2>SO SÁNH TIẾN ĐỘ CHỈ TIÊU VẬN HÀNH</h2></div>
-      <div class="pb"><div class="chart-wrap" style="min-height: 350px;"><canvas id="vanhanhDetailChart"></canvas></div></div>
-    </div>
-
-
-    <div class="panel">
-      <div class="ph"><span class="tag">[06]</span><h2>BẢNG CHỈ SỐ VẬN HÀNH</h2></div>
-      <div class="tw">
-        <table>
-          <thead id="thead-vanhanh"></thead>
-          <tbody id="table-body-vanhanh"></tbody>
-        </table>
-      </div>
-    </div>
-
-
-    <div class="panel">
-      <div class="ph"><span class="tag">[07]</span><h2>NHẬN XÉT & ĐÁNH GIÁ VẬN HÀNH</h2></div>
-      <div class="pb">
-        <ul id="vanhanh-notes-list" class="notes-list"></ul>
-      </div>
-    </div>
-  </section>
-
-
-  <!-- SECTION: TRIỂN KHAI -->
-  <section id="section-trienkhai" class="tab-content" style="display: none; flex-direction: column; gap: 16px;">
-    <div class="panel">
-      <div class="ph"><span class="tag">[08]</span><h2>BẢNG DỮ LIỆU TRIỂN KHAI</h2></div>
-      <div class="tw">
-        <table>
-          <thead id="thead-trienkhai"></thead>
-          <tbody id="table-body-trienkhai"></tbody>
-        </table>
-      </div>
-    </div>
-
-
-    <div class="panel">
-      <div class="ph"><span class="tag">[09]</span><h2>NHẬN XÉT & ĐÁNH GIÁ TRIỂN KHAI</h2></div>
-      <div class="pb">
-        <ul id="trienkhai-notes-list" class="notes-list"></ul>
-      </div>
-    </div>
-  </section>
-
-
-  <!-- SECTION: KHAI THÁC -->
-  <section id="section-khaithac" class="tab-content" style="display: none; flex-direction: column; gap: 16px;">
-    <div class="panel" style="background: transparent; border: 0;">
-      <div class="fld" style="max-width: 300px;">
-        <span class="lbl">TÌM KIẾM POP</span>
-        <input type="text" id="search-khaithac" class="f" onkeyup="filterKhaiThacTable()" placeholder="Nhập mã POP..." />
-      </div>
-    </div>
-
-
-    <div class="grid-3">
-      <div class="panel">
-        <div class="ph"><span class="tag">[10]</span><h2>TỶ LỆ KHAI THÁC CAO NHẤT</h2></div>
-        <div class="pb"><div class="chart-wrap"><canvas id="khaithacTopChart"></canvas></div></div>
-      </div>
-      <div class="panel">
-        <div class="ph"><span class="tag">[11]</span><h2>TỶ LỆ KHAI THÁC THẤP NHẤT</h2></div>
-        <div class="pb"><div class="chart-wrap"><canvas id="khaithacLowestChart"></canvas></div></div>
-      </div>
-      <div class="panel">
-        <div class="ph"><span class="tag">[12]</span><h2>TỈ TRỌNG PORT</h2></div>
-        <div class="pb"><div class="chart-wrap"><canvas id="khaithacPortStructureChart"></canvas></div></div>
-      </div>
-    </div>
-
-
-    <div class="panel">
-      <div class="ph">
-        <span class="tag">[13]</span><h2>DANH SÁCH POP KHAI THÁC</h2>
-        <span class="tag" style="color: var(--cyan);" id="khaithac-table-count"></span>
-      </div>
-      <div class="pb" style="padding-top: 8px; padding-bottom: 0;">
-        <button type="button" class="chip" id="toggleKhaithacBtn" onclick="toggleKhaiThacTable()" style="margin-bottom: 12px;"><b>[ HIỂN THỊ TẤT CẢ ]</b></button>
-      </div>
-      <div class="tw" style="margin-top: 0; border-top: 0;">
-        <table>
-          <thead id="thead-khaithac"></thead>
-          <tbody id="table-body-khaithac"></tbody>
-        </table>
-      </div>
-    </div>
-
-
-    <div class="panel">
-      <div class="ph"><span class="tag">[14]</span><h2>NHẬN XÉT & ĐÁNH GIÁ KHAI THÁC</h2></div>
-      <div class="pb">
-        <ul id="khaithac-notes-list" class="notes-list"></ul>
-      </div>
-    </div>
-  </section>
-
-
-</div>
-
-
-<footer>INF TQG</footer>
-
-
-<script>
-  Chart.register(ChartDataLabels);
-  Chart.defaults.font.family = "'JetBrains Mono', monospace";
-  Chart.defaults.color = '#7fb9b0';
-  Chart.defaults.scale.grid.color = 'rgba(45, 226, 196, .12)';
-  Chart.defaults.scale.grid.borderColor = '#1b8a86';
-
-
-  let chartInstances = {};
-  let isKhaiThacExpanded = false;
-
-
-  let gsheetConfig = {
-    url: "https://docs.google.com/spreadsheets/d/1UpCxfr4MsecT5M4umP-gN7DTAj6yspJsWXOQRSuAqYo/edit?gid=0#gid=0",
-    autoSync: true,
-    intervalMs: 300000,
-    timerId: null,
-    lastHash: "",
-    isSyncing: false
-  };
-
-
-  let dashboardData = {
-    totalPortH20: 0,
-    vanhanh: { headers: [], weekHeaders: [], items: [], notes: [] },
-    trienkhai: { headers: [], weekHeaders: [], items: [], notes: [] },
-    khaithac: { headers: [], items: [], notes: [] }
-  };
-
-
-  const CALC_CONFIG = {
-    enabled: true,
-    weeksCount: 4,
-    lastWeekOffset: 0,
-    weekMode: 'excel',
-    rp: { sheet: 'RP', gid: '370998037', dateCol: 'K', popCol: 'H', portCol: 'Q', dateOrder: 'dmy' },
-    sc: { sheet: 'SC', gid: '', dateCol: 'AO', branchCol: 'G', customersCol: 'M', causeCol: 'AD', processCol: 'AX', outageCol: 'AZ', issueGroupCol: 'H', deviceTypeCol: 'J', handlerCol: 'AT', dateOrder: 'mdy' },
-    branchName: 'Tuyên Quang (TQG)',
-    includeIssueGroups: ['Hệ thống Ngoại vi', 'Hệ thống Access'],
-    includeDeviceTypes: ['OLT', 'Tập điểm', 'Port PON'],
-    excludeCauses: ['Bảo trì có kế hoạch', 'Cảnh báo sai'],
-    includeHandlers: ['INF-BTHT'],
-    totalCustomers: 35300,
-    planPortsMonth: 800
-  };
-  let latestCalc = null;
-
-
-  window.onload = function() {
-    syncGoogleSheetNow(false);
-    if (gsheetConfig.autoSync) startAutoSync();
-  };
-
-
-  function switchTab(tabId) {
-    document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
-    document.getElementById(`section-${tabId}`).style.display = 'flex';
-    document.querySelectorAll('#main-tabs button').forEach(btn => btn.setAttribute('aria-pressed', 'false'));
-    document.getElementById(`tab-btn-${tabId}`).setAttribute('aria-pressed', 'true');
-  }
-
-
-  function toggleGSheetModal() {
-    const modal = document.getElementById('gsheetModal');
-    modal.classList.toggle('hidden');
-  }
-
-
-  function syncAndCloseModal() {
-    toggleGSheetModal();
-    syncGoogleSheetNow(true);
-  }
-
-
-  function colLetterToIndex(letters) {
-    let n = 0;
-    for (const ch of String(letters).toUpperCase()) n = n * 26 + (ch.charCodeAt(0) - 64);
-    return n - 1;
-  }
-  function normText(s) {
-    return String(s === undefined || s === null ? '' : s).normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
-  }
-  function validYMD(y, m, d) {
-    if (!(y >= 2000 && y <= 2100) || m < 1 || m > 12 || d < 1 || d > 31) return null;
-    const t = new Date(Date.UTC(y, m - 1, d));
-    if (t.getUTCMonth() !== m - 1) return null;
-    return { y, m, d };
-  }
-  function parseDateParts(v, order) {
-    if (v === undefined || v === null) return null;
-    const s = String(v).trim();
-    if (!s) return null;
-    let m = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
-    if (m) return validYMD(+m[1], +m[2], +m[3]);
-    m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);
-    if (m) {
-      const a = +m[1], b = +m[2];
-      let y = +m[3];
-      if (y < 100) y += 2000;
-      let day = order === 'dmy' ? a : b;
-      let month = order === 'dmy' ? b : a;
-      if (month > 12 && day <= 12) { const t = day; day = month; month = t; }
-      return validYMD(y, month, day);
-    }
-    if (/^\d{5}(\.\d+)?$/.test(s)) {
-      const d = new Date(Math.round((parseFloat(s) - 25569) * 86400000));
-      return validYMD(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
-    }
-    return null;
-  }
-  function weekInfo(p, mode) {
-    const t = Date.UTC(p.y, p.m - 1, p.d);
-    if (mode === 'iso') {
-      const dt = new Date(t); const dayNr = (dt.getUTCDay() + 6) % 7;
-      dt.setUTCDate(dt.getUTCDate() - dayNr + 3);
-      const isoYear = dt.getUTCFullYear();
-      const firstThursday = dt.valueOf();
-      dt.setUTCMonth(0, 1);
-      if (dt.getUTCDay() !== 4) dt.setUTCMonth(0, 1 + ((4 - dt.getUTCDay()) + 7) % 7);
-      return { year: isoYear, week: 1 + Math.ceil((firstThursday - dt) / 604800000) };
-    }
-    const jan1 = Date.UTC(p.y, 0, 1);
-    const dow = new Date(jan1).getUTCDay();
-    const doy = Math.round((t - jan1) / 86400000) + 1;
-    return { year: p.y, week: Math.floor((doy - 1 + dow) / 7) + 1 };
-  }
-  function buildPeriods(today, cfg) {
-    const base = Date.UTC(today.y, today.m - 1, today.d);
-    const weeks = [];
-    for (let i = 0; i < cfg.weeksCount; i++) {
-      const off = cfg.lastWeekOffset + (cfg.weeksCount - 1 - i);
-      const dt = new Date(base - off * 7 * 86400000);
-      const wi = weekInfo({ y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() }, cfg.weekMode);
-      weeks.push({ key: wi.year + '-W' + wi.week, label: wi.week, kind: 'week' });
-    }
-    const month = { key: today.y + '-M' + today.m, label: today.m, kind: 'month' };
-    return { weeks, month };
-  }
-  function roundTo(v, dp) {
-    const f = Math.pow(10, dp);
-    return Math.round((v + Number.EPSILON) * f) / f;
-  }
-
-
-  function computeDashboardFromRows(rpRows, scRows, today, cfg) {
-    const periods = buildPeriods(today, cfg);
-    const cols = periods.weeks.concat([periods.month]);
-    const N = cols.length;
-    const zeros = () => new Array(N).fill(0);
-    function colsOf(p) {
-      const wi = weekInfo(p, cfg.weekMode);
-      const wk = wi.year + '-W' + wi.week;
-      const mk = p.y + '-M' + p.m;
-      const out = [];
-      cols.forEach((c, i) => { if (c.key === wk || c.key === mk) out.push(i); });
-      return out;
-    }
-    const stats = { rpRows: 0, rpBadDate: 0, scRows: 0, scTqg: 0, scNotClosed: 0, scExcluded: 0, scFilteredOut: 0 };
-
-
-    const tkTotal = zeros(); const tkByPop = {};
-    for (const row of rpRows) {
-      const pop = String(row[1] === undefined ? '' : row[1]).trim().toUpperCase();
-      const port = parseCleanNumber(row[2]);
-      const p = parseDateParts(row[0], cfg.rp.dateOrder);
-      if (!p) { if (pop && port > 0) stats.rpBadDate++; continue; }
-      stats.rpRows++;
-      const idxs = colsOf(p);
-      if (!tkByPop[pop]) tkByPop[pop] = zeros();
-      idxs.forEach(i => { tkTotal[i] += port; tkByPop[pop][i] += port; });
-    }
-
-
-    const nInc = zeros(), cust = zeros(), proc = zeros(), outage = zeros();
-    const branch = normText(cfg.branchName);
-    const excl = new Set(cfg.excludeCauses.map(normText));
-    const incGroups = new Set(cfg.includeIssueGroups.map(normText));
-    const incDevices = new Set(cfg.includeDeviceTypes.map(normText));
-    const incHandlers = new Set(cfg.includeHandlers.map(normText));
-    for (const row of scRows) {
-      if (normText(row[1]) !== branch) continue;
-      stats.scRows++;
-      const p = parseDateParts(row[0], cfg.sc.dateOrder);
-      if (!p) { stats.scNotClosed++; continue; }
-      if (!incGroups.has(normText(row[6])) || !incDevices.has(normText(row[7])) || !incHandlers.has(normText(row[8]))) { stats.scFilteredOut++; continue; }
-      if (excl.has(normText(row[3]))) { stats.scExcluded++; continue; }
-      stats.scTqg++;
-      const k = parseCleanNumber(row[2]); const tProc = parseCleanNumber(row[4]); const tOut = parseCleanNumber(row[5]);
-      colsOf(p).forEach(i => { nInc[i]++; cust[i] += k; proc[i] += tProc; outage[i] += tOut; });
-    }
-
-
-    const T = cfg.totalCustomers;
-    const vh = {
-      incidents: nInc.map(v => v),
-      khgPerIncident: nInc.map((n, i) => n ? roundTo(cust[i] / n, 2) : 0),
-      khg: cust.map(v => v),
-      avgProcess: nInc.map((n, i) => n ? roundTo(proc[i] / n, 1) : null),
-      avgOutage: nInc.map((n, i) => n ? roundTo(outage[i] / n, 1) : null),
-      saidi: nInc.map((n, i) => n ? roundTo((outage[i] / n) * cust[i] / T, 2) : 0),
-      rate: cust.map(v => roundTo(v / T * 100, 2))
-    };
-    return { periods, labels: cols.map(c => (c.kind === 'month' ? 'Tháng ' : 'Tuần ') + c.label), monthNumber: today.m, vh, tk: { total: tkTotal, byPop: tkByPop }, stats };
-  }
-
-
-  function findMonthPlanPorts(matrix, month) {
-    if (!Array.isArray(matrix)) return null;
-    const re = new RegExp('^tháng\\s*0?' + month + '$', 'i');
-    const scan = (cols) => {
-      for (const row of matrix) {
-        if (!row) continue;
-        for (const c of cols) {
-          if (c >= row.length) continue;
-          if (re.test(String(row[c] || '').normalize('NFC').trim())) {
-            const v = parseCleanNumber(row[c + 1]);
-            if (v > 0) return v;
-          }
-        }
-      }
-      return null;
-    };
-    const M = colLetterToIndex('M');
-    return scan([M]) ?? scan([...Array(Math.max(...matrix.map(r => (r || []).length), 0)).keys()]);
-  }
-
-
-  function applyComputedMetrics(calc, vhHeaders, vhItems, tkHeaders, tkItems, tkNotes, cfg, planPorts) {
-    const N = calc.labels.length;
-    function metricKind(item) {
-      const t = normText(item.metric);
-      if (t.includes('xlsc')) return 'avgProcess';
-      if (t.includes('gián đoạn')) return 'avgOutage';
-      if (t.includes('saidi')) return 'saidi';
-      if (t.includes('tỷ lệ')) return 'rate';
-      if (t.includes('khg') && t.includes('/')) return 'khgPerIncident';
-      if (t.includes('khg')) return 'khg';
-      if (t.includes('sự cố')) return 'incidents';
-      return ({ 1: 'incidents', 2: 'khgPerIncident', 3: 'khg', 4: 'avgProcess', 5: 'avgOutage', 6: 'saidi', 7: 'rate' })[item.stt] || null;
-    }
-    vhItems.forEach(item => {
-      const kind = metricKind(item);
-      if (!kind || !calc.vh[kind]) return;
-      const arr = calc.vh[kind];
-      item.rawValues = arr.map(v => (v === null ? 0 : v));
-      item.values = arr.map(v => (v === null ? '-' : (item.isPercent ? v + '%' : v)));
-      const monthVal = arr[N - 1];
-      if (monthVal === null) { item.rawDiff = 0; item.diff = '-'; } else {
-        const planNum = parseCleanNumber(item.plan);
-        const d = roundTo(monthVal - planNum, 2);
-        item.rawDiff = d; item.diff = (d > 0 ? '+' : '') + d + (item.isPercent ? '%' : '');
-      }
-    });
-    const labels = calc.labels;
-    const vhWeekHeaders = labels.slice();
-    const newVhHeaders = [vhHeaders[0], vhHeaders[1]].concat(vhWeekHeaders, vhHeaders.slice(-2));
-
-
-    const isPopCode = s => /^[A-Za-z]{2,}P\d{2,}$/.test(String(s).trim());
-    const popItems = tkItems.filter(it => isPopCode(it.pop));
-    tkItems.forEach(it => {
-      if (isPopCode(it.pop)) {
-        it.values = (calc.tk.byPop[String(it.pop).trim().toUpperCase()] || new Array(N).fill(0)).slice();
-      } else {
-        it.values = calc.tk.total.map((tot, i) => {
-          let sub = 0;
-          popItems.forEach(pi => { sub += (calc.tk.byPop[String(pi.pop).trim().toUpperCase()] || [])[i] || 0; });
-          return tot - sub;
-        });
-      }
-    });
-    const tkWeekHeaders = labels.slice();
-    const newTkHeaders = [tkHeaders[0], tkHeaders[1]].concat(tkWeekHeaders, tkHeaders.slice(-2));
-
-
-    const totalMonth = calc.tk.total[N - 1];
-    for (let i = tkNotes.length - 1; i >= 0; i--) {
-      if (/định mức|tiến độ hoàn thành/i.test(tkNotes[i])) tkNotes.splice(i, 1);
-    }
-    const plan = planPorts > 0 ? planPorts : cfg.planPortsMonth;
-    const pct = plan > 0 ? roundTo(totalMonth / plan * 100, 1) : 0;
-    tkNotes.unshift('Tháng ' + calc.monthNumber + ' định mức ' + totalMonth + ' port, tiến độ hoàn thành ' + pct + '% kế hoạch (' + plan + ' port)');
-
-
-    return { vhHeaders: newVhHeaders, vhWeekHeaders, tkHeaders: newTkHeaders, tkWeekHeaders, totalMonth };
-  }
-
-
-  function syncGoogleSheetNow(forceRefresh) {
-    if (gsheetConfig.isSyncing) return;
-    gsheetConfig.isSyncing = true;
-
-
-    const timeEl = document.getElementById('lastUpdatedTime');
-    if (timeEl) {
-      timeEl.innerText = "ĐANG TẢI...";
-      timeEl.className = "status blink";
-    }
-
-
-    google.script.run
-      .withSuccessHandler(function(res) {
-        gsheetConfig.isSyncing = false;
-        const r = res || {};
-        const matrix = r.matrix || [];
-        if (CALC_CONFIG.enabled && Array.isArray(r.rpRows) && Array.isArray(r.scRows)) {
-          const now = new Date();
-          latestCalc = computeDashboardFromRows(
-            r.rpRows,
-            r.scRows,
-            { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() },
-            CALC_CONFIG
-          );
-        } else {
-          latestCalc = null;
-        }
-        parseMatrixData(matrix);
-        if (timeEl) {
-          timeEl.innerText = (r.fromCache ? "CACHE: " : "LIVE: ") + (r.syncedAt || new Date().toLocaleTimeString('vi-VN'));
-          timeEl.className = "status";
-        }
-      })
-      .withFailureHandler(function(err) {
-        gsheetConfig.isSyncing = false;
-        if (timeEl) {
-          timeEl.innerText = "LỖI KẾT NỐI";
-          timeEl.className = "status bad";
-        }
-      })
-      .getInfBundle(Boolean(forceRefresh));
-  }
-
-
-  function startAutoSync() {
-    stopAutoSync();
-    gsheetConfig.timerId = setInterval(() => { syncGoogleSheetNow(false); }, gsheetConfig.intervalMs);
-  }
-  function stopAutoSync() {
-    if (gsheetConfig.timerId) { clearInterval(gsheetConfig.timerId); gsheetConfig.timerId = null; }
-  }
-
-
-  function parseCleanNumber(val) {
-    if (val === undefined || val === null || val === "") return 0;
-    if (typeof val === 'number') return isNaN(val) ? 0 : val;
-    let str = String(val).trim().replace(/%/g, '').replace(/[\s\u00A0]+/g, '');
-    if (!str) return 0;
-    if (str.includes('.') && str.includes(',')) {
-      if (str.indexOf('.') < str.indexOf(',')) str = str.replace(/\./g, '').replace(',', '.');
-      else str = str.replace(/,/g, '');
-    } else if (str.includes(',')) {
-      let parts = str.split(',');
-      if (parts.length === 2 && (parts[1].length === 2 || parts[1].length === 1)) str = str.replace(',', '.');
-      else str = str.replace(/,/g, '');
-    }
-    let num = parseFloat(str);
-    return isNaN(num) ? 0 : num;
-  }
-
-
-  function processColumnHeader(headerString) {
-    let trimmed = String(headerString).trim();
-    if (!isNaN(trimmed) && trimmed !== "") {
-      return trimmed === "10" ? `THÁNG ${trimmed}` : `TUẦN ${trimmed}`;
-    }
-    return trimmed.toUpperCase();
-  }
-
-
-  function parseMatrixData(matrix) {
-    if (!matrix || matrix.length === 0) return;
-
-
-    const newVhItems = [], newVhNotes = [], newTkItems = [], newTkNotes = [], newKtItems = [], newKtNotes = [];
-    let vhHeaders = ["STT", "Chỉ Tiêu Vận Hành", "26-W46", "26-W47", "26-W48", "26-W49", "Plan", "+/- Thực Hiện"];
-    let vhWeekHeaders = ["26-W46", "26-W47", "26-W48", "26-W49"];
-    let tkHeaders = ["STT", "Hạng Mục / POP", "26-W46", "26-W47", "26-W48", "26-W49", "Đơn Vị", "Ghi Chú"];
-    let tkWeekHeaders = ["26-W46", "26-W47", "26-W48", "26-W49"];
-    let ktHeaders = ["STT", "POP", "Tổng Port", "Port SD", "Port Trống", "Tỷ Lệ (%)", "Trạng Thái"];
-
-
-    let m1 = -1, m2 = -1, m3 = -1;
-    for (let r = 0; r < matrix.length; r++) {
-      const txt = (matrix[r] || []).map(c => String(c || "").trim().toLowerCase()).join(" ");
-      if (m1 === -1 && (txt.includes("i. vận hành") || txt.includes("chỉ số kpis"))) m1 = r;
-      if (m2 === -1 && r > m1 && txt.includes("triển khai")) m2 = r;
-      if (m3 === -1 && r > m1 && txt.includes("khai thác")) m3 = r;
-    }
-    if (m1 === -1) m1 = 0; if (m2 === -1) m2 = Math.min(16, matrix.length); if (m3 === -1) m3 = Math.min(30, matrix.length);
-
-
-    let vCols = { stt: -1, metric: -1, weeks: [], plan: -1, diff: -1 };
-    for (let r = m1; r < m2; r++) {
-      const row = matrix[r] || []; const rowText = row.map(c => String(c || "").trim().toLowerCase());
-      if (rowText.includes("stt") && rowText.some(x => x.includes("kpi") || x.includes("chỉ tiêu"))) {
-        vCols.stt = row.findIndex(c => String(c).toLowerCase().trim() === "stt");
-        vCols.metric = row.findIndex(c => String(c).toLowerCase().includes("kpi") || String(c).toLowerCase().includes("chỉ tiêu"));
-        vCols.plan = row.findIndex(c => String(c).toLowerCase().trim() === "plan" || String(c).toLowerCase().includes("kế hoạch"));
-        vCols.diff = row.findIndex(c => String(c).includes("plan") && String(c).includes("+"));
-        if (vCols.stt === -1) vCols.stt = 1; if (vCols.metric === -1) vCols.metric = 2; if (vCols.plan === -1) vCols.plan = 8; if (vCols.diff === -1) vCols.diff = 9;
-
-
-        vCols.weeks = []; vhWeekHeaders = [];
-        for (let c = vCols.metric + 1; c < vCols.plan; c++) {
-          if (String(row[c] || "").trim() !== "") { vCols.weeks.push(c); vhWeekHeaders.push(processColumnHeader(row[c])); }
-        }
-        if (vCols.weeks.length === 0) { vCols.weeks = [3,4,5,6]; vhWeekHeaders = ["W46", "W47", "W48", "W49"]; }
-        vhHeaders = ["STT", String(row[vCols.metric]||"CHỈ TIÊU").toUpperCase(), ...vhWeekHeaders, String(row[vCols.plan]||"PLAN").toUpperCase(), String(row[vCols.diff]||"+/-").toUpperCase()];
-        continue;
-      }
-      const sttNum = parseInt(row[vCols.stt]);
-      if (!isNaN(sttNum) && sttNum > 0 && row[vCols.metric]) {
-        const metric = String(row[vCols.metric]).trim();
-        const isPct = metric.includes("%") || metric.toLowerCase().includes("sla") || metric.toLowerCase().includes("tỷ lệ");
-        const vals = [], rawVals = [];
-        for (let wc of vCols.weeks) {
-          let rv = row[wc]; let num = parseCleanNumber(rv);
-          if (typeof rv !== 'string' || !rv.includes('%')) { if (typeof rv === 'number' && rv > 0 && rv <= 1) num = parseFloat((rv*100).toFixed(2)); }
-          rawVals.push(num); vals.push(isPct ? `${num}%` : num);
-        }
-        let pNum = parseCleanNumber(row[vCols.plan]);
-        if (isPct && pNum > 0 && pNum <= 1 && typeof row[vCols.plan] !== 'string') pNum = pNum * 100;
-        let planVal = isPct ? `${parseFloat(pNum.toFixed(2))}%` : pNum;
-
-
-        let dNum = parseCleanNumber(row[vCols.diff]);
-        if (isPct && Math.abs(dNum) > 0 && Math.abs(dNum) <= 1 && typeof row[vCols.diff] !== 'string') dNum = dNum * 100;
-        let diffVal = (dNum > 0 ? "+" : "") + parseFloat(dNum.toFixed(2)) + (isPct ? "%" : "");
-
-
-        newVhItems.push({ stt: sttNum, metric: metric, values: vals, rawValues: rawVals, plan: planVal, diff: diffVal, rawDiff: dNum, isPercent: isPct });
-      } else {
-        const note = row.filter(c => c !== "" && c !== null).join(" ").trim();
-        if (note.length > 2 && !note.toLowerCase().includes("vận hành") && !note.toLowerCase().includes("stt")) {
-          newVhNotes.push(note.replace(/^[-*•1234567890.]+\s*/, ""));
-        }
-      }
-    }
-
-
-    let tCols = { stt: -1, pop: -1, weeks: [] };
-    for (let r = m2; r < m3; r++) {
-      const row = matrix[r] || []; const rowText = row.map(c => String(c || "").trim().toLowerCase());
-      if (rowText.includes("stt") && (rowText.includes("pop") || rowText.includes("hạng mục"))) {
-        tCols.stt = row.findIndex(c => String(c).toLowerCase().trim() === "stt");
-        tCols.pop = row.findIndex(c => String(c).toLowerCase().includes("pop") || String(c).toLowerCase().includes("hạng mục"));
-        if (tCols.stt === -1) tCols.stt = 1; if (tCols.pop === -1) tCols.pop = 2;
-
-
-        tCols.weeks = []; tkWeekHeaders = [];
-        for (let c = tCols.pop + 1; c < row.length; c++) {
-          let str = String(row[c] || "").trim();
-          if (str !== "") {
-            if (str.toLowerCase().includes("lũy kế") || str.toLowerCase().includes("tổng") || str.toLowerCase().includes("ghi chú")) break;
-            tCols.weeks.push(c); tkWeekHeaders.push(processColumnHeader(str));
-          }
-        }
-        if (tCols.weeks.length === 0) { tCols.weeks = [3,4,5,6]; tkWeekHeaders = ["W46", "W47", "W48", "W49"]; }
-        tkHeaders = ["STT", "HẠNG MỤC / POP", ...tkWeekHeaders, "ĐƠN VỊ", "GHI CHÚ"];
-        continue;
-      }
-      const sttNum = parseInt(row[tCols.stt]);
-      if (!isNaN(sttNum) && sttNum > 0 && row[tCols.pop]) {
-        newTkItems.push({ stt: sttNum, pop: String(row[tCols.pop]).trim(), values: tCols.weeks.map(c => parseCleanNumber(row[c])), unit: "PORT", note: "ĐANG DUY TRÌ" });
-      } else {
-        const note = row.filter(c => c !== "" && c !== null).join(" ").trim();
-        if (note.length > 2 && !note.toLowerCase().includes("triển khai") && !note.toLowerCase().includes("stt") && !note.toLowerCase().startsWith("tổng")) {
-          newTkNotes.push(note.replace(/^[-*•1234567890.]+\s*/, ""));
-        }
-      }
-    }
-
-
-    let kCols = { stt: 1, pop: 2, total: 3, used: 4, free: 5, rate: 6, note: 7 };
-    for (let r = m3; r < matrix.length; r++) {
-      const row = matrix[r] || []; const rowText = row.map(c => String(c || "").trim().toLowerCase());
-      if (rowText.includes("stt") || rowText.includes("pop") || rowText.includes("tổng port")) {
-        let fPop = row.findIndex(c => String(c).toLowerCase().includes("pop"));
-        if (fPop !== -1) {
-          kCols.stt = Math.max(0, fPop - 1); kCols.pop = fPop; kCols.total = fPop + 1; kCols.used = fPop + 2; kCols.free = fPop + 3; kCols.rate = fPop + 4; kCols.note = fPop + 5;
-          continue;
-        }
-      }
-      const sttNum = parseInt(row[kCols.stt]);
-      const popStr = String(row[kCols.pop] || "").trim();
-      if ((!isNaN(sttNum) && sttNum > 0 && popStr) || popStr.toUpperCase().startsWith("TCG") || popStr.toUpperCase().startsWith("POP")) {
-        const tP = parseCleanNumber(row[kCols.total]);
-        const uP = parseCleanNumber(row[kCols.used]);
-        let fP = parseCleanNumber(row[kCols.free]);
-        if (fP === 0 && tP > 0) fP = Math.max(0, tP - uP);
-
-
-        let rP = 0; let rawRate = row[kCols.rate];
-        if (typeof rawRate === 'number' && rawRate > 0) rP = rawRate <= 1 ? rawRate * 100 : rawRate;
-        else if (tP > 0) rP = (uP / tP) * 100;
-
-
-        newKtItems.push({
-          stt: newKtItems.length + 1, pop: popStr, total: tP, used: uP, free: fP, rate: parseFloat(rP.toFixed(1)),
-          note: String(row[kCols.note] || "").trim() || (rP >= 50 ? "KHAI THÁC HIỆU QUẢ" : "KHAI THÁC THẤP")
-        });
-      } else {
-        const note = row.filter(c => c !== "" && c !== null).join(" ").trim();
-        if (note.length > 2 && !note.toLowerCase().includes("khai thác") && !note.toLowerCase().includes("stt")) {
-          newKtNotes.push(note.replace(/^[-*•1234567890.]+\s*/, ""));
-        }
-      }
-    }
-
-
-    let calcTotalPort = null;
-    if (latestCalc) {
-      const planPorts = findMonthPlanPorts(matrix, latestCalc.monthNumber);
-      const applied = applyComputedMetrics(latestCalc, vhHeaders, newVhItems, tkHeaders, newTkItems, newTkNotes, CALC_CONFIG, planPorts);
-      vhHeaders = applied.vhHeaders; vhWeekHeaders = applied.vhWeekHeaders;
-      tkHeaders = applied.tkHeaders; tkWeekHeaders = applied.tkWeekHeaders;
-      calcTotalPort = applied.totalMonth;
-    }
-
-
-    dashboardData.vanhanh.headers = vhHeaders; dashboardData.vanhanh.weekHeaders = vhWeekHeaders; dashboardData.vanhanh.items = newVhItems; dashboardData.vanhanh.notes = newVhNotes;
-    dashboardData.trienkhai.headers = tkHeaders; dashboardData.trienkhai.weekHeaders = tkWeekHeaders; dashboardData.trienkhai.items = newTkItems; dashboardData.trienkhai.notes = newTkNotes;
-    dashboardData.khaithac.headers = ktHeaders; dashboardData.khaithac.items = newKtItems; dashboardData.khaithac.notes = newKtNotes;
-    dashboardData.totalPortH20 = calcTotalPort !== null ? calcTotalPort : newTkItems.reduce((acc, it) => acc + (it.values[it.values.length-1] || 0), 0);
-
-
-    renderDashboard();
-  }
-
-
-  function renderTableHeader(theadId, headers) {
-    const thead = document.getElementById(theadId);
-    if (!thead) return;
-    thead.innerHTML = `<tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr>`;
-  }
-
-
-  function renderTable(tbodyId, items, rowRenderer) {
-    const tbody = document.getElementById(tbodyId);
-    if (!tbody) return;
-    if (!items || items.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="10" style="padding: 20px; color: var(--err);">[!] KHÔNG CÓ DỮ LIỆU.</td></tr>`;
-      return;
-    }
-    tbody.innerHTML = items.map(item => `<tr>${rowRenderer(item)}</tr>`).join('');
-  }
-
-
-  function toggleKhaiThacTable() {
-    isKhaiThacExpanded = !isKhaiThacExpanded;
-    document.getElementById('toggleKhaithacBtn').innerHTML = isKhaiThacExpanded ? "<b>[ THU GỌN ]</b>" : "<b>[ HIỂN THỊ TẤT CẢ ]</b>";
-    filterKhaiThacTable();
-  }
-
-
-  function filterKhaiThacTable() {
-    const query = (document.getElementById('search-khaithac')?.value || '').toLowerCase().trim();
-    let filtered = dashboardData.khaithac.items.filter(item => item.pop.toLowerCase().includes(query) || (item.note && item.note.toLowerCase().includes(query)));
-    document.getElementById('khaithac-table-count').innerText = `(TỔNG: ${filtered.length})`;
-    if (!isKhaiThacExpanded && filtered.length > 10) filtered = filtered.slice(0, 10);
-    renderTable('table-body-khaithac', filtered, (item) => `
-      <td class="n">${item.stt}</td>
-      <td class="metric-name" style="color: var(--cyan);">${item.pop}</td>
-      <td>${item.total.toLocaleString('vi-VN')}</td>
-      <td style="color: var(--ok); font-weight: bold;">${item.used.toLocaleString('vi-VN')}</td>
-      <td>${item.free.toLocaleString('vi-VN')}</td>
-      <td style="color: ${item.rate >= 50 ? 'var(--warn)' : 'var(--err)'}; font-weight: bold;">${item.rate}%</td>
-      <td><span class="pill ${item.rate >= 50 ? 'good' : 'bad'}">${item.note || (item.rate + '%')}</span></td>
-    `);
-  }
-
-
-  function renderDashboard() {
-    document.getElementById('kpi-total-h20-ports').innerText = dashboardData.totalPortH20.toLocaleString('vi-VN');
-    const ktItems = dashboardData.khaithac.items;
-    const avgRate = ktItems.length > 0 ? (ktItems.reduce((acc, c) => acc + c.rate, 0) / ktItems.length).toFixed(1) : 0;
-    document.getElementById('kpi-khaithac-avg-rate').innerText = `${avgRate}%`;
-    document.getElementById('totalPopsCount').innerText = ktItems.length;
-
-
-    renderTableHeader('thead-vanhanh', dashboardData.vanhanh.headers);
-    renderTable('table-body-vanhanh', dashboardData.vanhanh.items, (item) => {
-      const isGood = item.rawDiff <= 0 || String(item.diff).startsWith('-');
-      return `
-        <td class="n">${item.stt}</td>
-        <td class="metric-name">${item.metric.toUpperCase()}</td>
-        ${(item.values || []).map(val => `<td>${val}</td>`).join('')}
-        <td class="plan-val">${item.plan}</td>
-        <td style="color: ${isGood ? 'var(--ok)' : 'var(--warn)'}; font-weight: bold;">${item.diff}</td>
-      `;
-    });
-
-
-    const vhNotes = document.getElementById('vanhanh-notes-list');
-    vhNotes.innerHTML = dashboardData.vanhanh.notes.length > 0 ? dashboardData.vanhanh.notes.map(n => `<li>${n}</li>`).join('') : `<li>KHÔNG CÓ DỮ LIỆU.</li>`;
-
-
-    renderTableHeader('thead-trienkhai', dashboardData.trienkhai.headers);
-    renderTable('table-body-trienkhai', dashboardData.trienkhai.items, (item) => `
-      <td class="n">${item.stt}</td>
-      <td class="metric-name">${item.pop}</td>
-      ${(item.values || []).map(v => `<td>${v}</td>`).join('')}
-      <td>${item.unit}</td>
-      <td><span class="pill none">${item.note}</span></td>
-    `);
-
-
-    const tkNotesHtml = dashboardData.trienkhai.notes.length > 0 ? dashboardData.trienkhai.notes.map(n => `<li>${n}</li>`).join('') : `<li>KHÔNG CÓ DỮ LIỆU.</li>`;
-    document.getElementById('trienkhai-notes-list').innerHTML = tkNotesHtml;
-    document.getElementById('overview-trienkhai-notes-list').innerHTML = tkNotesHtml;
-
-
-    renderTableHeader('thead-khaithac', dashboardData.khaithac.headers);
-    filterKhaiThacTable();
-    document.getElementById('khaithac-notes-list').innerHTML = dashboardData.khaithac.notes.length > 0 ? dashboardData.khaithac.notes.map(n => `<li>${n}</li>`).join('') : `<li>KHÔNG CÓ DỮ LIỆU.</li>`;
-
-
-    renderAllCharts();
-  }
-
-
-  function renderAllCharts() {
-    Object.values(chartInstances).forEach(chart => chart.destroy());
-    chartInstances = {};
-
-
-    const ctxOvVh = document.getElementById('overviewVanHanhChart')?.getContext('2d');
-    if (ctxOvVh && dashboardData.vanhanh.items.length > 0) {
-      chartInstances.ovVh = new Chart(ctxOvVh, {
-        type: 'line',
-        data: {
-          labels: dashboardData.vanhanh.weekHeaders,
-          datasets: dashboardData.vanhanh.items.slice(0, 5).map((item, idx) => {
-            const colors = ['#2de2c4', '#35e08f', '#f2b84b', '#ff5c63', '#4aa8ff'];
-            const aligns = ['top', 'bottom', 'top', 'bottom', 'top'];
-            return {
-              label: item.metric,
-              data: item.rawValues || item.values,
-              borderColor: colors[idx % colors.length],
-              backgroundColor: colors[idx % colors.length],
-              borderWidth: 2, tension: 0.3, fill: false, pointRadius: 4,
-              datalabels: { align: aligns[idx % aligns.length], anchor: 'center' }
-            };
-          })
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          layout: { padding: { top: 30, bottom: 5 } },
-          scales: { x: { ticks: { padding: 25 } }, y: { beginAtZero: true, grace: '10%' } },
-          plugins: {
-            legend: { position: 'bottom' },
-            datalabels: {
-              display: 'auto',
-              color: (context) => context.dataset.borderColor,
-              backgroundColor: 'rgba(3, 11, 12, 0.82)',
-              borderColor: (context) => context.dataset.borderColor,
-              borderWidth: 1, borderRadius: 0, padding: 4, offset: 8,
-              font: { family: 'JetBrains Mono', size: 10, weight: 'bold' },
-              formatter: (value, context) => {
-                let label = context.dataset.label || '';
-                let val = (typeof value === 'number' && !Number.isInteger(value)) ? value.toFixed(1) : value;
-                if (label.includes('%') || label.toLowerCase().includes('tỷ lệ')) return val + '%';
-                return val;
-              }
-            }
-          }
-        }
-      });
-    }
-
-
-    const ctxOvKt = document.getElementById('overviewKhaiThacPieChart')?.getContext('2d');
-    if (ctxOvKt && dashboardData.khaithac.items.length > 0) {
-      const totalUsed = dashboardData.khaithac.items.reduce((acc, c) => acc + c.used, 0);
-      const totalFree = dashboardData.khaithac.items.reduce((acc, c) => acc + c.free, 0);
-      chartInstances.ovKt = new Chart(ctxOvKt, {
-        type: 'doughnut',
-        data: { labels: ['PORT SỬ DỤNG', 'PORT TRỐNG'], datasets: [{ data: [totalUsed, totalFree], backgroundColor: ['#2de2c4', '#0f4b4f'], borderWidth: 1, borderColor: '#030b0c' }] },
-        options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom' } } }
-      });
-    }
-
-
-    const ctxVhDet = document.getElementById('vanhanhDetailChart')?.getContext('2d');
-    if (ctxVhDet && dashboardData.vanhanh.items.length > 0) {
-      const colors = ['#1b8a86', '#0f4b4f', '#35e08f', '#2de2c4'];
-      chartInstances.vhDet = new Chart(ctxVhDet, {
-        type: 'bar',
-        data: {
-          labels: dashboardData.vanhanh.items.map(i => i.metric),
-          datasets: dashboardData.vanhanh.weekHeaders.map((wName, i) => ({
-            label: wName, data: dashboardData.vanhanh.items.map(it => it.rawValues[i] || 0), backgroundColor: colors[i % colors.length]
-          }))
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          layout: { padding: { top: 30 } },
-          plugins: {
-            datalabels: {
-              display: true, color: '#c4eee6', align: 'end', anchor: 'end',
-              font: { family: 'JetBrains Mono', size: 9 },
-              formatter: (value) => (typeof value === 'number' && !Number.isInteger(value)) ? value.toFixed(1) : value
-            }
-          }
-        }
-      });
-    }
-
-
-    const ctxKtTop = document.getElementById('khaithacTopChart')?.getContext('2d');
-    if (ctxKtTop && dashboardData.khaithac.items.length > 0) {
-      const topPops = [...dashboardData.khaithac.items].sort((a, b) => b.rate - a.rate).slice(0, 5);
-      chartInstances.ktTop = new Chart(ctxKtTop, {
-        type: 'bar',
-        data: { labels: topPops.map(i => i.pop), datasets: [{ label: 'TỶ LỆ KHAI THÁC (%)', data: topPops.map(i => i.rate), backgroundColor: '#2de2c4' }] },
-        options: {
-          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: false }, datalabels: { color: '#c4eee6', align: 'end', anchor: 'end', font: { family: 'JetBrains Mono', size: 10 } } }
-        }
-      });
-    }
-
-
-    const ctxKtLow = document.getElementById('khaithacLowestChart')?.getContext('2d');
-    if (ctxKtLow && dashboardData.khaithac.items.length > 0) {
-      const lowPops = [...dashboardData.khaithac.items].sort((a, b) => a.rate - b.rate).slice(0, 5);
-      chartInstances.ktLow = new Chart(ctxKtLow, {
-        type: 'bar',
-        data: { labels: lowPops.map(i => i.pop), datasets: [{ label: 'TỶ LỆ KHAI THÁC (%)', data: lowPops.map(i => i.rate), backgroundColor: '#f2b84b' }] },
-        options: {
-          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: false }, datalabels: { color: '#c4eee6', align: 'end', anchor: 'end', font: { family: 'JetBrains Mono', size: 10 } } }
-        }
-      });
-    }
-
-
-    const ctxKtStruct = document.getElementById('khaithacPortStructureChart')?.getContext('2d');
-    if (ctxKtStruct && dashboardData.khaithac.items.length > 0) {
-      const totalUsed = dashboardData.khaithac.items.reduce((acc, c) => acc + c.used, 0);
-      const totalFree = dashboardData.khaithac.items.reduce((acc, c) => acc + c.free, 0);
-      chartInstances.ktStruct = new Chart(ctxKtStruct, {
-        type: 'pie',
-        data: { labels: ['PORT SỬ DỤNG', 'PORT TRỐNG'], datasets: [{ data: [totalUsed, totalFree], backgroundColor: ['#35e08f', '#0f4b4f'], borderWidth: 1, borderColor: '#030b0c' }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
-      });
-    }
-  }
-</script>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg>
+        <div><h1>DASHBOARD INF TQG</h1></div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <button type="button" class="chip" onclick="syncGoogleSheetNow(true)">[ SYNC ]</button>
+        <div class="status" id="lastUpdatedTime">ĐANG TẢI...</div>
+      </div>
+    </header>
+
+    <div class="seg" id="main-tabs">
+      <button type="button" onclick="switchTab('all')" id="tab-btn-all" aria-pressed="true">TỔNG QUAN HỆ THỐNG</button>
+      <button type="button" onclick="switchTab('vanhanh')" id="tab-btn-vanhanh">I. VẬN HÀNH</button>
+      <button type="button" onclick="switchTab('trienkhai')" id="tab-btn-trienkhai">II. TRIỂN KHAI</button>
+      <button type="button" onclick="switchTab('khaithac')" id="tab-btn-khaithac">III. KHAI THÁC</button>
+    </div>
+
+    <section id="section-all" class="tab-content" style="display:flex; flex-direction:column; gap:16px;">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="ph"><h2>[01] RA PORT TRONG THÁNG</h2></div>
+          <div class="pb"><b id="kpi-total-h20-ports" style="font-size:36px;color:var(--cyan);">0</b></div>
+        </div>
+        <div class="panel">
+          <div class="ph"><h2>[02] TỶ LỆ KHAI THÁC TB</h2></div>
+          <div class="pb"><b id="kpi-khaithac-avg-rate" style="font-size:36px;color:var(--warn);">0.0%</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="section-vanhanh" class="tab-content" style="display:none; flex-direction:column; gap:16px;">
+      <div class="panel">
+        <div class="ph"><h2>BẢNG CHỈ SỐ VẬN HÀNH</h2></div>
+        <div class="tw"><table><thead id="thead-vanhanh"></thead><tbody id="table-body-vanhanh"></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="section-trienkhai" class="tab-content" style="display:none; flex-direction:column; gap:16px;">
+      <div class="panel">
+        <div class="ph"><h2>BẢNG DỮ LIỆU TRIỂN KHAI</h2></div>
+        <div class="tw"><table><thead id="thead-trienkhai"></thead><tbody id="table-body-trienkhai"></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="section-khaithac" class="tab-content" style="display:none; flex-direction:column; gap:16px;">
+      <div class="panel">
+        <div class="ph"><h2>DANH SÁCH POP KHAI THÁC</h2></div>
+        <div class="tw"><table><thead id="thead-khaithac"></thead><tbody id="table-body-khaithac"></tbody></table></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const DATA_API_URL = "";
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+      document.getElementById(`section-${tabId}`).style.display = 'flex';
+      document.querySelectorAll('#main-tabs button').forEach(btn => btn.setAttribute('aria-pressed', 'false'));
+      document.getElementById(`tab-btn-${tabId}`).setAttribute('aria-pressed', 'true');
+    }
+
+    function applyBundle(res) {
+      const r = res || {};
+      const matrix = r.matrix || [];
+      document.getElementById('lastUpdatedTime').textContent = `${r.fromCache ? 'CACHE' : 'LIVE'}: ${r.syncedAt || new Date().toLocaleTimeString('vi-VN')}`;
+      if (!matrix.length) return;
+      document.getElementById('table-body-vanhanh').innerHTML = matrix.slice(0, 20).map(row => `<tr>${row.slice(0, 8).map(c => `<td>${c ?? ''}</td>`).join('')}</tr>`).join('');
+    }
+
+    async function syncGoogleSheetNow(forceRefresh) {
+      document.getElementById('lastUpdatedTime').textContent = 'ĐANG TẢI...';
+      if (window.google && google.script && google.script.run) {
+        google.script.run.withSuccessHandler(applyBundle).withFailureHandler(() => { document.getElementById('lastUpdatedTime').textContent = 'LỖI KẾT NỐI'; }).getInfBundle(Boolean(forceRefresh));
+        return;
+      }
+      if (!DATA_API_URL) {
+        document.getElementById('lastUpdatedTime').textContent = 'CHƯA CẤU HÌNH DATA_API_URL';
+        return;
+      }
+      try {
+        const sep = DATA_API_URL.includes('?') ? '&' : '?';
+        const resp = await fetch(`${DATA_API_URL}${sep}type=inf&refresh=${forceRefresh ? 1 : 0}`);
+        applyBundle(await resp.json());
+      } catch (e) {
+        document.getElementById('lastUpdatedTime').textContent = 'LỖI KẾT NỐI API';
+      }
+    }
+
+    window.onload = function() { syncGoogleSheetNow(false); setInterval(() => syncGoogleSheetNow(false), 300000); };
+  </script>
 </body>
 </html>
