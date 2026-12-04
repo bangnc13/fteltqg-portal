@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <style>
     :root {
@@ -39,6 +40,8 @@
     .kpi.accent { background: var(--brand-soft); border-color: var(--brand-border); }
     .kpi small { display: block; font-size: 11.5px; font-weight: 600; color: var(--text-2); }
     .kpi b { display: block; margin-top: 8px; font-size: 26px; font-weight: 700; font-family: var(--font-mono); }
+    .charts-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+    .chart-stage { position: relative; height: 240px; border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #fff; }
     .tw { overflow: auto; max-height: 480px; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     thead th { position: sticky; top: 0; background: var(--subtle); color: var(--text-2); font-size: 11.5px; font-weight: 700; text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-strong); white-space: nowrap; }
@@ -71,12 +74,18 @@
     </section>
 
     <section class="card">
-      <div class="card-hd"><h2>Tỉ lệ thu hồi</h2></div>
-      <div class="card-bd kpis">
-        <div class="kpi accent"><small>Tỉ lệ thu hồi (theo HĐ)</small><b id="kRate">0%</b></div>
-        <div class="kpi"><small>Tổng HĐ cần thu</small><b id="kTotal">0</b></div>
-        <div class="kpi"><small>Đã thu hồi</small><b id="kRec" style="color:var(--ok);">0</b></div>
-        <div class="kpi"><small>Chưa thu hồi (tồn)</small><b id="kPend" style="color:var(--bad);">0</b></div>
+      <div class="card-hd"><h2>Tỉ lệ thu hồi & biểu đồ</h2></div>
+      <div class="card-bd" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="kpis">
+          <div class="kpi accent"><small>Tỉ lệ thu hồi (theo HĐ)</small><b id="kRate">0%</b></div>
+          <div class="kpi"><small>Tổng HĐ cần thu</small><b id="kTotal">0</b></div>
+          <div class="kpi"><small>Đã thu hồi</small><b id="kRec" style="color:var(--ok);">0</b></div>
+          <div class="kpi"><small>Chưa thu hồi (tồn)</small><b id="kPend" style="color:var(--bad);">0</b></div>
+        </div>
+        <div class="charts-2">
+          <div class="chart-stage"><canvas id="chartThuHoiDoughnut"></canvas></div>
+          <div class="chart-stage"><canvas id="chartThuHoiStaff"></canvas></div>
+        </div>
       </div>
     </section>
 
@@ -100,9 +109,35 @@
   </div>
 
   <script>
-    const DATA_API_URL = "https://script.google.com/macros/s/AKfycbz40z1AUHVWy9oXR_qb94PK9GLynfEwmjID37Vt5fGREUpsLmkgAIkAV2o22g-_Svjj/exec";
-    let RAW = [];
+    const DATA_API_URL = "";
+    let RAW = [], thCharts = {};
     const $ = id => document.getElementById(id);
+
+    function renderCharts(rec, pend, list) {
+      if (thCharts.pie) thCharts.pie.destroy();
+      thCharts.pie = new Chart($('chartThuHoiDoughnut').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Đã thu hồi', 'Chưa thu hồi'],
+          datasets: [{ data: [rec, pend], backgroundColor: ['#059669', '#e11d48'], borderColor: '#fff', borderWidth: 2 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom' } } }
+      });
+
+      const top = list.slice(0, 8);
+      if (thCharts.bar) thCharts.bar.destroy();
+      thCharts.bar = new Chart($('chartThuHoiStaff').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: top.map(x => x.k),
+          datasets: [
+            { label: 'Đã TH', data: top.map(x => x.d), backgroundColor: '#0d9488', borderRadius: 4 },
+            { label: 'Chưa TH', data: top.map(x => x.c), backgroundColor: '#f59e0b', borderRadius: 4 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
 
     function render() {
       const cap = $('fCaptain').value, stf = $('fStaff').value, cat = $('fCat').value;
@@ -134,6 +169,8 @@
         const t = map.size, d = [...map.values()].filter(Boolean).length;
         return { k, t, d, c: Math.max(0, t - d), r: t ? ((d / t) * 100).toFixed(1).replace('.', ',') + '%' : '0%' };
       });
+
+      renderCharts(rec, pend, list);
 
       $('sumBody').innerHTML = list.length ? list.map(x => `
         <tr>
