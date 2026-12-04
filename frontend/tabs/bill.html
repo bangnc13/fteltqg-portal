@@ -50,23 +50,15 @@
     .chart-card { border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: #fff; display: flex; flex-direction: column; align-items: center; }
     .chart-stage-donut { position: relative; width: 100%; height: 245px; }
     .chart-stage-lg { position: relative; width: 100%; height: 245px; }
-    .chart-stage-top { position: relative; width: 100%; height: 260px; }
+    .chart-stage-top { position: relative; width: 100%; height: 240px; }
     .chart-cap { margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--text-2); background: var(--subtle); border: 1px solid var(--border); padding: 4px 14px; border-radius: 999px; text-align: center; }
     .sub-hd { font-size: 12px; font-weight: 700; color: var(--text-2); margin-bottom: 8px; }
 
     .shared-legend {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 14px 20px;
-      padding: 10px 16px;
-      background: var(--subtle);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--text-2);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 14px 20px; padding: 10px 16px; background: var(--subtle);
+      border: 1px solid var(--border); border-radius: 10px;
+      font-size: 11.5px; font-weight: 600; color: var(--text-2);
     }
     .shared-legend-item { display: inline-flex; align-items: center; gap: 7px; }
     .shared-legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
@@ -123,35 +115,50 @@
     <section id="top5Section" class="card" style="display:none;">
       <div class="card-hd">
         <h2 id="top5Title">TOP 5 cao nhất & thấp nhất theo phòng</h2>
-        <span class="hd-sub">Tỷ lệ trả sau & Tỷ lệ trả trước</span>
+        <span class="hd-sub">Chỉ tính nhân sự (đã loại dòng trung bình phòng)</span>
       </div>
       <div class="card-bd top5-grid">
         <div class="chart-card" style="align-items:stretch;">
-          <div class="sub-hd" style="color:#0f766e;">1. Tỷ lệ trả sau — TOP 5 cao nhất & TOP 5 thấp nhất</div>
+          <div class="sub-hd" style="color:#0f766e;">1. Tỷ lệ trả sau — TOP 5 cao nhất & thấp nhất</div>
           <div class="top5-pair">
-            <div>
-              <div class="sub-hd" style="color:var(--ok);">▲ TOP 5 cao nhất</div>
-              <div class="chart-stage-top"><canvas id="chartPostHigh"></canvas></div>
-            </div>
-            <div>
-              <div class="sub-hd" style="color:var(--bad);">▼ TOP 5 thấp nhất</div>
-              <div class="chart-stage-top"><canvas id="chartPostLow"></canvas></div>
-            </div>
+            <div><div class="sub-hd" style="color:var(--ok);">▲ TOP 5 cao nhất</div><div class="chart-stage-top"><canvas id="chartPostHigh"></canvas></div></div>
+            <div><div class="sub-hd" style="color:var(--bad);">▼ TOP 5 thấp nhất</div><div class="chart-stage-top"><canvas id="chartPostLow"></canvas></div></div>
           </div>
           <div class="chart-cap" style="align-self:center;">Tỷ lệ trả sau</div>
         </div>
 
         <div class="chart-card" style="align-items:stretch;">
-          <div class="sub-hd" style="color:#0f766e;">2. Tỷ lệ trả trước — TOP 5 cao nhất & TOP 5 thấp nhất</div>
+          <div class="sub-hd" style="color:#0f766e;">2. Tỷ lệ TTOL / đã thanh toán — TOP 5 cao nhất & thấp nhất</div>
           <div class="top5-pair">
-            <div>
-              <div class="sub-hd" style="color:var(--ok);">▲ TOP 5 cao nhất</div>
-              <div class="chart-stage-top"><canvas id="chartPreHigh"></canvas></div>
-            </div>
-            <div>
-              <div class="sub-hd" style="color:var(--bad);">▼ TOP 5 thấp nhất</div>
-              <div class="chart-stage-top"><canvas id="chartPreLow"></canvas></div>
-            </div>
+            <div><div class="sub-hd" style="color:var(--ok);">▲ TOP 5 cao nhất</div><div class="chart-stage-top"><canvas id="chartTtolHigh"></canvas></div></div>
+            <div><div class="sub-hd" style="color:var(--bad);">▼ TOP 5 thấp nhất</div><div class="chart-stage-top"><canvas id="chartTtolLow"></canvas></div></div>
+          </div>
+          <div class="chart-cap" style="align-self:center;">Tỷ lệ TTOL / đã thanh toán</div>
+        </div>
+
+        <div class="chart-card" style="align-items:stretch;">
+          <div class="sub-hd" style="color:#0f766e;">3. Tỷ lệ dịch chuyển (Tập tại nhà) — TOP 5 cao nhất & thấp nhất</div>
+          <div class="top5-pair">
+            <div><div class="sub-hd" style="color:var(--ok);">▲ TOP 5 cao nhất</div><div class="chart-stage-top"><canvas id="chartDcHomeHigh"></canvas></div></div>
+            <div><div class="sub-hd" style="color:var(--bad);">▼ TOP 5 thấp nhất</div><div class="chart-stage-top"><canvas id="chartDcHomeLow"></canvas></div></div>
+          </div>
+          <div class="chart-cap" style="align-self:center;">Tỷ lệ DC tại nhà</div>
+        </div>
+
+        <div class="chart-card" style="align-items:stretch;">
+          <div class="sub-hd" style="color:#0f766e;">4. Tỷ lệ dịch chuyển (Chia mới) — TOP 5 cao nhất & thấp nhất</div>
+          <div class="top5-pair">
+            <div><div class="sub-hd" style="color:var(--ok);">▲ TOP 5 cao nhất</div><div class="chart-stage-top"><canvas id="chartDcNewHigh"></canvas></div></div>
+            <div><div class="sub-hd" style="color:var(--bad);">▼ TOP 5 thấp nhất</div><div class="chart-stage-top"><canvas id="chartDcNewLow"></canvas></div></div>
+          </div>
+          <div class="chart-cap" style="align-self:center;">Tỷ lệ DC chia mới</div>
+        </div>
+
+        <div class="chart-card" style="align-items:stretch;grid-column:1 / -1;">
+          <div class="sub-hd" style="color:#0f766e;">5. Tỷ lệ trả trước — TOP 5 cao nhất & thấp nhất</div>
+          <div class="top5-pair">
+            <div><div class="sub-hd" style="color:var(--ok);">▲ TOP 5 cao nhất</div><div class="chart-stage-top"><canvas id="chartPreHigh"></canvas></div></div>
+            <div><div class="sub-hd" style="color:var(--bad);">▼ TOP 5 thấp nhất</div><div class="chart-stage-top"><canvas id="chartPreLow"></canvas></div></div>
           </div>
           <div class="chart-cap" style="align-self:center;">Tỷ lệ trả trước</div>
         </div>
@@ -180,6 +187,14 @@
   <script>
     const DATA_API_URL = "https://script.google.com/macros/s/AKfycbz40z1AUHVWy9oXR_qb94PK9GLynfEwmjID37Vt5fGREUpsLmkgAIkAV2o22g-_Svjj/exec";
     const PALETTE = ['#0d9488', '#0284c7', '#10b981', '#f59e0b', '#6366f1', '#ec4899', '#64748b'];
+    const EXCLUDED_TOP5_NAMES = new Set([
+      'kd1', 'kd2', 'kd3', 'kd4',
+      'kd1 thành phố', 'kd2 sơn dương', 'kd3 chiêm hóa', 'kd4 hàm yên',
+      'bo', 'dvkh', 'tqg', 'tổng', 'bảng tổng hợp',
+      'phòng tk&bt số 1', 'phòng tk&bt số 2', 'phòng tk&bt số 3',
+      'phòng tk&bt số 12', 'phòng tk&bt số 13'
+    ]);
+
     if (window.ChartDataLabels) {
       Chart.register(ChartDataLabels);
     }
@@ -204,6 +219,18 @@
         return `<b>${v}</b>`;
       }
 
+      function isRoomOrSummaryRow(acc, phong) {
+        const a = String(acc || '').trim().toLowerCase();
+        const p = String(phong || '').trim().toLowerCase();
+        if (!a) return true;
+        if (EXCLUDED_TOP5_NAMES.has(a)) return true;
+        if (a === p) return true;
+        if (a.startsWith('phòng ') || a.startsWith('tổng ') || a.startsWith('kd1') || a.startsWith('kd2') || a.startsWith('kd3') || a.startsWith('kd4')) {
+          return true;
+        }
+        return false;
+      }
+
       function processRowData(dataRows) {
         const out = [];
         let currentDept = "Khác", inSummary = false;
@@ -224,10 +251,11 @@
           }
           const isHeader = colA.toLowerCase().includes('phòng kd') || colA.toLowerCase().includes('bảng tổng hợp') || colB.toLowerCase().includes('nhân sự');
           if (isHeader || colB === '') continue;
+          const phong = inSummary ? 'Bảng tổng hợp' : currentDept;
           out.push({
-            phong: inSummary ? 'Bảng tổng hợp' : currentDept,
+            phong,
             acc: colB,
-            isTotal: colB.toUpperCase() === 'TQG' || colB.toLowerCase() === 'tổng' || colB.toLowerCase() === currentDept.toLowerCase(),
+            isTotal: colB.toUpperCase() === 'TQG' || colB.toLowerCase() === 'tổng' || colB.toLowerCase() === currentDept.toLowerCase() || isRoomOrSummaryRow(colB, phong),
             c: row[2] || '0', d: row[3] || '0', e: row[4] || '0', f: row[5] || '0', g: row[6] || '0',
             h: row[7] || '', i: row[8] || '0', j: row[9] || '', k: row[10] || '0',
             l: row[11] || '0', m: row[12] || '0', n: row[13] || '',
@@ -266,7 +294,7 @@
             indexAxis: 'y',
             responsive: true,
             maintainAspectRatio: false,
-            layout: { padding: { right: 42 } },
+            layout: { padding: { right: 44 } },
             plugins: {
               legend: { display: false },
               datalabels: {
@@ -291,7 +319,7 @@
           sec.style.display = 'none';
           return;
         }
-        const staffRows = parsedData.filter(d => d.phong === selectedDept && !d.isTotal);
+        const staffRows = parsedData.filter(d => d.phong === selectedDept && !isRoomOrSummaryRow(d.acc, d.phong));
         if (!staffRows.length) {
           sec.style.display = 'none';
           return;
@@ -302,7 +330,7 @@
 
         const buildRanked = (key, asc) => {
           const valid = staffRows
-            .filter(r => r[key] && !String(r[key]).includes('#DIV/0!') && String(r[key]).trim() !== '')
+            .filter(r => r[key] && !String(r[key]).includes('#DIV/0!') && String(r[key]).trim() !== '' && String(r[key]).trim() !== '-')
             .map(r => ({ acc: r.acc, val: parseNum(r[key]) }));
           valid.sort((a, b) => asc ? a.val - b.val : b.val - a.val);
           return valid.slice(0, 5);
@@ -310,7 +338,17 @@
 
         renderTop5Bar('chartPostHigh', buildRanked('h', false), '#059669');
         renderTop5Bar('chartPostLow', buildRanked('h', true), '#e11d48');
-        renderTop5Bar('chartPreHigh', buildRanked('u', false), '#0d9488');
+
+        renderTop5Bar('chartTtolHigh', buildRanked('j', false), '#0284c7');
+        renderTop5Bar('chartTtolLow', buildRanked('j', true), '#e11d48');
+
+        renderTop5Bar('chartDcHomeHigh', buildRanked('n', false), '#0d9488');
+        renderTop5Bar('chartDcHomeLow', buildRanked('n', true), '#f59e0b');
+
+        renderTop5Bar('chartDcNewHigh', buildRanked('s', false), '#6366f1');
+        renderTop5Bar('chartDcNewLow', buildRanked('s', true), '#e11d48');
+
+        renderTop5Bar('chartPreHigh', buildRanked('u', false), '#059669');
         renderTop5Bar('chartPreLow', buildRanked('u', true), '#f59e0b');
       }
 
